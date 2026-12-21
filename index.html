@@ -1032,7 +1032,7 @@
 
           <label class="switch-row" style="border-color:rgba(255,107,107,0.35);background:rgba(255,107,107,0.07);">
             <span>Жёсткий уличный судья и бот (18+, с матом)</span>
-            <input id="harshJudgeToggle" type="checkbox" checked onchange="app.cfg.harshJudge = this.checked" />
+            <input id="harshJudgeToggle" type="checkbox" checked onchange="app.onHarshToggle(this.checked)" />
           </label>
 
           <button class="btn" onclick="app.refreshRhymeSets(true)" id="newRhymesBtn" style="margin-top:auto;">
@@ -1365,6 +1365,7 @@
 
         <div class="flex-wrap-center" style="padding-bottom:10px;">
           <button id="verdictRematchBtn" class="btn btn-primary" onclick="app.startNewBattleFromVerdict()">↻ Реванш</button>
+          <button class="btn" onclick="app.goHome()">← В меню (новые рифмы)</button>
           <button class="btn btn-cryo" onclick="app.copyVerdict()">📋 Скопировать результат</button>
           <button class="btn" onclick="app.openHistory()">История баттлов</button>
           <button id="verdictLeaveOnlineBtn" class="btn btn-danger hidden" onclick="app.leaveOnlineRoom(true)">✕ Выйти из комнаты</button>
@@ -1852,7 +1853,9 @@
 
     const RHYME_FAMILIES = [
       {
-        label: '-ЕЛЬ', words: ['цель', 'капель', 'артель', 'метель'],
+        label: '-ЕЛЬ',
+        words: ['цель', 'капель', 'артель', 'метель', 'дуэль', 'постель', 'модель', 'шрапнель', 'тоннель'],
+        harsh: ['бордель'],
         bot: {
           rookie: [
             ['Я захожу на', 'бит, передо мной', 'живая', 'цель'],
@@ -1875,7 +1878,9 @@
         }
       },
       {
-        label: '-ОТ/-ЁД', words: ['лёд', 'полёт', 'зачёт', 'пилот'],
+        label: '-ЁД/-ОТ',
+        words: ['лёд', 'полёт', 'зачёт', 'пилот', 'народ', 'исход', 'подход', 'развод', 'восход', 'завод'],
+        harsh: ['урод', 'рот'],
         bot: {
           street: [
             ['Ты греешь уши', 'чепухой, а я', 'кладу тут', 'лёд'],
@@ -1892,7 +1897,8 @@
         }
       },
       {
-        label: '-ОЧЬ', words: ['ночь', 'прочь', 'помочь', 'дочь'],
+        label: '-ОЧЬ',
+        words: ['ночь', 'прочь', 'помочь', 'дочь', 'невмочь', 'превозмочь', 'точь-в-точь'],
         bot: {
           street: [
             ['Ты читаешь так', 'уныло — зал', 'уснул как в', 'ночь'],
@@ -1909,7 +1915,8 @@
         }
       },
       {
-        label: '-ОНЬ', words: ['огонь', 'ладонь', 'тронь', 'бронь'],
+        label: '-ОНЬ',
+        words: ['огонь', 'ладонь', 'тронь', 'бронь', 'конь', 'гармонь'],
         bot: {
           street: [
             ['Ты думал, раздаёшь', 'жару, но это', 'тухлый', 'огонь'],
@@ -1925,26 +1932,61 @@
           ]
         }
       },
-      { label: '-АТ',  words: ['брат', 'закат', 'квадрат', 'формат'] },
-      { label: '-ИТ',  words: ['бит', 'гранит', 'магнит', 'транзит'] },
-      { label: '-ОР',  words: ['двор', 'приговор', 'разговор', 'спор'] },
-      { label: '-ОЙ',  words: ['бой', 'герой', 'покой', 'прибой'] },
-      { label: '-АГ',  words: ['шаг', 'флаг', 'враг', 'овраг'] },
-      { label: '-УТ',  words: ['салют', 'маршрут', 'минут', 'уют'] },
-      { label: '-АС',  words: ['час', 'класс', 'запас', 'показ'] },
-      { label: '-ОК',  words: ['срок', 'поток', 'клинок', 'итог'] },
-      { label: '-АЛЬ', words: ['сталь', 'даль', 'печаль', 'февраль'] },
-      { label: '-ЕГ',  words: ['снег', 'бег', 'разбег', 'оберег'] },
-      { label: '-АР',  words: ['удар', 'пожар', 'радар', 'бульвар'] },
-      { label: '-ОН',  words: ['микрофон', 'бетон', 'закон', 'балкон'] },
-      { label: '-ЕР',  words: ['пример', 'премьер', 'карьер', 'размер'] },
-      { label: '-ЕТ',  words: ['ответ', 'рассвет', 'секрет', 'портрет'] },
-      { label: '-АЙ',  words: ['край', 'рай', 'трамвай', 'урожай'] },
-      { label: '-ОВ',  words: ['готов', 'основ', 'врагов', 'шагов'] },
-      { label: '-АД',  words: ['град', 'снегопад', 'парад', 'назад'] },
-      { label: '-ИК',  words: ['крик', 'пик', 'тупик', 'двойник'] },
-      { label: '-ОМ',  words: ['гром', 'дом', 'альбом', 'подъём'] },
-      { label: '-УМ',  words: ['шум', 'ум', 'костюм', 'самум'] }
+      { label: '-АТ',   words: ['брат', 'закат', 'квадрат', 'формат', 'солдат', 'раскат', 'комбат', 'фанат', 'разврат'], harsh: ['мат', 'дегенерат'] },
+      { label: '-ИТ',   words: ['бит', 'гранит', 'магнит', 'транзит', 'бандит', 'вердикт', 'динамит', 'хит', 'щит', 'лимит'], harsh: ['паразит', 'убит'] },
+      { label: '-ОР',   words: ['двор', 'приговор', 'разговор', 'спор', 'напор', 'топор', 'отпор', 'упор', 'мотор', 'дозор'], harsh: ['позор', 'вздор', 'террор'] },
+      { label: '-ОЙ',   words: ['бой', 'герой', 'покой', 'прибой', 'строй', 'изгой', 'застой', 'разбой', 'конвой'], harsh: ['отстой', 'гной', 'убой'] },
+      { label: '-АГ',   words: ['шаг', 'флаг', 'враг', 'овраг', 'аншлаг', 'зигзаг', 'рычаг', 'очаг', 'гулаг'] },
+      { label: '-УТ',   words: ['салют', 'маршрут', 'минут', 'уют', 'приют', 'атрибут', 'институт', 'абсолют', 'кнут', 'шут'] },
+      { label: '-АС',   words: ['час', 'класс', 'запас', 'показ', 'приказ', 'каркас', 'рассказ', 'алмаз', 'атас', 'отказ'], harsh: ['унитаз'] },
+      { label: '-ОК',   words: ['срок', 'поток', 'клинок', 'итог', 'бросок', 'рывок', 'урок', 'курок', 'порог', 'шок'], harsh: ['плевок', 'пинок', 'щенок'] },
+      { label: '-АЛЬ',  words: ['сталь', 'даль', 'печаль', 'февраль', 'медаль', 'мораль', 'спираль', 'хрусталь', 'педаль', 'вертикаль'], harsh: ['шваль'] },
+      { label: '-ЕГ',   words: ['снег', 'бег', 'разбег', 'побег', 'ночлег', 'оберег', 'век', 'человек', 'набег'] },
+      { label: '-АР',   words: ['удар', 'пожар', 'радар', 'бульвар', 'кошмар', 'угар', 'базар', 'товар', 'ягуар', 'навар'] },
+      { label: '-ОН',   words: ['микрофон', 'бетон', 'закон', 'балкон', 'патрон', 'район', 'чемпион', 'каньон', 'циклон', 'картон'], harsh: ['гондон', 'притон', 'шмон'] },
+      { label: '-ЕР',   words: ['пример', 'премьер', 'карьер', 'размер', 'барьер', 'манер', 'курьер', 'офицер', 'револьвер'], harsh: ['хер', 'лицемер'] },
+      { label: '-ЕТ',   words: ['ответ', 'рассвет', 'секрет', 'портрет', 'билет', 'привет', 'сюжет', 'запрет', 'скелет', 'пистолет'], harsh: ['бред', 'кастет', 'кювет'] },
+      { label: '-АЙ',   words: ['край', 'рай', 'трамвай', 'урожай', 'самурай', 'каравай', 'лентяй', 'вайфай'], harsh: ['раздолбай', 'распиздяй'] },
+      { label: '-ОВ',   words: ['готов', 'основ', 'врагов', 'шагов', 'суров', 'улов', 'покров', 'клыков'], harsh: ['гробов', 'лохов', 'ментов'] },
+      { label: '-АД',   words: ['град', 'снегопад', 'парад', 'назад', 'заряд', 'отряд', 'разряд', 'фасад', 'снаряд'], harsh: ['ад', 'гад', 'смрад'] },
+      { label: '-ИК',   words: ['крик', 'пик', 'тупик', 'двойник', 'старик', 'тайник', 'мужик', 'родник', 'миг', 'блик'], harsh: ['фрик', 'пшик', 'псих'] },
+      { label: '-ОМ',   words: ['гром', 'дом', 'альбом', 'подъём', 'разгром', 'фантом', 'симптом', 'приём', 'пролом'], harsh: ['облом', 'дурдом', 'лом'] },
+      { label: '-УМ',   words: ['шум', 'ум', 'костюм', 'самум', 'парфюм', 'бум', 'угрюм'] },
+      { label: '-АК',   words: ['знак', 'мрак', 'кулак', 'маяк', 'косяк', 'дурак', 'чердак', 'рюкзак', 'синяк'], harsh: ['мудак', 'бардак', 'шлак'] },
+      { label: '-ЕЦ',   words: ['конец', 'боец', 'творец', 'дворец', 'свинец', 'венец', 'стрелец', 'отец', 'глупец'], harsh: ['пиздец', 'подлец', 'мертвец'] },
+      { label: '-УЙ',   words: ['дуй', 'поцелуй', 'колдуй', 'рискуй', 'плюй', 'буржуй', 'газуй'], harsh: ['хуй', 'психуй'] },
+      { label: '-ОСТЬ', words: ['злость', 'кость', 'гость', 'трость', 'горсть', 'гвоздь', 'брось'] },
+      { label: '-ЕНЬ',  words: ['тень', 'день', 'лень', 'ступень', 'мишень', 'сирень', 'ремень', 'кремень', 'олень'], harsh: ['хрень', 'пень'] },
+      { label: '-ОЛ',   words: ['пол', 'ствол', 'укол', 'престол', 'раскол', 'глагол', 'футбол', 'танцпол', 'прокол', 'прикол'], harsh: ['балабол', 'произвол'] },
+      { label: '-ИМ',   words: ['грим', 'рим', 'экстрим', 'режим', 'нажим', 'зажим', 'стрим', 'аноним', 'псевдоним'] },
+      { label: '-ЫМ',   words: ['дым', 'живым', 'чужим', 'пустым', 'слепым', 'крутым', 'глухим', 'босым'], harsh: ['тупым', 'гнилым'] },
+      { label: '-УС',   words: ['вкус', 'плюс', 'укус', 'блюз', 'союз', 'груз', 'арбуз', 'туз', 'шлюз'], harsh: ['трус', 'конфуз'] },
+      { label: '-ЕСТ',  words: ['жест', 'крест', 'текст', 'протест', 'подтекст', 'арест', 'тест', 'подъезд', 'переезд'] },
+      { label: '-АН',   words: ['план', 'экран', 'капкан', 'ураган', 'туман', 'обман', 'карман', 'титан', 'вулкан', 'барабан'], harsh: ['болван', 'баран', 'профан'] },
+      { label: '-ИР',   words: ['мир', 'эфир', 'кумир', 'турнир', 'вампир', 'ориентир', 'пунктир', 'мундир', 'пир'], harsh: ['жир', 'сортир'] },
+      { label: '-АЛ',   words: ['зал', 'финал', 'сигнал', 'металл', 'портал', 'подвал', 'штурвал', 'обвал', 'провал'], harsh: ['скандал', 'шакал', 'нахал'] },
+      { label: '-ИНА',  words: ['лавина', 'вершина', 'причина', 'машина', 'картина', 'рутина', 'витрина', 'мина', 'трясина', 'паутина'], harsh: ['скотина', 'дубина', 'кретина'] },
+      { label: '-АТЬ',  words: ['ждать', 'взять', 'рвать', 'врать', 'молчать', 'кричать', 'бежать', 'стрелять', 'сжигать', 'ломать'], harsh: ['блядь', 'послать', 'обоссать'] },
+      { label: '-ИТЬ',  words: ['бить', 'жить', 'лить', 'злить', 'рубить', 'гасить', 'топить', 'давить', 'крушить', 'душить'], harsh: ['валить', 'гнобить', 'разбомбить'] },
+      { label: '-ЕТЬ',  words: ['петь', 'сеть', 'плеть', 'терпеть', 'гореть', 'смотреть', 'лететь', 'гудеть', 'хрипеть', 'вспотеть'], harsh: ['охуеть', 'помереть'] },
+      { label: '-УКА',  words: ['наука', 'скука', 'мука', 'разлука', 'штука', 'щука'], harsh: ['сука', 'гадюка', 'падлюка'] },
+      { label: '-АМА',  words: ['драма', 'яма', 'рама', 'реклама', 'программа', 'панорама', 'телеграмма', 'хлама'], harsh: ['срама'] },
+      { label: '-ОДА',  words: ['погода', 'свобода', 'природа', 'порода', 'колода', 'мода', 'сброда'], harsh: ['урода'] },
+      { label: '-ОТА',  words: ['работа', 'охота', 'пехота', 'болото', 'забота', 'суббота', 'нота', 'квота'], harsh: ['рвота', 'блевота', 'идиота'] },
+      { label: '-ЕЛО',  words: ['дело', 'тело', 'смело', 'умело', 'задело', 'прилетело', 'сгорело', 'оцепенело'], harsh: ['охерело', 'надоело', 'офигело'] },
+      { label: '-НО',   words: ['дно', 'окно', 'кино', 'бревно', 'пятно', 'вино', 'полотно', 'звено', 'зерно', 'давно'], harsh: ['дерьмо', 'говно', 'чмо'] },
+      { label: '-ОРТ',  words: ['спорт', 'борт', 'порт', 'сорт', 'курорт', 'аккорд', 'рекорд', 'эскорт', 'форт', 'корт'], harsh: ['чёрт'] },
+      { label: '-АРТ',  words: ['старт', 'азарт', 'стандарт', 'инфаркт', 'карт', 'март', 'миллиард', 'бильярд', 'авангард', 'гепард'], harsh: ['бастард'] },
+      { label: '-ИН',   words: ['один', 'адреналин', 'бензин', 'берлин', 'магазин', 'витамин', 'трамплин', 'властелин', 'рубин', 'камин'], harsh: ['кретин', 'скотин'] },
+      { label: '-АМ',   words: ['храм', 'шрам', 'хлам', 'драм', 'спам', 'бальзам', 'бедлам', 'пополам', 'грамм'], harsh: ['срам', 'хам'] },
+      { label: '-ЕСТЬ', words: ['честь', 'месть', 'весть', 'жесть', 'лесть', 'шесть', 'спесь', 'смесь', 'здесь', 'взвесь'] },
+      { label: '-АСТЬ', words: ['власть', 'страсть', 'часть', 'масть', 'пасть', 'напасть', 'сласть', 'снасть', 'упасть', 'украсть'] },
+      { label: '-ОЙКА', words: ['стройка', 'тройка', 'стойка', 'мойка', 'бойко', 'настройка', 'перестройка', 'койка'], harsh: ['помойка', 'попойка'] },
+      { label: '-ИЛА',  words: ['сила', 'могила', 'пила', 'чернила', 'горилла', 'светила', 'накрыла', 'застыла'], harsh: ['дебила', 'мудила', 'гнила'] },
+      { label: '-АЗА',  words: ['фраза', 'база', 'фаза', 'газа', 'алмаза', 'приказа', 'рассказа', 'спецназа', 'отказа'], harsh: ['зараза', 'унитаза'] },
+      { label: '-УТЬ',  words: ['путь', 'суть', 'грудь', 'муть', 'ртуть', 'жуть', 'вздохнуть', 'шагнуть', 'согнуть', 'тонуть'], harsh: ['нагнуть', 'заткнуть'] },
+      { label: '-ЕЧЬ',  words: ['речь', 'меч', 'печь', 'сечь', 'течь', 'сжечь', 'беречь', 'обречь', 'отвлечь', 'залечь'] },
+      { label: '-ОЧКА', words: ['точка', 'строчка', 'бочка', 'ночка', 'кочка', 'оболочка', 'отсрочка', 'рассрочка', 'заморочка'], harsh: ['заточка'] }
     ];
 
     const POPULAR_MODELS = {
@@ -2427,8 +2469,10 @@
         turnSchedule: [], turnIdx: 0, activeTurn: 'p1', activeBlockIdx: 0,
         activeRows: [],
         capturedLines: { p1: [], p2: [] },
-        botScript: [], lastBeatIndex: -1, finishedTurn: false, lastVerdict: null
+        botScript: [], lastBeatIndex: -1, finishedTurn: false, lastVerdict: null,
+        needsRhymeRefresh: false
       },
+      usedRhymeLabels: [],
 
       // Состояние онлайн-баттла 1v1
       online: {
@@ -2516,6 +2560,51 @@
       // -----------------------------------------------------------------------
       // УТИЛИТЫ И НАВИГАЦИЯ
       // -----------------------------------------------------------------------
+      escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+
+      maskKey(key) {
+        const s = String(key || '').trim();
+        if (!s) return '—';
+        if (s.length <= 10) return '••••••••';
+        return `${s.slice(0, 4)}...${s.slice(-4)}`;
+      },
+
+      toast(msg, type = 'info') {
+        const box = document.getElementById('toastBox');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = `toast ${type || 'info'}`;
+        el.textContent = String(msg || '');
+        box.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-6px)';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      },
+
+      openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === 'apiModal') this.syncApiModalUI();
+        el.classList.add('open');
+      },
+
+      closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('open');
+        if (id === 'micModal') this.cleanupMicModalResources();
+      },
+
       copyText(text, successMsg = 'Скопировано!') {
         try {
           const ta = document.createElement('textarea');
@@ -2568,76 +2657,40 @@
         const waitBeatBtn = document.getElementById('onlineWaitBeatBtn');
         if (waitBeatBtn) waitBeatBtn.textContent = '▶ Послушать бит';
         this.showScreen('screenSetup');
+        if (this.battle.needsRhymeRefresh) {
+          this.battle.needsRhymeRefresh = false;
+          this.refreshRhymeSets(false);
+          this.toast('Слова и рифмы автоматически обновлены!', 'ok');
+        }
       },
 
       abortToSetup() {
         if (this.online.active) {
           this.leaveOnlineRoom(true);
-          return;
+        } else {
+          this.goHome();
         }
-        this.goHome();
-        this.toast('Вы вышли в лобби', 'info');
       },
 
-      toast(msg, type = 'info') {
-        const box = document.getElementById('toastBox');
-        if (!box) return;
-        const el = document.createElement('div');
-        el.className = `toast ${type}`;
-        el.textContent = msg;
-        box.appendChild(el);
-        setTimeout(() => {
-          el.style.opacity = '0';
-          el.style.transition = 'opacity 0.25s';
-          setTimeout(() => el.remove(), 260);
-        }, 3300);
-      },
-
-      escapeHtml(s) {
-        return String(s == null ? '' : s)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      },
-
-      maskKey(key) {
-        const k = (key || '').trim();
-        if (!k) return '—';
-        if (k.length <= 10) return `${k.slice(0, 2)}...${k.slice(-2)}`;
-        return `${k.slice(0, 4)}...${k.slice(-4)}`;
-      },
-
-      openModal(id) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.classList.add('open');
-        if (id === 'apiModal') this.syncApiModalUI();
-      },
-
-      closeModal(id) {
-        const el = document.getElementById(id);
-        if (el) el.classList.remove('open');
-        if (id === 'micModal') this.cleanupMicModalResources();
-      },
-
-      // -----------------------------------------------------------------------
-      // НАСТРОЙКИ ЛОББИ
-      // -----------------------------------------------------------------------
       setMode(mode) {
-        this.cfg.mode = mode;
-        document.getElementById('modeBotBtn').classList.toggle('active', mode === 'bot');
-        document.getElementById('modePvpBtn').classList.toggle('active', mode === 'pvp');
-        document.getElementById('modeOnlineBtn').classList.toggle('active', mode === 'online');
-        document.getElementById('p2NameBox').classList.toggle('hidden', mode !== 'pvp');
-        document.getElementById('botDiffBox').classList.toggle('hidden', mode !== 'bot');
-        document.getElementById('firstTurnBox').classList.toggle('hidden', mode !== 'bot');
-        document.getElementById('onlineLobbyBox').classList.toggle('hidden', mode !== 'online');
+        this.cfg.mode = (mode === 'pvp' || mode === 'online') ? mode : 'bot';
+        document.getElementById('modeBotBtn')?.classList.toggle('active', this.cfg.mode === 'bot');
+        document.getElementById('modePvpBtn')?.classList.toggle('active', this.cfg.mode === 'pvp');
+        document.getElementById('modeOnlineBtn')?.classList.toggle('active', this.cfg.mode === 'online');
+
         const p1Lbl = document.getElementById('p1NameLabel');
-        if (p1Lbl) p1Lbl.textContent = mode === 'online' ? 'Ваш никнейм' : 'Игрок 1';
-        const startBtn = document.getElementById('startBattleMainBtn');
-        if (startBtn) {
-          startBtn.textContent = mode === 'online' ? '⚡ СОЗДАТЬ ОНЛАЙН-КОМНАТУ →' : 'НАЧАТЬ БАТТЛ →';
+        if (p1Lbl) p1Lbl.textContent = this.cfg.mode === 'online' ? 'Ваш ник' : 'Игрок 1';
+
+        document.getElementById('p2NameBox')?.classList.toggle('hidden', this.cfg.mode !== 'pvp');
+        document.getElementById('firstTurnBox')?.classList.toggle('hidden', this.cfg.mode !== 'bot');
+        document.getElementById('botDiffBox')?.classList.toggle('hidden', this.cfg.mode !== 'bot');
+        document.getElementById('onlineLobbyBox')?.classList.toggle('hidden', this.cfg.mode !== 'online');
+
+        const mainBtn = document.getElementById('startBattleMainBtn');
+        if (mainBtn) {
+          mainBtn.textContent = this.cfg.mode === 'online'
+            ? '⚡ СОЗДАТЬ ОНЛАЙН-КОМНАТУ →'
+            : 'НАЧАТЬ БАТТЛ →';
         }
       },
 
@@ -2658,6 +2711,11 @@
 
       onLineCountChange() {
         this.cfg.totalLines = Number(document.getElementById('linesSelect').value) || 8;
+        this.refreshRhymeSets(false);
+      },
+
+      onHarshToggle(checked) {
+        this.cfg.harshJudge = !!checked;
         this.refreshRhymeSets(false);
       },
 
@@ -2718,14 +2776,66 @@
       },
 
       // -----------------------------------------------------------------------
-      // РИФМ-БЛОКИ (СЕКРЕТНЫЕ БЕЗ СПОЙЛЕРОВ)
+      // РИФМ-БЛОКИ (СЕКРЕТНЫЕ БЕЗ СПОЙЛЕРОВ, НЕПОВТОРЯЮЩАЯСЯ КОЛОДА)
       // -----------------------------------------------------------------------
+      shuffleArray(arr) {
+        const out = [...arr];
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [out[i], out[j]] = [out[j], out[i]];
+        }
+        return out;
+      },
+
+      sampleFamilyWords(family, allowHarsh = false) {
+        const cleanPool = this.shuffleArray(family.words || []);
+        const harshPool = (allowHarsh && Array.isArray(family.harsh) && family.harsh.length)
+          ? this.shuffleArray(family.harsh)
+          : [];
+
+        const picked = [];
+        // Умеренно подмешиваем 1 жёсткое/матерное слово (примерно в ~55% блоков с таким пулом)
+        if (harshPool.length && Math.random() < 0.55) {
+          picked.push(harshPool[0]);
+        }
+
+        for (const w of cleanPool) {
+          if (picked.length >= 4) break;
+          if (!picked.includes(w)) picked.push(w);
+        }
+        for (const w of harshPool) {
+          if (picked.length >= 4) break;
+          if (!picked.includes(w)) picked.push(w);
+        }
+
+        return this.shuffleArray(picked.slice(0, 4));
+      },
+
       pickLocalBlocks(numBlocks, excludeLabels = []) {
-        const pool = RHYME_FAMILIES.filter(f => !excludeLabels.includes(f.label));
-        const shuffled = [...(pool.length >= numBlocks ? pool : RHYME_FAMILIES)].sort(() => Math.random() - 0.5);
-        return shuffled.slice(0, numBlocks).map((f, i) => ({
+        const harsh = !!this.cfg.harshJudge;
+        const excluded = new Set(excludeLabels);
+        const recent = new Set(this.usedRhymeLabels || []);
+
+        // Сначала берём рифм-семейства, которые ещё не попадались в прошлых раундах
+        let pool = RHYME_FAMILIES.filter(f => !excluded.has(f.label) && !recent.has(f.label));
+        if (pool.length < numBlocks) {
+          // Колода почти закончилась — сбрасываем историю, но не повторяем последние 6 блоков
+          const keepRecent = new Set((this.usedRhymeLabels || []).slice(-6));
+          this.usedRhymeLabels = [...keepRecent];
+          pool = RHYME_FAMILIES.filter(f => !excluded.has(f.label) && !keepRecent.has(f.label));
+          if (pool.length < numBlocks) {
+            pool = RHYME_FAMILIES.filter(f => !excluded.has(f.label));
+          }
+        }
+
+        const chosen = this.shuffleArray(pool).slice(0, numBlocks);
+        chosen.forEach(f => {
+          if (!this.usedRhymeLabels.includes(f.label)) this.usedRhymeLabels.push(f.label);
+        });
+
+        return chosen.map((f, i) => ({
           label: f.label,
-          words: [...f.words],
+          words: this.sampleFamilyWords(f, harsh),
           themeIdx: i % BLOCK_THEMES.length
         }));
       },
@@ -2734,6 +2844,7 @@
         const numBlocks = Math.max(1, Math.floor((this.cfg.totalLines || 8) / 4));
         const shared = !!document.getElementById('sharedRhymesToggle')?.checked;
         this.cfg.sharedRhymes = shared;
+        this.cfg.harshJudge = !!document.getElementById('harshJudgeToggle')?.checked;
         const btn = document.getElementById('newRhymesBtn');
         if (btn && useAiIfAvailable) { btn.disabled = true; btn.textContent = '⏳ Подбираем...'; }
 
@@ -2817,9 +2928,11 @@
         this.cfg.harshJudge = !!document.getElementById('harshJudgeToggle')?.checked;
 
         const numBlocks = Math.max(1, Math.floor((this.cfg.totalLines || 8) / 4));
-        if (!this.battle.p1Blocks.length || this.battle.p1Blocks.length !== numBlocks) {
+        if (this.battle.needsRhymeRefresh || !this.battle.p1Blocks.length || this.battle.p1Blocks.length !== numBlocks) {
+          this.battle.needsRhymeRefresh = false;
           await this.refreshRhymeSets(false);
         }
+        this.battle.needsRhymeRefresh = true;
 
         // Инициализируем пустой массив всех строк для обоих участников
         this.battle.capturedLines = { p1: [], p2: [] };
@@ -2858,6 +2971,7 @@
         this.battle.activeTurn = playerKey;
         this.battle.activeBlockIdx = blockIdx;
         this.battle.finishedTurn = false;
+        this.battle.needsRhymeRefresh = true;
         this.battle.lastBeatIndex = -1;
         this.battle.botScript = [];
         this.lastTurnClip = null;
@@ -3604,34 +3718,45 @@ ${oppLines.length ? `Вот что только что зачитал оппон
           ? (this.battle.capturedLines.p1.filter(l => l.text.trim()).slice(-1)[0]?.text || '').trim().split(' ').slice(0, 3).join(' ')
           : '';
 
-        if (fam && fam.bot) {
-          const bank = fam.bot[this.cfg.botDiff] || fam.bot.cryo || fam.bot.street || fam.bot.rookie;
-          if (bank && bank.length >= 4) {
-            return blk.words.map((w, i) => {
-              const cells = [...bank[i]];
-              if (i === 0 && oppSnippet && oppSnippet.length > 3) {
-                cells[0] = harsh ? `«${oppSnippet}»? Ты чё нёс,` : `«${oppSnippet}»? Слабый заход,`;
-              }
-              return { fullText: cells.join(' '), cells };
-            });
-          }
-        }
+        const bank = (fam && fam.bot)
+          ? (fam.bot[this.cfg.botDiff] || fam.bot.cryo || fam.bot.street || fam.bot.rookie || [])
+          : [];
 
-        const harshTemplates = [
-          (w) => [oppSnippet ? `«${oppSnippet}» — позор,` : 'Ты вышел позориться,', 'твой текст полная херня,', 'вот тебе', w],
-          (w) => ['Я размажу твой', 'пустой базар об пол,', 'лови жёсткий', w],
+        const harshTemplates = this.shuffleArray([
+          (w, idx) => [idx === 0 && oppSnippet ? `«${oppSnippet}» — позор,` : 'Ты вышел позориться,', 'твой текст полная херня,', 'лови в лоб', w],
+          (w) => ['Я размажу твой', 'пустой базар об пол,', 'тебе светит', w],
           (w) => ['Зал ржёт над тобой,', 'ты слился всухую,', 'забирай свой', w],
-          (w) => ['Крио-поток тебя', 'уничтожил на месте,', 'ты словил', w]
-        ];
-        const cleanTemplates = [
-          (w) => [oppSnippet ? `«${oppSnippet}» — слабо,` : 'Ты не тянешь темп,', 'учись читать с душой,', 'держи мой', w],
+          (w) => ['Крио-поток тебя', 'уничтожил на месте,', 'ты словил', w],
+          (w) => ['Ты несёшь какую-то', 'лютую дичь в микро,', 'тут решает', w],
+          (w) => ['От моих панчей ты', 'потеешь как в бане,', 'тебя сносит', w],
+          (w) => ['С такими строчками', 'иди читай в стенку,', 'это тебе', w],
+          (w) => ['Твой флоу сдох ещё', 'на первом такте,', 'почувствуй наш', w],
+          (w) => ['Я выношу тебя', 'одной левой на бите,', 'лови жёсткий', w],
+          (w) => ['Твой куплет — вода,', 'ни одного укуса,', 'накрывает', w]
+        ]);
+        const cleanTemplates = this.shuffleArray([
+          (w, idx) => [idx === 0 && oppSnippet ? `«${oppSnippet}» — слабо,` : 'Ты не тянешь темп,', 'учись читать с душой,', 'держи мой', w],
           (w) => ['Твой куплет — вода,', 'ни одного панча,', 'в ответ летит', w],
           (w) => ['Толпа на моей стороне,', 'ты проиграл раунд,', 'это твой', w],
-          (w) => ['Мороз на микрофоне,', 'я закрываю бит,', 'ставлю точку:', w]
-        ];
+          (w) => ['Мороз на микрофоне,', 'я закрываю бит,', 'ставлю точку:', w],
+          (w) => ['Слышишь этот бас?', 'Я забираю сцену,', 'впереди лишь', w],
+          (w) => ['Мой стиль холоднее,', 'чем арктический ветер,', 'держи в рифму', w],
+          (w) => ['Ты искал идею,', 'но потерял ритм,', 'а я даю', w],
+          (w) => ['Точный панч в цель,', 'ни грамма лишних слов,', 'здесь правит', w]
+        ]);
         const tpl = harsh ? harshTemplates : cleanTemplates;
+
         return blk.words.map((w, i) => {
-          const cells = tpl[i % tpl.length](w);
+          // Если у семейства есть заготовленная строка именно под это слово — берём её
+          const exactLine = bank.find(row => Array.isArray(row) && String(row[3] || '').toLowerCase() === w.toLowerCase());
+          if (exactLine) {
+            const cells = [...exactLine];
+            if (i === 0 && oppSnippet && oppSnippet.length > 3) {
+              cells[0] = harsh ? `«${oppSnippet}»? Ты чё нёс,` : `«${oppSnippet}»? Слабый заход,`;
+            }
+            return { fullText: cells.join(' '), cells };
+          }
+          const cells = tpl[i % tpl.length](w, i);
           return { fullText: cells.join(' '), cells };
         });
       },
@@ -3650,6 +3775,7 @@ ${oppLines.length ? `Вот что только что зачитал оппон
 
       async evaluateBattle() {
         this.beat.stop();
+        this.battle.needsRhymeRefresh = true;
         this.showScreen('screenVerdict');
         document.getElementById('verdictLoading').classList.remove('hidden');
         document.getElementById('verdictBody').classList.add('hidden');
@@ -3996,6 +4122,7 @@ ${p2Lines}
           return;
         }
         this.bgMode = 'neutral';
+        this.battle.needsRhymeRefresh = false;
         await this.refreshRhymeSets(false);
         this.startBattle();
       },
@@ -4842,7 +4969,11 @@ ${p2Lines}
 
         if (returnToSetup) {
           this.showScreen('screenSetup');
-          this.toast('Вы вышли из онлайн-комнаты', 'info');
+          if (this.battle.needsRhymeRefresh) {
+            this.battle.needsRhymeRefresh = false;
+            this.refreshRhymeSets(false);
+          }
+          this.toast('Вы вышли из онлайн-комнаты (рифмы обновлены)', 'info');
         }
       },
 
@@ -5202,18 +5333,28 @@ ${p2Lines}
       },
 
       async generateAiRhymeBlocks(count, topic) {
-        const prompt = `Придумай ${count} РАЗНЫХ семейств точных русских рифм для рэп-баттла.${topic ? ` Тема: ${topic}.` : ''}
-В каждом семействе ровно 4 разных существительных или глагола, отлично рифмующихся между собой.
+        const recent = (this.usedRhymeLabels || []).slice(-10).join(', ');
+        const harshNote = this.cfg.harshJudge
+          ? 'Можно умеренно добавить 1–2 жёстких уличных или грубых баттловых слова (слегка с матом, но без перебора — не в каждом блоке).'
+          : 'Только цензурная лексика.';
+        const prompt = `Придумай ${count} РАЗНЫХ и НЕОБЫЧНЫХ семейств точных русских рифм для рэп-баттла.${topic ? ` Тема: ${topic}.` : ''}
+${recent ? `Не повторяй эти недавние рифмы: ${recent}.` : ''}
+${harshNote}
+В каждом семействе ровно 4 разных слова, точно рифмующихся по ударному окончанию.
 Верни ТОЛЬКО JSON-массив: [{"label":"-ЕЛЬ","words":["цель","капель","артель","метель"]}]`;
-        const res = await this.callAiText(prompt, { maxTokens: 600, jsonMode: false });
+        const res = await this.callAiText(prompt, { maxTokens: 650, jsonMode: false });
         const arr = this.extractJson(res.text);
         if (!Array.isArray(arr)) return null;
-        return arr
+        const blocks = arr
           .filter(x => x && Array.isArray(x.words) && x.words.length >= 4)
           .map(x => ({
             label: String(x.label || '-РИФМА').toUpperCase().slice(0, 10),
             words: x.words.slice(0, 4).map(w => String(w).trim().toLowerCase())
           }));
+        blocks.forEach(b => {
+          if (!this.usedRhymeLabels.includes(b.label)) this.usedRhymeLabels.push(b.label);
+        });
+        return blocks;
       },
 
       // -----------------------------------------------------------------------
@@ -5289,7 +5430,7 @@ ${p2Lines}
         const modelId = this.getActiveModelId();
 
         if (isDemo) {
-          this.setDiagStep(1, 'ok', 'OK', '1 мс', 'Локальный демо-движок активен, база из 24 рифм-семейств загружена.');
+          this.setDiagStep(1, 'ok', 'OK', '1 мс', `Локальный демо-движок активен, база из ${RHYME_FAMILIES.length} рифм-семейств загружена.`);
           this.setDiagStep(2, 'ok', 'OK', '2 мс', 'Тестовая генерация: «Я выношу тебя всухую, на бите остался лёд».');
           this.setDiagStep(3, 'ok', 'OK', '1 мс', 'Эвристический Крио-судья (-100°C..+100°C) работает штатно.');
           log('Самопроверка Демо-режима пройдена успешно.');
