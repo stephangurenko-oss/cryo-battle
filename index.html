@@ -605,6 +605,95 @@
     .temp-pill-sub { font-family: var(--font-mono); font-size: 9px; color: var(--text-dim); white-space: nowrap; }
     .badge.cryo { border-color: rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.12); color: #7dd3fc; }
 
+    /* Панель поочерёдного вывода реплик в вердикте */
+    .verdict-playback-bar {
+      padding: 13px 15px; display: flex; flex-direction: column; gap: 10px;
+      border-color: rgba(56, 189, 248, 0.34);
+      background: linear-gradient(155deg, rgba(16, 24, 44, 0.94), rgba(10, 14, 24, 0.96));
+    }
+    .verdict-pb-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .verdict-live-scores {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 800;
+    }
+    .live-score-pill {
+      padding: 4px 10px; border-radius: 9px; background: #070b14; border: 1px solid #263455;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .live-score-pill.p1 { border-color: rgba(56, 189, 248, 0.42); color: var(--cryo-soft); }
+    .live-score-pill.p2 { border-color: rgba(255, 107, 107, 0.42); color: #fca5a5; }
+    .verdict-progress-track {
+      width: 100%; height: 6px; border-radius: 99px; background: #070b14;
+      border: 1px solid #212e4b; overflow: hidden;
+    }
+    .verdict-progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--cryo), var(--violet), var(--coral));
+      transition: width 0.28s ease;
+    }
+    .verdict-pb-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px;
+    }
+    .verdict-pb-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .verdict-final-wrap {
+      display: flex; flex-direction: column; gap: 14px;
+      animation: verdictBlockIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .verdict-turn-card {
+      border-radius: 15px; padding: 12px;
+      background: rgba(9, 13, 24, 0.84);
+      border: 1.5px solid #24304d;
+      display: flex; flex-direction: column; gap: 8px;
+      animation: verdictBlockIn 0.26s ease-out;
+    }
+    .verdict-turn-card.turn-p1 { border-left: 3.5px solid var(--cryo); }
+    .verdict-turn-card.turn-p2 { border-left: 3.5px solid var(--coral); }
+    .verdict-turn-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 800;
+      padding-bottom: 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .verdict-turn-head-left { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .order-tag {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 800;
+      padding: 2px 6px; border-radius: 6px;
+      background: #141c31; border: 1px solid #2b3b5e; color: #e2e8f0;
+      margin-right: 5px;
+    }
+    .breakdown-row.is-new { animation: verdictLineIn 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    .breakdown-row.is-flash {
+      border-color: var(--cryo) !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 0 24px rgba(56, 189, 248, 0.3);
+      transition: box-shadow 0.25s, border-color 0.25s;
+    }
+    .bonus-chip.flip-btn {
+      cursor: pointer; transition: filter 0.12s, transform 0.12s;
+    }
+    .bonus-chip.flip-btn:hover { filter: brightness(1.18); transform: translateY(-1px); }
+    .ref-back-chip {
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 7px; cursor: pointer;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.11); color: #fde68a;
+      display: inline-flex; align-items: center; gap: 4px;
+      transition: filter 0.12s;
+    }
+    .ref-back-chip:hover { filter: brightness(1.18); }
+    .verdict-view-tabs {
+      display: inline-flex; gap: 5px; padding: 3px; border-radius: 11px;
+      background: #070a13; border: 1px solid #222e4a;
+    }
+    @keyframes verdictBlockIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes verdictLineIn {
+      from { opacity: 0; transform: translateX(-10px) scale(0.985); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
     .badge {
       display: inline-flex; align-items: center; gap: 5px;
       font-family: var(--font-mono); font-size: 10px; font-weight: 700;
@@ -1393,24 +1482,64 @@
       </section>
 
       <div id="verdictBody" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-        <section id="winnerBanner" class="panel winner-banner">
-          <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.16em;color:var(--cryo-soft);margin-bottom:6px;">ВЕРДИКТ КРИО-СУДЬИ</div>
-          <div id="verdictBadgesRow" class="verdict-badges-row"></div>
-          <div id="winnerTitle" class="winner-title">ПОБЕДИТЕЛЬ</div>
-          <div id="winnerSub" class="winner-sub"></div>
-          <div id="judgeComment" class="judge-comment"></div>
-        </section>
+        <!-- Итоговый баннер и карточки игроков: открываются после вывода всех реплик -->
+        <div id="verdictFinalWrap" class="verdict-final-wrap hidden">
+          <section id="winnerBanner" class="panel winner-banner">
+            <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.16em;color:var(--cryo-soft);margin-bottom:6px;">ВЕРДИКТ КРИО-СУДЬИ</div>
+            <div id="verdictBadgesRow" class="verdict-badges-row"></div>
+            <div id="winnerTitle" class="winner-title">ПОБЕДИТЕЛЬ</div>
+            <div id="winnerSub" class="winner-sub"></div>
+            <div id="judgeComment" class="judge-comment"></div>
+          </section>
 
-        <div id="verdictPlayersGrid" class="players-verdict-grid"></div>
+          <div id="verdictPlayersGrid" class="players-verdict-grid"></div>
+        </div>
+
+        <!-- Панель управления поочерёдным выводом реплик -->
+        <section id="verdictPlaybackBar" class="panel verdict-playback-bar">
+          <div class="verdict-pb-top">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <span id="verdictPbStatus" class="badge cryo">▶ ОГЛАШЕНИЕ РЕПЛИК</span>
+              <span id="verdictPbCounter" style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim);">ХОД 1 • РЕПЛИКА 0/0</span>
+            </div>
+            <div class="verdict-live-scores">
+              <span id="liveScoreP1" class="live-score-pill p1">ИГРОК 1: —</span>
+              <span style="color:var(--text-dim);font-size:10px;">VS</span>
+              <span id="liveScoreP2" class="live-score-pill p2">ИГРОК 2: —</span>
+            </div>
+          </div>
+          <div class="verdict-progress-track">
+            <div id="verdictProgressFill" class="verdict-progress-fill"></div>
+          </div>
+          <div class="verdict-pb-controls">
+            <div class="verdict-pb-group">
+              <button id="verdictPbPlayBtn" class="btn btn-sm btn-cryo" onclick="app.toggleVerdictPlay()">⏸ Пауза</button>
+              <button id="verdictPbNextLineBtn" class="btn btn-sm" onclick="app.stepVerdictNextLine()">→ След. реплика</button>
+              <button id="verdictPbNextTurnBtn" class="btn btn-sm" onclick="app.stepVerdictNextTurn()">⏭ След. блок</button>
+              <button id="verdictPbSpeedBtn" class="btn btn-sm btn-mono" onclick="app.toggleVerdictSpeed()">1×</button>
+            </div>
+            <div class="verdict-pb-group">
+              <button id="verdictPbSkipBtn" class="btn btn-sm" onclick="app.revealAllVerdict()">⏩ Показать всё сразу</button>
+              <button id="verdictPbReplayBtn" class="btn btn-sm hidden" onclick="app.replayVerdict()">↻ Переиграть</button>
+              <button id="verdictPbTopBtn" class="btn btn-sm btn-primary hidden" onclick="app.scrollToVerdictSummary()">↑ К вердикту</button>
+            </div>
+          </div>
+        </section>
 
         <section class="panel breakdown-section">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-            <h3 style="font-family:var(--font-display);font-size:15px;font-weight:800;">Построчный разбор</h3>
-            <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">
-              Итог строки = База (слепая) + Связка внутри блока + Отсылка / флип
-            </span>
+            <div>
+              <h3 style="font-family:var(--font-display);font-size:15px;font-weight:800;">Ход баттла и построчный разбор</h3>
+              <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">
+                Итог строки = База (слепая) + Связка внутри блока + Отсылка на РАНЕЕ сказанную строку оппонента
+              </span>
+            </div>
+            <div id="verdictViewTabs" class="verdict-view-tabs hidden">
+              <button id="verdictTabChrono" class="seg-btn active" style="padding:5px 10px;font-size:11px;" onclick="app.setVerdictView('chrono')">По порядку баттла</button>
+              <button id="verdictTabPlayer" class="seg-btn" style="padding:5px 10px;font-size:11px;" onclick="app.setVerdictView('player')">По игрокам</button>
+            </div>
           </div>
-          <div id="breakdownContainer" style="display:flex;flex-direction:column;gap:16px;"></div>
+          <div id="breakdownContainer" style="display:flex;flex-direction:column;gap:14px;"></div>
         </section>
 
         <div class="flex-wrap-center" style="padding-bottom:10px;">
@@ -2524,6 +2653,21 @@
       },
       usedRhymeLabels: [],
 
+      // Состояние поочерёдного вывода реплик на экране вердикта
+      verdictPlayback: {
+        timer: null,
+        revealWinnerTimeout: null,
+        playing: false,
+        speed: 1,
+        revealedCount: 0,
+        totalLines: 0,
+        summaryShown: false,
+        view: 'chrono',
+        turns: [],
+        flat: [],
+        verdict: null
+      },
+
       // Состояние онлайн-баттла 1v1
       online: {
         active: false,
@@ -2682,6 +2826,9 @@
       },
 
       showScreen(id) {
+        if (id !== 'screenVerdict') {
+          this.stopVerdictPlayback();
+        }
         document.querySelectorAll('.screen').forEach(s => {
           s.classList.toggle('active', s.id === id);
         });
@@ -3944,26 +4091,113 @@ ${oppCtx}
         return pos === -1 ? blockIdx * 2 + (playerKey === 'p2' ? 1 : 0) : pos;
       },
 
-      getAllowedFlipRefsMap() {
-        // Определяем для каждой строки список ID строк оппонента, которые уже ПРОЗВУЧАЛИ до этого блока
-        const allowed = {};
-        ['p1', 'p2'].forEach(pk => {
-          const opp = pk === 'p1' ? 'p2' : 'p1';
-          const myLines = this.battle.capturedLines[pk] || [];
-          const oppLines = this.battle.capturedLines[opp] || [];
-          myLines.forEach((ln, idx) => {
-            const myId = `${pk.toUpperCase()}-${idx + 1}`;
-            const myPos = this.getTurnPositionForBlock(pk, ln.blockIdx ?? Math.floor(idx / 4));
-            const refs = [];
-            oppLines.forEach((oLn, oIdx) => {
-              if (!(oLn.text || '').trim()) return;
-              const oPos = this.getTurnPositionForBlock(opp, oLn.blockIdx ?? Math.floor(oIdx / 4));
-              if (oPos < myPos) {
-                refs.push(`${opp.toUpperCase()}-${oIdx + 1}`);
-              }
-            });
-            allowed[myId] = refs;
+      buildBattleTimeline(scheduleOverride = null, linesOverride = null) {
+        const linesByPlayer = linesOverride || this.battle.capturedLines || { p1: [], p2: [] };
+        const p1Arr = linesByPlayer.p1 || [];
+        const p2Arr = linesByPlayer.p2 || [];
+        let sched = Array.isArray(scheduleOverride) && scheduleOverride.length
+          ? scheduleOverride
+          : (Array.isArray(this.battle.turnSchedule) && this.battle.turnSchedule.length ? this.battle.turnSchedule : null);
+
+        // Запасное восстановление чередующегося графика (если открыт старый вердикт без turnSchedule)
+        if (!sched) {
+          const maxBlocks = Math.max(1, Math.ceil(Math.max(p1Arr.length, p2Arr.length) / 4));
+          sched = [];
+          for (let b = 0; b < maxBlocks; b++) {
+            if (p1Arr.length > b * 4) sched.push({ player: 'p1', blockIdx: b });
+            if (p2Arr.length > b * 4) sched.push({ player: 'p2', blockIdx: b });
+          }
+        }
+
+        const turns = [];
+        const flat = [];
+        const lineMetaById = {};
+        const orderToId = {};
+        const seenBlocks = new Set();
+        let orderCounter = 0;
+
+        sched.forEach((step, tIdx) => {
+          const pk = step.player === 'p2' ? 'p2' : 'p1';
+          const bIdx = Number(step.blockIdx) || 0;
+          const uniqKey = `${pk}_${bIdx}`;
+          if (seenBlocks.has(uniqKey)) return;
+          seenBlocks.add(uniqKey);
+
+          const srcArr = pk === 'p1' ? p1Arr : p2Arr;
+          const slice = srcArr.slice(bIdx * 4, bIdx * 4 + 4);
+          if (!slice.length) return;
+
+          const playerName = pk === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
+          const turnLines = [];
+
+          slice.forEach((ln, localIdx) => {
+            const globalIdx = bIdx * 4 + localIdx;
+            const id = ln?.id || `${pk.toUpperCase()}-${globalIdx + 1}`;
+            orderCounter++;
+            const entry = {
+              ...ln,
+              id,
+              orderNum: orderCounter,
+              turnIdx: turns.length,
+              turnNum: turns.length + 1,
+              player: pk,
+              playerName,
+              blockIdx: bIdx,
+              globalIdx,
+              lineInBlock: localIdx,
+              rhymeWord: ln?.rhymeWord || '',
+              text: ln?.text || '',
+              blockLabel: ln?.blockLabel || '',
+              themeIdx: typeof ln?.themeIdx === 'number' ? ln.themeIdx : (bIdx % BLOCK_THEMES.length)
+            };
+            turnLines.push(entry);
+            flat.push(entry);
+            lineMetaById[id] = entry;
+            orderToId[orderCounter] = id;
           });
+
+          turns.push({
+            turnIdx: turns.length,
+            turnNum: turns.length + 1,
+            player: pk,
+            playerName,
+            blockIdx: bIdx,
+            blockLabel: turnLines[0]?.blockLabel || `БЛОК ${bIdx + 1}`,
+            themeIdx: turnLines[0]?.themeIdx ?? (bIdx % BLOCK_THEMES.length),
+            lines: turnLines
+          });
+        });
+
+        return { turns, flat, lineMetaById, orderToId };
+      },
+
+      normalizeRefId(rawRef, lineMetaById, orderToId) {
+        const s = String(rawRef || '').trim().toUpperCase().replace(/\s+/g, '');
+        if (!s) return '';
+        if (lineMetaById[s]) return s;
+        const hashMatch = s.match(/^#?(\d+)$/);
+        if (hashMatch && orderToId[Number(hashMatch[1])]) return orderToId[Number(hashMatch[1])];
+        const idMatch = s.match(/P([12])[-_#:]?(\d+)/);
+        if (idMatch) {
+          const cand = `P${idMatch[1]}-${idMatch[2]}`;
+          if (lineMetaById[cand]) return cand;
+        }
+        return '';
+      },
+
+      getAllowedFlipRefsMap(timelineOverride = null) {
+        // Строго хронологический список: строка может отсылать ТОЛЬКО к репликам соперника из БОЛЕЕ РАННИХ ходов
+        const timeline = timelineOverride || this.buildBattleTimeline();
+        const allowed = {};
+        timeline.flat.forEach(item => {
+          allowed[item.id] = timeline.flat
+            .filter(other =>
+              other.player !== item.player &&
+              other.turnIdx < item.turnIdx &&
+              String(other.text || '').trim() &&
+              String(other.text || '').trim() !== '(пропуск)'
+            )
+            .map(other => other.id);
         });
         return allowed;
       },
@@ -4062,77 +4296,68 @@ ${oppCtx}
       },
 
       computeHeuristicContextBonuses(blindByPlayer) {
-        const allowedRefs = this.getAllowedFlipRefsMap();
+        const timeline = this.buildBattleTimeline();
+        const allowedRefs = this.getAllowedFlipRefsMap(timeline);
         const connectors = /(^(а |и |но |да |так |потому|похоже|ведь|зато|чтоб|или|сразу|по факту|выходит|значит|теперь|от этого|тут же|именно))/i;
         const lineBonuses = {};
         const cohesion = { p1: { bonus: 0, note: '' }, p2: { bonus: 0, note: '' } };
+        const stats = {
+          p1: { connectedCount: 0, filledCount: 0, flipCount: 0 },
+          p2: { connectedCount: 0, filledCount: 0, flipCount: 0 }
+        };
 
-        const textById = {};
-        ['p1', 'p2'].forEach(pk => {
-          (this.battle.capturedLines[pk] || []).forEach((l, idx) => {
-            textById[`${pk.toUpperCase()}-${idx + 1}`] = l.text || '';
-          });
-        });
-
-        ['p1', 'p2'].forEach(pk => {
-          const lines = this.battle.capturedLines[pk] || [];
+        // Идём строго по фактическому порядку ходов баттла (turn 1 -> turn 2 -> ...)
+        timeline.turns.forEach(turn => {
+          const pk = turn.player;
           const blind = blindByPlayer[pk] || [];
-          let connectedCount = 0;
-          let filledCount = 0;
-          let flipCount = 0;
 
-          // Группируем по блокам (4 строки)
-          for (let i = 0; i < lines.length; i++) {
-            const id = `${pk.toUpperCase()}-${i + 1}`;
-            const txt = (lines[i].text || '').trim();
-            if (!txt) continue;
-            filledCount++;
+          turn.lines.forEach((item, localInBlock) => {
+            const txt = String(item.text || '').trim();
+            if (!txt) return;
+            stats[pk].filledCount++;
 
-            const localInBlock = i % 4;
-            const myBase = blind[i]?.baseTemp ?? 0;
+            const myBase = blind[item.globalIdx]?.baseTemp ?? 0;
             let flowDelta = 0;
             let flipDelta = 0;
             let refLine = '';
             const reasons = [];
 
-            // 1) Связка внутри блока (продолжение мысли, семантическая перекличка, добивка в 4-й строке)
+            // 1) Связка внутри текущего блока
             if (localInBlock > 0) {
-              const prevTxt = (lines[i - 1]?.text || '').trim();
+              const prevItem = turn.lines[localInBlock - 1];
+              const prevTxt = String(prevItem?.text || '').trim();
               if (prevTxt) {
                 const hasConnector = connectors.test(txt);
-                const myStems = new Set(this.extractWordStems(txt, lines[i].rhymeWord));
-                const prevStems = this.extractWordStems(prevTxt, lines[i - 1].rhymeWord);
+                const myStems = new Set(this.extractWordStems(txt, item.rhymeWord));
+                const prevStems = this.extractWordStems(prevTxt, prevItem.rhymeWord);
                 const sharedStem = prevStems.some(s => myStems.has(s));
                 if (hasConnector && sharedStem) {
                   flowDelta = -9;
-                  connectedCount++;
+                  stats[pk].connectedCount++;
                   reasons.push('Плотное развитие мысли из прошлой строки');
                 } else if (hasConnector || sharedStem) {
                   flowDelta = -5;
-                  connectedCount++;
+                  stats[pk].connectedCount++;
                   reasons.push(hasConnector ? 'Связка с предыдущей строкой' : 'Продолжение мотива внутри блока');
                 }
               }
             }
-            // Финальный панч блока получает дополнительный холод за кульминацию, если строка сама по себе острая
             if (localInBlock === 3 && myBase <= -20) {
               flowDelta = Math.max(-14, flowDelta - 5);
               reasons.push('Добивка блока (кульминация)');
             }
 
-            // 2) Отсылка / флип к уже зачитанным строкам соперника
-            const myAllowed = allowedRefs[id] || [];
+            // 2) Отсылка / флип ТОЛЬКО к уже прозвучавшим строкам соперника (turnIdx строго меньше)
+            const myAllowed = allowedRefs[item.id] || [];
             if (myAllowed.length) {
-              const myStems = new Set(this.extractWordStems(txt, lines[i].rhymeWord));
+              const myStems = new Set(this.extractWordStems(txt, item.rhymeWord));
               let bestMatchRef = '';
               let bestHits = 0;
-              const hasQuote = /«[^»]{3,}»|"[^"]{3,}"/.test(txt);
+
               myAllowed.forEach(oppId => {
-                const oppTxt = textById[oppId] || '';
-                const oppIdx = Number(oppId.split('-')[1]) - 1;
-                const oppKey = oppId.startsWith('P1') ? 'p1' : 'p2';
-                const oppRhyme = this.battle.capturedLines[oppKey]?.[oppIdx]?.rhymeWord || '';
-                const oppStems = this.extractWordStems(oppTxt, oppRhyme);
+                const oppMeta = timeline.lineMetaById[oppId];
+                if (!oppMeta) return;
+                const oppStems = this.extractWordStems(oppMeta.text, oppMeta.rhymeWord);
                 const hits = oppStems.filter(s => myStems.has(s)).length;
                 if (hits > bestHits) {
                   bestHits = hits;
@@ -4140,27 +4365,56 @@ ${oppCtx}
                 }
               });
 
-              if (hasQuote) {
+              // Проверяем прямую цитату в кавычках «...» или "..." только на реальное совпадение со сказанными словами соперника
+              const quoteMatches = txt.match(/«([^»]{3,})»|"([^"]{3,})"/g) || [];
+              let quoteMatchRef = '';
+              if (quoteMatches.length) {
+                const qWords = new Set();
+                quoteMatches.forEach(q => {
+                  (q.toLowerCase().replace(/ё/g, 'е').match(/[а-яa-z]{3,}/gi) || []).forEach(w => {
+                    qWords.add(w.slice(0, Math.min(5, w.length)));
+                  });
+                });
+                let bestQHits = 0;
+                myAllowed.forEach(oppId => {
+                  const oppMeta = timeline.lineMetaById[oppId];
+                  if (!oppMeta) return;
+                  const oppTokens = (String(oppMeta.text || '').toLowerCase().replace(/ё/g, 'е').match(/[а-яa-z]{3,}/gi) || [])
+                    .map(w => w.slice(0, Math.min(5, w.length)));
+                  const hits = oppTokens.filter(t => qWords.has(t)).length;
+                  if (hits > bestQHits) {
+                    bestQHits = hits;
+                    quoteMatchRef = oppId;
+                  }
+                });
+              }
+
+              if (quoteMatchRef) {
+                const refMeta = timeline.lineMetaById[quoteMatchRef];
                 flipDelta = -14;
-                refLine = bestMatchRef || myAllowed[myAllowed.length - 1];
-                flipCount++;
-                reasons.push(`Прямая цитата/флип строки оппонента (${refLine})`);
-              } else if (bestHits >= 1) {
+                refLine = quoteMatchRef;
+                stats[pk].flipCount++;
+                reasons.push(`Прямая цитата/флип на #${refMeta.orderNum} (${refMeta.playerName})`);
+              } else if (bestHits >= 1 && bestMatchRef) {
+                const refMeta = timeline.lineMetaById[bestMatchRef];
                 flipDelta = Math.max(-16, -7 - (bestHits - 1) * 4);
                 refLine = bestMatchRef;
-                flipCount++;
-                reasons.push(`Отсылка к словам оппонента (${refLine})`);
+                stats[pk].flipCount++;
+                reasons.push(`Отсылка на #${refMeta.orderNum} (${refMeta.playerName})`);
               }
             }
 
-            lineBonuses[id] = {
+            lineBonuses[item.id] = {
               flowDelta,
               flipDelta,
               refLine,
               bonusNote: reasons.join(' • ')
             };
-          }
+          });
+        });
 
+        ['p1', 'p2'].forEach(pk => {
+          const { connectedCount, filledCount, flipCount } = stats[pk];
           if (filledCount === 0) {
             cohesion[pk] = { bonus: 8, note: 'Куплет не зачитан' };
           } else if (connectedCount >= Math.max(2, Math.floor(filledCount * 0.45))) {
@@ -4169,7 +4423,7 @@ ${oppCtx}
               note: `Цельный блок: ${connectedCount} связок${flipCount ? ` и ${flipCount} отсылок к сопернику` : ''}`
             };
           } else if (flipCount > 0) {
-            cohesion[pk] = { bonus: -4, note: `Хороший диалог с оппонентом (${flipCount} флипов/отсылок)` };
+            cohesion[pk] = { bonus: -4, note: `Хороший ответ оппоненту (${flipCount} флипов/отсылок)` };
           } else if (connectedCount === 0 && filledCount >= 4) {
             cohesion[pk] = { bonus: 4, note: 'Строки звучат разрозненно — не хватает общей сюжетной линии' };
           } else {
@@ -4181,7 +4435,8 @@ ${oppCtx}
       },
 
       assembleFinalVerdict({ blindByPlayer, contextData, comments, modeLabel }) {
-        const allowedRefs = this.getAllowedFlipRefsMap();
+        const timeline = this.buildBattleTimeline();
+        const allowedRefs = this.getAllowedFlipRefsMap(timeline);
         const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
 
         const buildPlayer = (pk) => {
@@ -4194,6 +4449,7 @@ ${oppCtx}
 
           const lines = origLines.map((o, idx) => {
             const id = `${pk.toUpperCase()}-${idx + 1}`;
+            const meta = timeline.lineMetaById[id] || {};
             const isEmpty = !(o.text || '').trim();
             const b = blindLines[idx] || this.scoreSingleLineHeuristic(o, this.cfg.harshJudge);
             const baseTemp = isEmpty ? 95 : clamp(b.baseTemp, -90, 95);
@@ -4203,21 +4459,35 @@ ${oppCtx}
             const adj = (!isEmpty && bonusMap[id]) ? bonusMap[id] : {};
             const flowDelta = isEmpty ? 0 : clamp(adj.flowDelta ?? 0, -18, 12);
 
-            // Защита от «флипов из будущего»: бонус за отсылку засчитывается только если у оппонента уже были строки до этого блока
+            // СТРОГАЯ ПРОВЕРКА ХРОНОЛОГИИ: если ссылка отсутствует, невалидна или указывает на более позднюю реплику — ОБНУЛЯЕМ и ссылку, и бонус!
             const allowedForLine = allowedRefs[id] || [];
-            let flipDelta = isEmpty ? 0 : clamp(adj.flipDelta ?? 0, -25, 0);
-            let refLine = String(adj.refLine || '').trim().toUpperCase();
-            if (!allowedForLine.length) {
+            const rawFlipDelta = isEmpty ? 0 : clamp(adj.flipDelta ?? 0, -25, 0);
+            let refLine = this.normalizeRefId(adj.refLine, timeline.lineMetaById, timeline.orderToId);
+            let flipDelta = rawFlipDelta;
+            const flipRejected = !isEmpty && rawFlipDelta !== 0 && (!allowedForLine.length || !refLine || !allowedForLine.includes(refLine));
+            if (!allowedForLine.length || !refLine || !allowedForLine.includes(refLine)) {
               flipDelta = 0;
               refLine = '';
-            } else if (refLine && !allowedForLine.includes(refLine)) {
-              // Если модель указала кривой ID — оставляем бонус только если он реально уместен, иначе сбрасываем ссылку
-              refLine = '';
             }
+            const refMeta = (flipDelta !== 0 && refLine) ? timeline.lineMetaById[refLine] : null;
+            const refSnippet = refMeta
+              ? String(refMeta.text || '').trim().slice(0, 48) + (String(refMeta.text || '').trim().length > 48 ? '…' : '')
+              : '';
+            const bonusNote = isEmpty
+              ? ''
+              : (flipRejected
+                ? (flowDelta !== 0 ? 'Связка внутри блока учтена (отсылка на более позднюю/неверную фразу отклонена)' : '')
+                : String(adj.bonusNote || '').trim());
 
             const finalTemp = isEmpty ? 95 : clamp(baseTemp + flowDelta + flipDelta, -100, 100);
             return {
               id,
+              orderNum: meta.orderNum || (idx + 1),
+              turnNum: meta.turnNum || 1,
+              turnIdx: meta.turnIdx ?? 0,
+              player: pk,
+              blockIdx: meta.blockIdx ?? Math.floor(idx / 4),
+              lineInBlock: meta.lineInBlock ?? (idx % 4),
               text: o.text || '(пропуск)',
               rhymeWord: o.rhymeWord,
               blockLabel: o.blockLabel,
@@ -4225,7 +4495,10 @@ ${oppCtx}
               flowDelta,
               flipDelta,
               refLine,
-              bonusNote: isEmpty ? '' : String(adj.bonusNote || '').trim(),
+              refOrderNum: refMeta ? refMeta.orderNum : 0,
+              refPlayerName: refMeta ? refMeta.playerName : '',
+              refSnippet,
+              bonusNote,
               temp: finalTemp,
               rhymePt: rhymeScore,
               punchPt: craftScore,
@@ -4242,7 +4515,6 @@ ${oppCtx}
 
           const avgRhyme = Math.round(lines.reduce((s, l) => s + l.rhymePt, 0) / count);
           const avgPunchRaw = lines.reduce((s, l) => s + l.punchPt, 0) / count;
-          // Небольшая корректировка рейтинга панчей/смысла за связку и отсылки
           const avgPunch = clamp(avgPunchRaw + (-synergyTotal * 0.45), 0, 100);
 
           const sorted = [...lines].sort((a, b) => a.temp - b.temp);
@@ -4296,6 +4568,7 @@ ${oppCtx}
           diff,
           winner,
           judgeComment,
+          turnSchedule: timeline.turns.map(t => ({ player: t.player, blockIdx: t.blockIdx })),
           p1,
           p2
         };
@@ -4414,47 +4687,56 @@ ${JSON.stringify(blindPayload, null, 2)}
         });
 
         // ==================== ЭТАП 2: СВЯЗКИ, ОТСЫЛКИ И ФЛИПЫ ====================
-        this.setVerdictLoadingStatus('Этап 2/2: ищем связки между строками, развитие блока и отсылки на оппонента...');
+        this.setVerdictLoadingStatus('Этап 2/2: ищем связки между строками и отсылки строго по хронологии баттла...');
         let contextData = null;
         let comments = null;
 
         try {
-          const allowedRefs = this.getAllowedFlipRefsMap();
-          const formatLines = (pk) => (this.battle.capturedLines[pk] || []).map((l, idx) => {
-            const id = `${pk.toUpperCase()}-${idx + 1}`;
-            const bTemp = Math.round(blindByPlayer[pk][idx]?.baseTemp ?? 0);
-            const refs = allowedRefs[id]?.length ? ` [можно отсылать к: ${allowedRefs[id].join(', ')}]` : ' [открывающий блок — отсылок на соперника быть не может]';
-            return `${id} (Блок ${(l.blockIdx ?? Math.floor(idx / 4)) + 1}, база ${this.fmtSignedTemp(bTemp)}, рифма: ${l.rhymeWord}): ${l.text || '(пропуск)'}${refs}`;
-          }).join('\n');
+          const timeline = this.buildBattleTimeline();
+          const allowedRefs = this.getAllowedFlipRefsMap(timeline);
+          // Выводим диалог СТРОГО В ПОРЯДКЕ ХОДОВ БАТТЛА (#1 -> #N), чтобы ИИ не путал кто открывает, а кто отвечает!
+          const chronoTranscript = timeline.turns.map(turn => {
+            const firstId = turn.lines[0]?.id;
+            const refs = firstId ? (allowedRefs[firstId] || []) : [];
+            const refHint = refs.length
+              ? `может отсылать ТОЛЬКО к: ${refs.map(rid => `#${timeline.lineMetaById[rid].orderNum} (${rid})`).join(', ')}`
+              : 'ОТКРЫВАЮЩИЙ ХОД — отсылок на соперника быть НЕ может (ставь flipDelta: 0, refLine: "")';
+            const rows = turn.lines.map(item => {
+              const bTemp = Math.round(blindByPlayer[item.player]?.[item.globalIdx]?.baseTemp ?? 0);
+              return `  #${item.orderNum} [${item.id}] (база ${this.fmtSignedTemp(bTemp)}, рифма: ${item.rhymeWord}): ${item.text || '(пропуск)'}`;
+            }).join('\n');
+            return `ХОД ${turn.turnNum} — ${turn.playerName} (${turn.player.toUpperCase()}, Блок ${turn.blockIdx + 1}) [${refHint}]:\n${rows}`;
+          }).join('\n\n');
 
-          const stage2Prompt = `Ты — аналитик и судья рэп-баттла (Этап 2: СВЯЗКИ, ОТСЫЛКИ И ФЛИПЫ).
+          const stage2Prompt = `Ты — аналитик и судья рэп-баттла (Этап 2: СВЯЗКИ, ОТСЫЛКИ И ФЛИПЫ В ХРОНОЛОГИЧЕСКОМ ПОРЯДКЕ).
 ${toneRule}
 
-Базовые температуры строк УЖЕ выставлены вслепую и ЗАФИКСИРОВАНЫ. Твоя задача — ТОЛЬКО честно начислить поправки (доп. холод = отрицательное число, штраф = положительное число):
+Базовые температуры строк УЖЕ выставлены вслепую и ЗАФИКСИРОВАНЫ. Ниже приведён ТОЧНЫЙ ХРОНОЛОГИЧЕСКИЙ ПОРЯДОК РЕПЛИК БАТТЛА (сверху вниз — от ХОДА 1 до последнего хода).
+КРИТИЧЕСКИ ВАЖНО:
+- НИКОГДА не считай, что P1 всегда начинает, а P2 всегда отвечает! Смотри, кто реально идёт в ХОДЕ 1, кто в ХОДЕ 2 и т.д.!
+- Участник в раннем ходе НЕ МОЖЕТ отсылаться к более позднему ходу (из будущего)!
+
+Правила поправок (доп. холод = отрицательное число, штраф = положительное число):
 1. flowDelta (от -18 до +12):
    - Отрицательное (-4..-18), если строка логично развивает мысль прошлых строк своего блока, образует сетап->панчлайн или красиво добивает блок.
    - Положительное (+3..+10), если строка резко обрывает смысл в никуда или уныло повторяет саму себя.
    - Ставь 0, если строка просто нормальная сама по себе.
 2. flipDelta (от -25 до 0):
-   - СТРОГО только если строка реально отвечает, цитирует, обыгрывает или флипает конкретную строку оппонента ИЗ СПИСКА [можно отсылать к: ...]!
-   - Обязательно укажи ID в "refLine" (например "P1-2"). Если прямой отсылки нет — ставь 0 и "".
+   - СТРОГО только если строка реально отвечает, цитирует, обыгрывает или флипает конкретную БОЛЕЕ РАННЮЮ строку соперника из списка [может отсылать ТОЛЬКО к: ...]!
+   - Обязательно укажи точный ID в "refLine" (например "P2-2" или "P1-3"). Если прямой отсылки на более раннюю фразу нет — ставь flipDelta: 0 и refLine: "".
+   - В "bonusNote" пиши отсылку с правильным именем и номером, например "Флип на #2 (КРИО-БОТ AI)".
 3. cohesion (по каждому участнику, bonus от -15 до +10):
    - Цельность куплета, ритм повествования, развитие образа от первой строки к последней.
-4. НЕ накручивай бонусы специально под одного участника — если у обоих есть связки или хорошие контраргументы, отмечай ОБА!
-5. Подготовь 3 коротких варианта итогового вердикта (p1 — если победил ${this.cfg.p1Name}, p2 — если победил ${this.cfg.p2Name}, draw — если ничья), опираясь на реальное качество строк и связок (без выдумывания фейковых градусов — точный счёт подставит код!).
+4. НЕ накручивай бонусы специально под одного участника — если у обоих есть связки или ответы друг другу, отмечай ОБА!
+5. Подготовь 3 коротких варианта итогового вердикта (p1 — если победил ${this.cfg.p1Name}, p2 — если победил ${this.cfg.p2Name}, draw — если ничья), не выдумывая фейковых градусов — точный счёт подставит код!
 
-Хронология блоков: ${(this.battle.turnSchedule || []).map(t => `${t.player === 'p1' ? this.cfg.p1Name : this.cfg.p2Name} (Блок ${t.blockIdx + 1})`).join(' → ')}
-
-Участник 1 — ${this.cfg.p1Name} (P1):
-${formatLines('p1')}
-
-Участник 2 — ${this.cfg.p2Name} (P2):
-${formatLines('p2')}
+ХРОНОЛОГИЯ БАТТЛА:
+${chronoTranscript}
 
 Верни СТРОГО валидный JSON-объект без markdown:
 {
   "lineBonuses": [
-    { "id": "P1-4", "flowDelta": -8, "flipDelta": 0, "refLine": "", "bonusNote": "Добивает цепочку про ..." }
+    { "id": "P1-2", "flowDelta": -6, "flipDelta": -12, "refLine": "P2-1", "bonusNote": "Отвечает на #1 (КРИО-БОТ AI) и развивает мысль" }
   ],
   "cohesion": {
     "p1": { "bonus": -5, "note": "коротко о цельности куплета P1" },
@@ -4519,6 +4801,7 @@ ${formatLines('p2')}
       },
 
       renderVerdict(v) {
+        this.stopVerdictPlayback();
         document.getElementById('verdictLoading').classList.add('hidden');
         document.getElementById('verdictBody').classList.remove('hidden');
 
@@ -4544,6 +4827,7 @@ ${formatLines('p2')}
           }
         }
 
+        // Предзаполняем финальный баннер и карточки игроков (покажутся в финале после вывода всех реплик)
         const banner = document.getElementById('winnerBanner');
         const avgBest = Math.min(v.p1.temp, v.p2.temp);
         banner.classList.toggle('hot', avgBest > 25);
@@ -4615,496 +4899,478 @@ ${formatLines('p2')}
           `;
         }).join('');
 
-        const bd = document.getElementById('breakdownContainer');
-        bd.innerHTML = ['p1', 'p2'].map(pk => {
-          const d = v[pk];
-          const name = pk === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
-          return `
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <div style="font-family:var(--font-display);font-size:13px;font-weight:800;color:var(--cryo-soft);">
-                ${this.escapeHtml(name)} (${this.fmtSignedTemp(d.temp)})
-              </div>
-              ${d.lines.map((ln, idx) => {
-                const tr = this.getTempTier(ln.temp);
-                const hasStageData = typeof ln.baseTemp === 'number';
-                const flowD = Number(ln.flowDelta) || 0;
-                const flipD = Number(ln.flipDelta) || 0;
-                const totalDelta = flowD + flipD;
-                return `
-                  <div class="breakdown-row">
-                    <div class="breakdown-row-left">
-                      <div class="breakdown-line-text">${idx + 1}. ${this.escapeHtml(ln.text)}</div>
-                      <div class="breakdown-meta">
-                        <span>РИФМА: <strong style="color:#fff">${this.escapeHtml(ln.rhymeWord)}</strong></span>
-                        <span>•</span>
-                        <span>${this.escapeHtml(ln.note)}</span>
-                      </div>
-                      ${hasStageData ? `
-                        <div class="bonus-chips">
-                          <span class="bonus-chip base">База: ${this.fmtSignedTemp(ln.baseTemp)}</span>
-                          ${flowD !== 0 ? `<span class="bonus-chip ${flowD < 0 ? 'flow' : 'penalty'}">🔗 Связка: ${this.fmtSignedTemp(flowD)}</span>` : ''}
-                          ${flipD !== 0 ? `<span class="bonus-chip flip">🎯 Флип${ln.refLine ? ` → ${this.escapeHtml(ln.refLine)}` : ''}: ${this.fmtSignedTemp(flipD)}</span>` : ''}
-                        </div>
-                        ${ln.bonusNote ? `<div class="bonus-note-line">${this.escapeHtml(ln.bonusNote)}</div>` : ''}
-                      ` : ''}
-                    </div>
-                    <div class="temp-pill-wrap">
-                      <div class="temp-pill" style="color:${tr.color};border-color:${tr.color};">
-                        ${this.fmtSignedTemp(ln.temp)}
-                      </div>
-                      ${(hasStageData && totalDelta !== 0) ? `<span class="temp-pill-sub">${this.fmtSignedTemp(ln.baseTemp)} (${this.fmtSignedTemp(totalDelta)})</span>` : ''}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `;
-        }).join('');
+        // Строим хронологическую последовательность ходов для поочерёдного вывода реплик
+        const timeline = this.buildBattleTimeline(
+          v.turnSchedule || this.battle.turnSchedule,
+          { p1: v.p1.lines || [], p2: v.p2.lines || [] }
+        );
+        this.verdictPlayback = {
+          timer: null,
+          revealWinnerTimeout: null,
+          playing: timeline.flat.length > 0,
+          speed: this.verdictPlayback.speed || 1,
+          revealedCount: timeline.flat.length > 0 ? 1 : 0,
+          totalLines: timeline.flat.length,
+          summaryShown: timeline.flat.length === 0,
+          view: 'chrono',
+          turns: timeline.turns,
+          flat: timeline.flat,
+          verdict: v
+        };
+
+        document.getElementById('verdictFinalWrap')?.classList.toggle('hidden', !this.verdictPlayback.summaryShown);
+        document.getElementById('verdictViewTabs')?.classList.add('hidden');
+        this.renderVerdictPlaybackUI(true);
+        if (this.verdictPlayback.playing && this.verdictPlayback.revealedCount < this.verdictPlayback.totalLines) {
+          this.scheduleNextVerdictStep();
+        } else if (this.verdictPlayback.totalLines > 0) {
+          this.finishVerdictPlayback(false);
+        }
       },
 
       svgThermo(temp) {
-        const clamped = Math.max(-100, Math.min(100, Number(temp) || 0));
-        // Чем холоднее (-100), тем выше ледяной столбик или визуальное заполнение шкалы
-        const norm = (clamped + 100) / 200; // 0 = -100°C (холод), 1 = +100°C (жара)
-        const fillH = Math.round(18 + (1 - norm) * 66);
-        const yPos = 92 - fillH;
-        const color = clamped <= -40 ? '#38bdf8' : (clamped <= 10 ? '#a78bfa' : (clamped <= 45 ? '#fbbf24' : '#ff6b6b'));
+        const clamped = Math.max(-100, Math.min(100, Math.round(Number(temp) || 0)));
+        const tier = this.getTempTier(clamped);
+        // Положение столбика строго соответствует шкале: -100°C (104), 0° (60), +100°C (16)
+        const ratio = (clamped + 100) / 200;
+        const tubeTop = 16;
+        const tubeBottom = 104;
+        const fillY = Math.round(tubeBottom - ratio * (tubeBottom - tubeTop));
+        const uid = `th_${Math.abs(clamped)}_${Math.random().toString(36).slice(2, 7)}`;
+        const topColor = clamped <= -10 ? '#38bdf8' : (clamped <= 20 ? '#a78bfa' : '#ff6b6b');
+        const bottomColor = clamped <= -10 ? '#0284c7' : (clamped <= 20 ? '#64748b' : '#f43f5e');
+        const glowColor = clamped <= -10
+          ? 'rgba(56,189,248,0.65)'
+          : (clamped <= 20 ? 'rgba(167,139,250,0.45)' : 'rgba(255,107,107,0.65)');
+
         return `
-          <svg width="46" height="122" viewBox="0 0 46 122" aria-hidden="true" style="flex-shrink:0;">
-            <rect x="16" y="10" width="14" height="84" rx="7" fill="#090d18" stroke="#2a3a5e" stroke-width="2"/>
-            <rect x="19" y="${yPos}" width="8" height="${fillH}" rx="4" fill="${color}"/>
-            <circle cx="23" cy="100" r="14" fill="#090d18" stroke="#2a3a5e" stroke-width="2"/>
-            <circle cx="23" cy="100" r="9.5" fill="${color}"/>
-            <line x1="33" y1="22" x2="40" y2="22" stroke="#38bdf8" stroke-width="1.5"/>
-            <line x1="33" y1="52" x2="38" y2="52" stroke="#94a3b8" stroke-width="1.2"/>
-            <line x1="33" y1="82" x2="40" y2="82" stroke="#ff6b6b" stroke-width="1.5"/>
+          <svg width="74" height="148" viewBox="0 0 74 148" aria-label="Температура ${this.fmtSignedTemp(clamped)}" style="flex-shrink:0;overflow:visible;">
+            <defs>
+              <linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${topColor}"/>
+                <stop offset="100%" stop-color="${bottomColor}"/>
+              </linearGradient>
+            </defs>
+            <!-- Шкала -100 / 0 / +100 -->
+            <g stroke="rgba(148,163,184,0.45)" stroke-width="1.2">
+              <line x1="40" y1="16" x2="46" y2="16"/>
+              <line x1="40" y1="38" x2="44" y2="38"/>
+              <line x1="40" y1="60" x2="47" y2="60"/>
+              <line x1="40" y1="82" x2="44" y2="82"/>
+              <line x1="40" y1="104" x2="46" y2="104"/>
+            </g>
+            <g font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#94a3b8">
+              <text x="48" y="19">+100</text>
+              <text x="49" y="63">0°</text>
+              <text x="48" y="107">-100</text>
+            </g>
+            <!-- Корпус трубки и нижней колбы (сначала обводка, затем заполнение без шва) -->
+            <rect x="19" y="10" width="16" height="100" rx="8" fill="#070a13" stroke="#2d3c61" stroke-width="2"/>
+            <circle cx="27" cy="118" r="16" fill="#070a13" stroke="#2d3c61" stroke-width="2"/>
+            <rect x="22" y="${fillY}" width="10" height="${118 - fillY}" rx="5" fill="url(#${uid})"/>
+            <circle cx="27" cy="118" r="12" fill="url(#${uid})" style="filter:drop-shadow(0 0 8px ${glowColor});"/>
+            <!-- Блик стекла -->
+            <rect x="22.5" y="15" width="2.2" height="84" rx="1.1" fill="rgba(255,255,255,0.22)"/>
+            <circle cx="23" cy="114" r="3" fill="rgba(255,255,255,0.45)"/>
+            <title>${this.escapeHtml(tier.name)}</title>
           </svg>
         `;
       },
 
       async startNewBattleFromVerdict() {
+        this.stopVerdictPlayback();
+        this.beat.stop();
         if (this.online.active) {
           if (this.online.role === 'p1') {
             await this.startOnlineBattleAsHost(true);
           } else {
-            this.toast('Только хост комнаты может запустить онлайн-реванш', 'info');
+            this.toast('Ожидаем запуск реванша от хоста комнаты...', 'info');
           }
           return;
         }
-        this.bgMode = 'neutral';
-        this.battle.needsRhymeRefresh = false;
-        await this.refreshRhymeSets(false);
+        this.battle.needsRhymeRefresh = true;
         this.startBattle();
       },
 
       copyVerdict() {
-        const v = this.battle.lastVerdict;
-        if (!v) return;
-        const p1Extra = typeof v.p1.baseAvg === 'number'
-          ? ` (база ${this.fmtSignedTemp(v.p1.baseAvg)}, связки/отсылки ${this.fmtSignedTemp(v.p1.synergyTotal)})`
-          : '';
-        const p2Extra = typeof v.p2.baseAvg === 'number'
-          ? ` (база ${this.fmtSignedTemp(v.p2.baseAvg)}, связки/отсылки ${this.fmtSignedTemp(v.p2.synergyTotal)})`
-          : '';
-        const txt = `❄️ КРИО-БАТТЛ — ИТОГИ\n${this.cfg.p1Name}: ${this.fmtSignedTemp(v.p1.temp)}${p1Extra}\n${this.cfg.p2Name}: ${this.fmtSignedTemp(v.p2.temp)}${p2Extra}\nВердикт: ${v.judgeComment}`;
-        this.copyText(txt, 'Результат скопирован!');
-      },
-
-      // -----------------------------------------------------------------------
-      // ОНЛАЙН 1v1 МУЛЬТИПЛЕЕР (ОБЛАЧНЫЙ ТРАНСПОРТ + P2P WEBRTC FALLBACK)
-      // -----------------------------------------------------------------------
-      generateRoomCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = '';
-        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-        return code;
-      },
-
-      async ensurePeerJsLoaded() {
-        if (window.Peer) return window.Peer;
-        const loadScript = (src) => new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = src;
-          s.async = true;
-          s.onload = () => window.Peer ? resolve(window.Peer) : reject(new Error('PeerJS не инициализировался'));
-          s.onerror = () => reject(new Error(`Не удалось загрузить ${src}`));
-          document.head.appendChild(s);
-        });
-        try {
-          return await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js');
-        } catch (e) {
-          return await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
-        }
-      },
-
-      buildFreshOnlineBattlePayload(roomCode, hostName, guestName = '') {
-        const numBlocks = Math.max(1, Math.floor((this.cfg.totalLines || 8) / 4));
-        const p1Blocks = this.battle.p1Blocks.length === numBlocks ? this.battle.p1Blocks : this.pickLocalBlocks(numBlocks);
-        const p2Blocks = this.cfg.sharedRhymes
-          ? p1Blocks.map(b => ({ ...b, words: [...b.words] }))
-          : (this.battle.p2Blocks.length === numBlocks ? this.battle.p2Blocks : this.pickLocalBlocks(numBlocks, p1Blocks.map(b => b.label)));
-
-        const capturedLines = { p1: [], p2: [] };
-        ['p1', 'p2'].forEach(pk => {
-          const blocks = pk === 'p1' ? p1Blocks : p2Blocks;
-          blocks.forEach((b, bIdx) => {
-            b.words.forEach((w, wIdx) => {
-              capturedLines[pk].push({
-                blockIdx: bIdx,
-                blockLabel: b.label,
-                themeIdx: b.themeIdx,
-                lineInBlock: wIdx,
-                rhymeWord: w,
-                text: ''
-              });
-            });
-          });
-        });
-
-        const turnSchedule = [];
-        for (let b = 0; b < numBlocks; b++) {
-          turnSchedule.push({ player: 'p1', blockIdx: b });
-          turnSchedule.push({ player: 'p2', blockIdx: b });
-        }
-
-        return {
-          roomCode,
-          matchId: Date.now(),
-          phase: 'waiting', // 'waiting' | 'battle' | 'judging' | 'verdict'
-          activeStatus: 'waiting', // 'rapping' | 'reviewing' | 'reading_opponent' | 'judging'
-          p1Name: hostName,
-          p2Name: guestName,
-          p1Uid: this.online.userId,
-          p2Uid: guestName ? (this.online.roomState?.p2Uid || '') : '',
-          guestJoined: !!guestName,
-          settings: {
-            totalLines: this.cfg.totalLines,
-            leadInRows: this.cfg.leadInRows,
-            sharedRhymes: this.cfg.sharedRhymes,
-            blindMode: !!document.getElementById('blindModeToggle')?.checked,
-            harshJudge: !!document.getElementById('harshJudgeToggle')?.checked,
-            beatPreset: this.beat.preset === 'custom' ? 'boombap' : this.beat.preset,
-            bpm: this.beat.bpm,
-            topic: (document.getElementById('battleTopicInput')?.value || '').trim()
-          },
-          p1Blocks,
-          p2Blocks,
-          turnSchedule,
-          turnIdx: 0,
-          capturedLines,
-          verdict: null,
-          abortedBy: ''
-        };
-      },
-
-      async createOnlineRoom() {
-        const btn = document.getElementById('createOnlineBtn');
-        const mainBtn = document.getElementById('startBattleMainBtn');
-        if (btn) { btn.disabled = true; btn.textContent = '⏳ Создаём комнату...'; }
-        if (mainBtn) mainBtn.disabled = true;
-
-        this.beat.stop();
-        const prevBtn = document.getElementById('previewBeatBtn');
-        if (prevBtn) prevBtn.textContent = '▶ Превью';
-
-        const hostName = (document.getElementById('p1NameInput')?.value || 'ИГРОК 1').trim().toUpperCase();
-        this.cfg.p1Name = hostName;
-        this.cfg.blindMode = !!document.getElementById('blindModeToggle')?.checked;
-        this.cfg.harshJudge = !!document.getElementById('harshJudgeToggle')?.checked;
-        await this.refreshRhymeSets(false);
-
-        const code = this.generateRoomCode();
-        this.online.active = true;
-        this.online.role = 'p1';
-        this.online.roomCode = code;
-        this.online.hostChat = [];
-        this.online.guestChat = [];
-        this.online.lastChatTs = 0;
-        this.online.handledTurnKey = '';
-        this.online.renderedVerdictMatchId = 0;
-        this.online.evaluatingMatchId = 0;
-
-        try {
-          // 1. Пробуем облачный транспорт (если доступен в среде)
-          const cloudUser = window.__cryoCloud ? await window.__cryoCloud.init() : null;
-          if (cloudUser) {
-            this.online.transport = 'cloud';
-            this.online.userId = cloudUser.uid;
-            const state = this.buildFreshOnlineBattlePayload(code, hostName, '');
-            this.online.roomState = state;
-            await window.__cryoCloud.createRoom(code, state);
-            this.online.connected = true;
-            this.online.unsub = window.__cryoCloud.subscribeRoom(
-              code,
-              (docData) => this.handleCloudSnapshot(docData),
-              (err) => this.toast(`Ошибка синхронизации: ${err.message}`, 'err')
-            );
-            this.renderOnlineWaitScreen();
-            this.showScreen('screenOnlineWait');
-            this.toast(`Комната ${code} создана!`, 'ok');
-          } else {
-            // 2. Автоматический P2P WebRTC транспорт (PeerJS) для GitHub Pages / localhost
-            await this.initPeerHostRoom(code, hostName);
-          }
-        } catch (err) {
-          this.online.active = false;
-          this.toast(`Не удалось создать комнату: ${err.message}`, 'err');
-        } finally {
-          if (btn) { btn.disabled = false; btn.textContent = '⚡ Создать онлайн-комнату (Хост)'; }
-          if (mainBtn) mainBtn.disabled = false;
-        }
-      },
-
-      async initPeerHostRoom(code, hostName) {
-        const PeerCtor = await this.ensurePeerJsLoaded();
-        const peerId = `cryobattle-${code}`;
-        const state = this.buildFreshOnlineBattlePayload(code, hostName, '');
-        this.online.transport = 'peerjs';
-        this.online.roomState = state;
-
-        await new Promise((resolve, reject) => {
-          const peer = new PeerCtor(peerId, { debug: 0 });
-          this.online.peer = peer;
-          const timer = setTimeout(() => reject(new Error('Таймаут подключения к P2P-серверу')), 12000);
-
-          peer.on('open', (id) => {
-            clearTimeout(timer);
-            this.online.userId = id;
-            this.online.connected = true;
-            state.p1Uid = id;
-            this.renderOnlineWaitScreen();
-            this.showScreen('screenOnlineWait');
-            this.toast(`Онлайн-комната ${code} открыта (P2P)!`, 'ok');
-            resolve();
-          });
-
-          peer.on('connection', (conn) => {
-            if (this.online.conn && this.online.conn.open) {
-              conn.on('open', () => {
-                conn.send({ type: 'error', message: 'Комната уже заполнена (2/2)' });
-                setTimeout(() => conn.close(), 300);
-              });
-              return;
-            }
-            this.online.conn = conn;
-            this.bindPeerConnEvents(conn);
-          });
-
-          peer.on('error', (err) => {
-            clearTimeout(timer);
-            if (!this.online.connected) {
-              reject(new Error(err.type === 'unavailable-id' ? 'Код занят — попробуйте ещё раз' : (err.message || err.type)));
-            } else {
-              this.toast(`P2P ошибка: ${err.type || err.message}`, 'warn');
-            }
-          });
-        });
-      },
-
-      async joinOnlineRoom() {
-        const codeInp = document.getElementById('onlineJoinCodeInput');
-        const code = (codeInp?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (code.length < 4) {
-          this.toast('Введите 6-значный код комнаты', 'warn');
+        const v = this.battle.lastVerdict || this.verdictPlayback?.verdict;
+        if (!v) {
+          this.toast('Нет результата для копирования', 'warn');
           return;
         }
-
-        const btn = document.getElementById('joinOnlineBtn');
-        if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
-
-        this.beat.stop();
-        const guestName = (document.getElementById('p1NameInput')?.value || 'ИГРОК 2').trim().toUpperCase();
-
-        this.online.active = true;
-        this.online.role = 'p2';
-        this.online.roomCode = code;
-        this.online.hostChat = [];
-        this.online.guestChat = [];
-        this.online.lastChatTs = 0;
-        this.online.handledTurnKey = '';
-        this.online.renderedVerdictMatchId = 0;
-        this.online.evaluatingMatchId = 0;
-
-        try {
-          const cloudUser = window.__cryoCloud ? await window.__cryoCloud.init() : null;
-          if (cloudUser) {
-            this.online.transport = 'cloud';
-            this.online.userId = cloudUser.uid;
-            const docData = await window.__cryoCloud.getRoom(code);
-            if (!docData || !docData.stateJson) {
-              throw new Error(`Комната ${code} не найдена`);
-            }
-            const state = JSON.parse(docData.stateJson);
-            if (state.guestJoined && state.p2Uid && state.p2Uid !== cloudUser.uid) {
-              throw new Error('Комната уже заполнена (2/2)');
-            }
-            state.p2Name = guestName;
-            state.p2Uid = cloudUser.uid;
-            state.guestJoined = true;
-            this.online.roomState = state;
-            await window.__cryoCloud.joinRoom(code, state);
-            this.online.connected = true;
-            this.online.unsub = window.__cryoCloud.subscribeRoom(
-              code,
-              (d) => this.handleCloudSnapshot(d),
-              (err) => this.toast(`Ошибка синхронизации: ${err.message}`, 'err')
-            );
-            this.applyOnlineRoomState(state);
-            this.toast(`Вы вошли в комнату ${code}!`, 'ok');
-          } else {
-            await this.initPeerGuestRoom(code, guestName);
-          }
-        } catch (err) {
-          this.online.active = false;
-          this.toast(`Не удалось войти: ${err.message}`, 'err');
-        } finally {
-          if (btn) { btn.disabled = false; btn.textContent = '🔗 Войти'; }
-        }
-      },
-
-      async initPeerGuestRoom(code, guestName) {
-        const PeerCtor = await this.ensurePeerJsLoaded();
-        this.online.transport = 'peerjs';
-
-        await new Promise((resolve, reject) => {
-          const peer = new PeerCtor({ debug: 0 });
-          this.online.peer = peer;
-          const timer = setTimeout(() => reject(new Error(`Комната ${code} не отвечает (проверьте код)`)), 14000);
-
-          peer.on('open', (id) => {
-            this.online.userId = id;
-            const conn = peer.connect(`cryobattle-${code}`, { reliable: true });
-            this.online.conn = conn;
-            this.bindPeerConnEvents(conn, () => {
-              clearTimeout(timer);
-              this.online.connected = true;
-              conn.send({ type: 'join', name: guestName, uid: id });
-              this.toast(`Подключено к комнате ${code}!`, 'ok');
-              resolve();
-            }, (errMsg) => {
-              clearTimeout(timer);
-              reject(new Error(errMsg));
+        const winnerLine = v.winner === 'draw'
+          ? 'НИЧЬЯ'
+          : `ПОБЕДИТЕЛЬ: ${v.winner === 'p1' ? this.cfg.p1Name : this.cfg.p2Name}`;
+        const lines = [
+          '❄️ КРИО-БАТТЛ — ВЕРДИКТ СУДЬИ (-100°C лёд = топ)',
+          winnerLine,
+          `${this.cfg.p1Name}: ${this.fmtSignedTemp(v.p1.temp)} (Панчи: ${v.p1.punchScore}/100, Рифмы: ${v.p1.rhymeScore}/100)`,
+          `${this.cfg.p2Name}: ${this.fmtSignedTemp(v.p2.temp)} (Панчи: ${v.p2.punchScore}/100, Рифмы: ${v.p2.rhymeScore}/100)`,
+          '',
+          `Комментарий судьи: ${v.judgeComment}`,
+          '',
+          `MVP ${this.cfg.p1Name}: «${v.p1.mvpLine}»`,
+          `MVP ${this.cfg.p2Name}: «${v.p2.mvpLine}»`
+        ];
+        const timeline = this.buildBattleTimeline(
+          v.turnSchedule || this.battle.turnSchedule,
+          { p1: v.p1.lines || [], p2: v.p2.lines || [] }
+        );
+        if (timeline.turns.length) {
+          lines.push('', '--- ХОД БАТТЛА ---');
+          timeline.turns.forEach(turn => {
+            lines.push(`\nХОД ${turn.turnNum} — ${turn.playerName} (Блок ${turn.blockIdx + 1}, ${turn.blockLabel}):`);
+            turn.lines.forEach(ln => {
+              const refTxt = (ln.flipDelta && ln.refOrderNum) ? ` [флип → #${ln.refOrderNum}]` : '';
+              lines.push(`  #${ln.orderNum} [${this.fmtSignedTemp(ln.temp)}] ${ln.text}${refTxt}`);
             });
           });
-
-          peer.on('error', (err) => {
-            clearTimeout(timer);
-            const msg = err.type === 'peer-unavailable'
-              ? `Комната ${code} не найдена`
-              : (err.message || err.type);
-            if (!this.online.connected) reject(new Error(msg));
-            else this.toast(`P2P ошибка: ${msg}`, 'warn');
-          });
-        });
+        }
+        this.copyText(lines.join('\n'), 'Вердикт баттла скопирован!');
       },
 
-      bindPeerConnEvents(conn, onOpenCb = null, onErrCb = null) {
-        conn.on('open', () => {
-          if (onOpenCb) onOpenCb();
-        });
-        conn.on('data', (msg) => {
-          if (!msg || typeof msg !== 'object') return;
-          if (msg.type === 'error') {
-            this.toast(msg.message || 'Ошибка комнаты', 'err');
-            if (onErrCb) onErrCb(msg.message);
-            return;
-          }
-          if (msg.type === 'join' && this.online.role === 'p1') {
-            const st = this.online.roomState;
-            st.p2Name = String(msg.name || 'ИГРОК 2').trim().toUpperCase();
-            st.p2Uid = String(msg.uid || '');
-            st.guestJoined = true;
-            this.pushOnlineState(st);
-            this.applyOnlineRoomState(st);
-            this.toast(`Соперник ${st.p2Name} вошёл в комнату!`, 'ok');
-            return;
-          }
-          if (msg.type === 'state' && msg.state) {
-            this.applyOnlineRoomState(msg.state);
-            return;
-          }
-          if (msg.type === 'submit_block' && this.online.role === 'p1') {
-            const st = this.online.roomState;
-            if (!st) return;
-            const { player, blockIdx, lines } = msg;
-            if (Array.isArray(lines) && st.capturedLines?.[player]) {
-              lines.forEach((txt, i) => {
-                const idx = blockIdx * 4 + i;
-                if (st.capturedLines[player][idx]) st.capturedLines[player][idx].text = String(txt || '');
-              });
-            }
-            if (st.turnIdx + 1 < st.turnSchedule.length) {
-              st.turnIdx++;
-              st.activeStatus = 'reading_opponent';
-            } else {
-              st.phase = 'judging';
-              st.activeStatus = 'judging';
-            }
-            this.pushOnlineState(st);
-            this.applyOnlineRoomState(st);
-            return;
-          }
-          if (msg.type === 'status_update' && this.online.role === 'p1') {
-            if (this.online.roomState) {
-              this.online.roomState.activeStatus = msg.status;
-              this.pushOnlineState(this.online.roomState);
-              this.applyOnlineRoomState(this.online.roomState);
-            }
-            return;
-          }
-          if (msg.type === 'chat' && msg.entry) {
-            if (msg.role === 'p1') this.online.hostChat.push(msg.entry);
-            else this.online.guestChat.push(msg.entry);
-            this.renderOnlineChats(true);
-            return;
-          }
-          if (msg.type === 'leave') {
-            this.toast('Соперник покинул комнату', 'warn');
-            if (this.online.role === 'p1' && this.online.roomState && this.online.roomState.phase === 'waiting') {
-              this.online.roomState.guestJoined = false;
-              this.online.roomState.p2Name = '';
-              this.online.roomState.p2Uid = '';
-              this.renderOnlineWaitScreen();
-            }
-          }
-        });
-        conn.on('close', () => {
-          if (this.online.active) {
-            this.toast('Соединение с соперником закрыто', 'warn');
-            if (this.online.role === 'p1' && this.online.roomState?.phase === 'waiting') {
-              this.online.roomState.guestJoined = false;
-              this.online.roomState.p2Name = '';
-              this.renderOnlineWaitScreen();
-            }
-          }
-        });
-        conn.on('error', (err) => {
-          if (onErrCb) onErrCb(err.message || 'Ошибка P2P-канала');
-        });
+      stopVerdictPlayback() {
+        if (this.verdictPlayback.timer) {
+          clearTimeout(this.verdictPlayback.timer);
+          this.verdictPlayback.timer = null;
+        }
+        if (this.verdictPlayback.revealWinnerTimeout) {
+          clearTimeout(this.verdictPlayback.revealWinnerTimeout);
+          this.verdictPlayback.revealWinnerTimeout = null;
+        }
+        this.verdictPlayback.playing = false;
       },
 
-      handleCloudSnapshot(docData) {
-        if (!this.online.active || !docData) return;
-        try {
-          if (docData.hostChatJson) this.online.hostChat = JSON.parse(docData.hostChatJson);
-          if (docData.guestChatJson) this.online.guestChat = JSON.parse(docData.guestChatJson);
-          this.renderOnlineChats(true);
-        } catch (e) {}
-        if (docData.stateJson) {
-          try {
-            const st = JSON.parse(docData.stateJson);
-            this.applyOnlineRoomState(st);
-          } catch (e) {}
+      scheduleNextVerdictStep() {
+        if (this.verdictPlayback.timer) clearTimeout(this.verdictPlayback.timer);
+        if (!this.verdictPlayback.playing) return;
+        const pb = this.verdictPlayback;
+        if (pb.revealedCount >= pb.totalLines) {
+          this.finishVerdictPlayback(false);
+          return;
+        }
+        const prevItem = pb.flat[pb.revealedCount - 1];
+        const nextItem = pb.flat[pb.revealedCount];
+        const isNewTurn = prevItem && nextItem && prevItem.turnIdx !== nextItem.turnIdx;
+        const baseDelay = isNewTurn ? 1550 : 1050;
+        const delay = Math.round(baseDelay / (pb.speed || 1));
+
+        pb.timer = setTimeout(() => {
+          pb.timer = null;
+          if (!document.getElementById('screenVerdict')?.classList.contains('active')) {
+            this.stopVerdictPlayback();
+            return;
+          }
+          pb.revealedCount = Math.min(pb.totalLines, pb.revealedCount + 1);
+          this.renderVerdictPlaybackUI(true);
+          if (pb.revealedCount >= pb.totalLines) {
+            this.finishVerdictPlayback(false);
+          } else {
+            this.scheduleNextVerdictStep();
+          }
+        }, delay);
+      },
+
+      finishVerdictPlayback(instant = false) {
+        if (this.verdictPlayback.timer) {
+          clearTimeout(this.verdictPlayback.timer);
+          this.verdictPlayback.timer = null;
+        }
+        this.verdictPlayback.playing = false;
+
+        const revealSummary = () => {
+          this.verdictPlayback.summaryShown = true;
+          document.getElementById('verdictFinalWrap')?.classList.remove('hidden');
+          document.getElementById('verdictViewTabs')?.classList.remove('hidden');
+          this.renderVerdictPlaybackUI(false);
+          if (!instant) {
+            this.toast('🏆 Все реплики оглашены — вердикт открыт!', 'ok');
+          }
+        };
+
+        if (instant) {
+          if (this.verdictPlayback.revealWinnerTimeout) {
+            clearTimeout(this.verdictPlayback.revealWinnerTimeout);
+            this.verdictPlayback.revealWinnerTimeout = null;
+          }
+          revealSummary();
+        } else {
+          this.renderVerdictPlaybackUI(false);
+          this.verdictPlayback.revealWinnerTimeout = setTimeout(() => {
+            this.verdictPlayback.revealWinnerTimeout = null;
+            revealSummary();
+          }, Math.round(700 / (this.verdictPlayback.speed || 1)));
         }
       },
 
-      async pushOnlineState(state) {
-        this.online.roomState = state;
-        if (this.online.transport === 'cloud') {
-          await window.__cryoCloud.pushState(this.online.roomCode, state);
-        } else if (this.online.transport === 'peerjs') {
-          if (this.online.conn && this.online.conn.open) {
-            this.online.conn.send({ type: 'state', state });
+      toggleVerdictPlay() {
+        const pb = this.verdictPlayback;
+        if (!pb.verdict) return;
+        if (pb.revealedCount >= pb.totalLines) {
+          this.replayVerdict();
+          return;
+        }
+        pb.playing = !pb.playing;
+        this.renderVerdictPlaybackUI(false);
+        if (pb.playing) this.scheduleNextVerdictStep();
+        else if (pb.timer) { clearTimeout(pb.timer); pb.timer = null; }
+      },
+
+      stepVerdictNextLine() {
+        const pb = this.verdictPlayback;
+        if (!pb.verdict || pb.revealedCount >= pb.totalLines) return;
+        pb.playing = false;
+        if (pb.timer) { clearTimeout(pb.timer); pb.timer = null; }
+        pb.revealedCount = Math.min(pb.totalLines, pb.revealedCount + 1);
+        this.renderVerdictPlaybackUI(true);
+        if (pb.revealedCount >= pb.totalLines) this.finishVerdictPlayback(false);
+      },
+
+      stepVerdictNextTurn() {
+        const pb = this.verdictPlayback;
+        if (!pb.verdict || pb.revealedCount >= pb.totalLines) return;
+        pb.playing = false;
+        if (pb.timer) { clearTimeout(pb.timer); pb.timer = null; }
+        const currentTurnIdx = pb.flat[Math.max(0, pb.revealedCount - 1)]?.turnIdx ?? 0;
+        const nextTurnIdx = pb.flat[pb.revealedCount]?.turnIdx ?? currentTurnIdx;
+        const targetTurnIdx = nextTurnIdx > currentTurnIdx ? nextTurnIdx : currentTurnIdx;
+        let lastInTurn = pb.revealedCount;
+        for (let i = pb.revealedCount; i < pb.flat.length; i++) {
+          if (pb.flat[i].turnIdx <= targetTurnIdx) lastInTurn = i + 1;
+          else break;
+        }
+        pb.revealedCount = Math.min(pb.totalLines, Math.max(pb.revealedCount + 1, lastInTurn));
+        this.renderVerdictPlaybackUI(true);
+        if (pb.revealedCount >= pb.totalLines) this.finishVerdictPlayback(false);
+      },
+
+      toggleVerdictSpeed() {
+        this.verdictPlayback.speed = this.verdictPlayback.speed === 1 ? 2 : 1;
+        this.renderVerdictPlaybackUI(false);
+        if (this.verdictPlayback.playing) this.scheduleNextVerdictStep();
+      },
+
+      revealAllVerdict() {
+        const pb = this.verdictPlayback;
+        if (!pb.verdict) return;
+        pb.revealedCount = pb.totalLines;
+        this.finishVerdictPlayback(true);
+      },
+
+      replayVerdict() {
+        const pb = this.verdictPlayback;
+        if (!pb.verdict || !pb.totalLines) return;
+        this.stopVerdictPlayback();
+        pb.view = 'chrono';
+        pb.summaryShown = false;
+        pb.revealedCount = 1;
+        pb.playing = true;
+        document.getElementById('verdictFinalWrap')?.classList.add('hidden');
+        document.getElementById('verdictViewTabs')?.classList.add('hidden');
+        this.renderVerdictPlaybackUI(true);
+        this.scheduleNextVerdictStep();
+      },
+
+      scrollToVerdictSummary() {
+        const el = document.getElementById('verdictFinalWrap');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
+
+      setVerdictView(mode) {
+        this.verdictPlayback.view = mode === 'player' ? 'player' : 'chrono';
+        document.getElementById('verdictTabChrono')?.classList.toggle('active', this.verdictPlayback.view === 'chrono');
+        document.getElementById('verdictTabPlayer')?.classList.toggle('active', this.verdictPlayback.view === 'player');
+        this.renderVerdictPlaybackUI(false);
+      },
+
+      jumpToOrderLine(orderNum) {
+        const el = document.getElementById(`verdict-order-${orderNum}`);
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.remove('is-flash');
+        void el.offsetWidth;
+        el.classList.add('is-flash');
+        setTimeout(() => el.classList.remove('is-flash'), 1700);
+      },
+
+      renderVerdictLineHtml(ln, isNew, backRefs) {
+        const tr = this.getTempTier(ln.temp);
+        const hasStageData = typeof ln.baseTemp === 'number';
+        const flowD = Number(ln.flowDelta) || 0;
+        const flipD = Number(ln.flipDelta) || 0;
+        const totalDelta = flowD + flipD;
+        const refLabel = ln.refOrderNum
+          ? `🎯 Флип → #${ln.refOrderNum}${ln.refPlayerName ? ` (${this.escapeHtml(ln.refPlayerName)})` : ''}: ${this.fmtSignedTemp(flipD)}`
+          : `🎯 Флип${ln.refLine ? ` → ${this.escapeHtml(ln.refLine)}` : ''}: ${this.fmtSignedTemp(flipD)}`;
+        const backChips = (backRefs || []).map(rep =>
+          `<button type="button" class="ref-back-chip" onclick="app.jumpToOrderLine(${rep.orderNum})" title="Перейти к ответной строке">↩ Отсылка от ${this.escapeHtml(rep.playerName)} (#${rep.orderNum})</button>`
+        ).join('');
+
+        return `
+          <div id="verdict-order-${ln.orderNum}" class="breakdown-row ${isNew ? 'is-new' : ''}">
+            <div class="breakdown-row-left">
+              <div class="breakdown-line-text">
+                <span class="order-tag">#${ln.orderNum}</span>${this.escapeHtml(ln.text)}
+              </div>
+              <div class="breakdown-meta">
+                <span>РИФМА: <strong style="color:#fff">${this.escapeHtml(ln.rhymeWord)}</strong></span>
+                <span>•</span>
+                <span>${this.escapeHtml(ln.note)}</span>
+              </div>
+              ${hasStageData ? `
+                <div class="bonus-chips">
+                  <span class="bonus-chip base">База: ${this.fmtSignedTemp(ln.baseTemp)}</span>
+                  ${flowD !== 0 ? `<span class="bonus-chip ${flowD < 0 ? 'flow' : 'penalty'}">🔗 Связка: ${this.fmtSignedTemp(flowD)}</span>` : ''}
+                  ${flipD !== 0 ? (ln.refOrderNum
+                    ? `<button type="button" class="bonus-chip flip flip-btn" onclick="app.jumpToOrderLine(${ln.refOrderNum})" title="Показать исходную фразу соперника">${refLabel}</button>`
+                    : `<span class="bonus-chip flip">${refLabel}</span>`) : ''}
+                  ${backChips}
+                </div>
+                ${ln.refSnippet && flipD !== 0 ? `<div class="bonus-note-line">↳ В ответ на: «${this.escapeHtml(ln.refSnippet)}»</div>` : ''}
+                ${ln.bonusNote ? `<div class="bonus-note-line">${this.escapeHtml(ln.bonusNote)}</div>` : ''}
+              ` : ''}
+            </div>
+            <div class="temp-pill-wrap">
+              <div class="temp-pill" style="color:${tr.color};border-color:${tr.color};">
+                ${this.fmtSignedTemp(ln.temp)}
+              </div>
+              ${(hasStageData && totalDelta !== 0) ? `<span class="temp-pill-sub">${this.fmtSignedTemp(ln.baseTemp)} (${this.fmtSignedTemp(totalDelta)})</span>` : ''}
+            </div>
+          </div>
+        `;
+      },
+
+      renderVerdictPlaybackUI(animateNewest = false) {
+        const pb = this.verdictPlayback;
+        const v = pb.verdict;
+        if (!v) return;
+
+        const visibleFlat = pb.flat.slice(0, pb.revealedCount);
+        const latestItem = visibleFlat[visibleFlat.length - 1] || null;
+        const doneAll = pb.revealedCount >= pb.totalLines;
+
+        // Строим обратные ссылки только среди УЖЕ показанных строк
+        const backRefsByOrder = {};
+        visibleFlat.forEach(item => {
+          if (item.flipDelta && item.refOrderNum) {
+            if (!backRefsByOrder[item.refOrderNum]) backRefsByOrder[item.refOrderNum] = [];
+            backRefsByOrder[item.refOrderNum].push(item);
+          }
+        });
+
+        // Обновляем живой промежуточный счёт
+        const liveAvg = (pk) => {
+          const items = visibleFlat.filter(x => x.player === pk);
+          if (!items.length) return null;
+          return Math.round(items.reduce((s, x) => s + x.temp, 0) / items.length);
+        };
+        const p1Live = pb.summaryShown ? v.p1.temp : liveAvg('p1');
+        const p2Live = pb.summaryShown ? v.p2.temp : liveAvg('p2');
+        document.getElementById('liveScoreP1').textContent = `${this.cfg.p1Name}: ${p1Live === null ? '—' : this.fmtSignedTemp(p1Live)}`;
+        document.getElementById('liveScoreP2').textContent = `${this.cfg.p2Name}: ${p2Live === null ? '—' : this.fmtSignedTemp(p2Live)}`;
+
+        // Обновляем статус и прогресс-бар
+        const pct = pb.totalLines ? Math.round((pb.revealedCount / pb.totalLines) * 100) : 100;
+        document.getElementById('verdictProgressFill').style.width = `${pct}%`;
+        const statusEl = document.getElementById('verdictPbStatus');
+        const counterEl = document.getElementById('verdictPbCounter');
+        if (pb.summaryShown) {
+          statusEl.className = 'badge ok';
+          statusEl.textContent = '✅ ВЕРДИКТ ОГЛАШЁН';
+          counterEl.textContent = `ПОКАЗАНЫ ВСЕ ${pb.totalLines} РЕПЛИК (ИТОГ С ЦЕЛЬНОСТЬЮ)`;
+        } else if (doneAll) {
+          statusEl.className = 'badge warn';
+          statusEl.textContent = '⏳ ПОДВОДИМ ИТОГ...';
+          counterEl.textContent = `${pb.revealedCount}/${pb.totalLines} РЕПЛИК`;
+        } else {
+          statusEl.className = pb.playing ? 'badge cryo' : 'badge warn';
+          statusEl.textContent = pb.playing ? '▶ ОГЛАШЕНИЕ ПО ОЧЕРЕДИ' : '⏸ ПАУЗА';
+          counterEl.textContent = latestItem
+            ? `ХОД ${latestItem.turnNum}/${pb.turns.length} • РЕПЛИКА ${pb.revealedCount}/${pb.totalLines}`
+            : `РЕПЛИКА 0/${pb.totalLines}`;
+        }
+
+        // Обновляем кнопки управления
+        const playBtn = document.getElementById('verdictPbPlayBtn');
+        const nextLineBtn = document.getElementById('verdictPbNextLineBtn');
+        const nextTurnBtn = document.getElementById('verdictPbNextTurnBtn');
+        const speedBtn = document.getElementById('verdictPbSpeedBtn');
+        const skipBtn = document.getElementById('verdictPbSkipBtn');
+        const replayBtn = document.getElementById('verdictPbReplayBtn');
+        const topBtn = document.getElementById('verdictPbTopBtn');
+
+        if (playBtn) {
+          playBtn.classList.toggle('hidden', doneAll);
+          playBtn.textContent = pb.playing ? '⏸ Пауза' : '▶ Продолжить';
+        }
+        if (nextLineBtn) nextLineBtn.classList.toggle('hidden', doneAll);
+        if (nextTurnBtn) nextTurnBtn.classList.toggle('hidden', doneAll);
+        if (speedBtn) {
+          speedBtn.classList.toggle('hidden', doneAll);
+          speedBtn.textContent = `${pb.speed}×`;
+        }
+        if (skipBtn) skipBtn.classList.toggle('hidden', pb.summaryShown);
+        if (replayBtn) replayBtn.classList.toggle('hidden', !doneAll);
+        if (topBtn) topBtn.classList.toggle('hidden', !pb.summaryShown);
+
+        // Рендер самого списка реплик: по порядку баттла (по умолчанию) или по игрокам
+        const bd = document.getElementById('breakdownContainer');
+        if (!bd) return;
+
+        if (pb.view === 'player' && pb.summaryShown) {
+          bd.innerHTML = ['p1', 'p2'].map(pk => {
+            const d = v[pk];
+            const name = pk === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
+            const playerLines = [...visibleFlat].filter(x => x.player === pk);
+            return `
+              <div class="verdict-turn-card turn-${pk}">
+                <div class="verdict-turn-head">
+                  <div class="verdict-turn-head-left" style="color:${pk === 'p1' ? 'var(--cryo-soft)' : '#fca5a5'};">
+                    <span>${this.escapeHtml(name)}</span>
+                    <span class="badge">${this.fmtSignedTemp(d.temp)}</span>
+                  </div>
+                  <span style="color:var(--text-dim);">Всего строк: ${playerLines.length}</span>
+                </div>
+                ${playerLines.map(ln => this.renderVerdictLineHtml(ln, false, backRefsByOrder[ln.orderNum])).join('')}
+              </div>
+            `;
+          }).join('');
+        } else {
+          // Хронологический вывод ходов (ТОЧНО как шёл баттл)
+          const visibleTurns = [];
+          pb.turns.forEach(turn => {
+            const shownLines = turn.lines.filter(ln => ln.orderNum <= pb.revealedCount);
+            if (shownLines.length) visibleTurns.push({ ...turn, shownLines });
+          });
+
+          bd.innerHTML = visibleTurns.map(turn => {
+            const th = BLOCK_THEMES[(turn.themeIdx || 0) % BLOCK_THEMES.length];
+            const isOpening = turn.turnIdx === 0;
+            const turnAvg = Math.round(turn.shownLines.reduce((s, x) => s + x.temp, 0) / turn.shownLines.length);
+            const tTier = this.getTempTier(turnAvg);
+            return `
+              <div class="verdict-turn-card turn-${turn.player}">
+                <div class="verdict-turn-head">
+                  <div class="verdict-turn-head-left">
+                    <span class="badge ${turn.player === 'p1' ? 'cryo' : 'err'}">ХОД ${turn.turnNum}/${pb.turns.length}</span>
+                    <strong style="color:${turn.player === 'p1' ? 'var(--cryo-soft)' : '#fca5a5'};font-size:12px;">
+                      ${this.escapeHtml(turn.playerName)}
+                    </strong>
+                    <span style="color:${th.color};">БЛОК ${turn.blockIdx + 1} (${this.escapeHtml(turn.blockLabel)})</span>
+                    ${isOpening ? '<span class="badge" style="font-size:9px;padding:1px 6px;">ОТКРЫВАЮЩИЙ</span>' : '<span class="badge warn" style="font-size:9px;padding:1px 6px;">ОТВЕТНЫЙ</span>'}
+                  </div>
+                  <span style="color:${tTier.color};">ср. ${this.fmtSignedTemp(turnAvg)}</span>
+                </div>
+                ${turn.shownLines.map(ln => this.renderVerdictLineHtml(ln, animateNewest && latestItem && ln.orderNum === latestItem.orderNum, backRefsByOrder[ln.orderNum])).join('')}
+              </div>
+            `;
+          }).join('');
+
+          if (animateNewest && latestItem) {
+            const newEl = document.getElementById(`verdict-order-${latestItem.orderNum}`);
+            if (newEl) {
+              newEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
           }
         }
       },
