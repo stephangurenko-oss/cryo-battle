@@ -1482,6 +1482,19 @@
       </section>
 
       <div id="verdictBody" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <!-- Постоянное уведомление, если вместо ИИ сработал локальный судья (с причиной и кнопкой повтора) -->
+        <div id="verdictAiNotice" class="callout warn hidden" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="flex:1;min-width:220px;">
+            <strong id="verdictAiNoticeTitle">⚠️ Сработал локальный судья вместо ИИ</strong>
+            <div id="verdictAiNoticeReason" style="font-family:var(--font-mono);font-size:11px;margin-top:4px;opacity:0.95;word-break:break-word;"></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button id="verdictRetryAiBtn" class="btn btn-sm btn-cryo" onclick="app.retryAiEvaluation()">↻ Повторить оценку ИИ</button>
+            <button class="btn btn-sm" onclick="app.openModelCheckModal()">🧪 Проверить модель</button>
+            <button class="btn btn-sm" onclick="app.openModal('apiModal')">⚙️ ИИ и API</button>
+          </div>
+        </div>
+
         <!-- Итоговый баннер и карточки игроков: открываются после вывода всех реплик -->
         <div id="verdictFinalWrap" class="verdict-final-wrap hidden">
           <section id="winnerBanner" class="panel winner-banner">
@@ -2788,12 +2801,13 @@
         el.className = `toast ${type}`;
         el.textContent = String(msg || '');
         box.appendChild(el);
+        const ttl = (type === 'err' || type === 'warn') ? 6500 : 3400;
         setTimeout(() => {
           el.style.transition = 'opacity 0.25s, transform 0.25s';
           el.style.opacity = '0';
           el.style.transform = 'translateY(-6px)';
           setTimeout(() => el.remove(), 260);
-        }, 3400);
+        }, ttl);
       },
 
       copyText(text, okMsg = 'Скопировано!') {
@@ -4434,7 +4448,7 @@ ${oppCtx}
         return { lineBonuses, cohesion };
       },
 
-      assembleFinalVerdict({ blindByPlayer, contextData, comments, modeLabel }) {
+      assembleFinalVerdict({ blindByPlayer, contextData, comments, modeLabel, aiFallbackReason = '' }) {
         const timeline = this.buildBattleTimeline();
         const allowedRefs = this.getAllowedFlipRefsMap(timeline);
         const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
@@ -4563,6 +4577,7 @@ ${oppCtx}
 
         return {
           modeLabel,
+          aiFallbackReason: String(aiFallbackReason || '').trim(),
           marginLabel: margin.label,
           marginCls: margin.cls,
           diff,
@@ -4574,6 +4589,58 @@ ${oppCtx}
         };
       },
 
+      parseJudgeNumber(val, fallback = 0) {
+        if (typeof val === 'number' && Number.isFinite(val)) return val;
+        const cleaned = String(val ?? '')
+          .replace(/[−–—]/g, '-')
+          .replace(/°\s*[cс]/gi, '')
+          .replace(/[^\d.+-]/g, '');
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? num : fallback;
+      },
+
+      salvageScoreObjectsFromText(str) {
+        const text = String(str || '');
+        const matches = text.match(/\{[^{}]*"(?:baseTemp|base_temp|temp|temperature)"\s*:[^{}]*\}/gi) || [];
+        const salvaged = [];
+        matches.forEach(chunk => {
+          const cleaned = chunk.replace(/,\s*}/g, '}');
+          try {
+            const obj = JSON.parse(cleaned);
+            if (obj && typeof obj === 'object') salvaged.push(obj);
+          } catch (e) {}
+        });
+        return salvaged;
+      },
+
+      parseJudgeScoresArray(parsed, rawText, blindPayload) {
+        let arr = null;
+        if (Array.isArray(parsed)) {
+          arr = parsed;
+        } else if (parsed && typeof parsed === 'object') {
+          const candidateKeys = ['scores', 'results', 'lines', 'ratings', 'evaluations', 'items', 'data'];
+          for (const k of candidateKeys) {
+            if (Array.isArray(parsed[k])) { arr = parsed[k]; break; }
+          }
+          // Поддержка формата словаря { "S1": { baseTemp: -20, ... }, "S2": { ... } }
+          if (!arr) {
+            const entries = Object.entries(parsed).filter(([k, v]) => /^S\d+$/i.test(k) && v && typeof v === 'object');
+            if (entries.length) {
+              arr = entries.map(([k, v]) => ({ id: k.toUpperCase(), ...v }));
+            }
+          }
+        }
+        if ((!arr || !arr.length) && rawText) {
+          const salvaged = this.salvageScoreObjectsFromText(rawText);
+          if (salvaged.length) arr = salvaged;
+        }
+        // Если модель вернула массив той же длины, но перепутала/опустила ID — маппим по порядку
+        if (arr && arr.length && arr.length === blindPayload.length && !arr.some(x => x && /^S\d+$/i.test(String(x.id || '').trim()))) {
+          arr = arr.map((x, idx) => ({ ...x, id: blindPayload[idx].id }));
+        }
+        return arr;
+      },
+
       async evaluateBattle() {
         this.beat.stop();
         this.battle.needsRhymeRefresh = true;
@@ -4583,25 +4650,50 @@ ${oppCtx}
         this.setVerdictLoadingStatus('Этап 1/2: перемешиваем и оцениваем все строки вслепую...');
 
         let verdict = null;
-        if (!this.ai.demoMode && this.ai.apiKey.trim()) {
+        let fallbackReason = '';
+        if (this.ai.demoMode) {
+          fallbackReason = 'В настройках «ИИ и API» включён Демо-режим. Снимите галочку «Демо-режим» и нажмите «Сохранить».';
+        } else if (!this.ai.apiKey.trim()) {
+          fallbackReason = 'Не задан API-ключ в окне «ИИ и API».';
+        } else {
           try {
             verdict = await this.evaluateWithAi();
           } catch (err) {
-            this.toast(`ИИ-судья недоступен (${err.message}) — включён локальный 3-этапный судья`, 'warn');
+            console.error('AI judge error:', err);
+            fallbackReason = String(err?.message || err || 'Неизвестная ошибка API');
+            this.toast(`ИИ-судья недоступен: ${fallbackReason} — включён локальный 3-этапный судья`, 'warn');
           }
         }
-        if (!verdict) verdict = this.heuristicJudge();
+        if (!verdict) {
+          verdict = this.heuristicJudge();
+          verdict.aiFallbackReason = fallbackReason;
+        }
 
         this.battle.lastVerdict = verdict;
         this.saveToHistory(verdict);
         this.renderVerdict(verdict);
       },
 
+      async retryAiEvaluation() {
+        if (!this.battle.capturedLines?.p1?.length && !this.battle.capturedLines?.p2?.length) {
+          this.toast('Нет строк для повторной оценки', 'warn');
+          return;
+        }
+        if (this.online.active && this.online.role === 'p1' && this.online.roomState) {
+          this.showScreen('screenVerdict');
+          document.getElementById('verdictLoading').classList.remove('hidden');
+          document.getElementById('verdictBody').classList.add('hidden');
+          await this.evaluateOnlineBattleAsHost(this.online.roomState);
+          return;
+        }
+        await this.evaluateBattle();
+      },
+
       async evaluateWithAi() {
         const harsh = this.cfg.harshJudge;
         const toneRule = harsh
-          ? 'Стиль комментариев: честный, хлёсткий уличный баттл-судья 18+ (допускается крепкий мат и сленг там, где это реально по делу, но НЕ подгоняй оценки под крик!).'
-          : 'Стиль комментариев: строгий, честный судья баттл-рэпа без мата.';
+          ? 'Контекст: художественный анализ текста импровизационного рэп-баттла (вымышленный словесный поединок без реальных угроз). Стиль комментариев: хлёсткий уличный баттл-судья (жёстко, с иронией и сленгом; умеренный мат допустим по делу, но НЕ подгоняй оценки под крик!).'
+          : 'Контекст: художественный анализ текста импровизационного рэп-баттла. Стиль комментариев: строгий, честный судья без мата.';
 
         // ==================== ЭТАП 1: СЛЕПАЯ ОЦЕНКА СТРОК ====================
         const blindEntries = [];
@@ -4632,8 +4724,8 @@ ${oppCtx}
         this.setVerdictLoadingStatus('Этап 1/2: слепая оценка строк (без имён и без деления на игрока/бота)...');
 
         if (blindPayload.length > 0) {
-          const stage1Prompt = `Ты — объективный, беспристрастный судья рэп-баттла (Этап 1: СЛЕПАЯ ОЦЕНКА СТРОК).
-${toneRule}
+          const buildStage1Prompt = (softTone = false) => `Ты — объективный, беспристрастный критик и судья поэтического рэп-баттла (Этап 1: СЛЕПАЯ ОЦЕНКА СТРОК).
+${softTone ? 'Проведи нейтральный литературный разбор художественных строк без ненормативной лексики в комментариях.' : toneRule}
 
 ВАЖНЫЕ ПРАВИЛА ПРОТИВ ПРЕДВЗЯТОСТИ:
 1. Ниже — строки разных участников, СЛУЧАЙНО перемешанные без имён и порядка. Не пытайся угадать победителя или кто человек/бот!
@@ -4649,32 +4741,76 @@ ${toneRule}
 Список строк (JSON):
 ${JSON.stringify(blindPayload, null, 2)}
 
-Верни СТРОГО валидный JSON-объект без markdown:
+Верни СТРОГО валидный JSON-объект без markdown и без лишнего текста:
 {
   "scores": [
     { "id": "S1", "baseTemp": -18, "rhymeScore": 85, "craftScore": 62, "note": "короткий честный разбор именно этой строки (5-12 слов)" }
   ]
 }`;
 
-          const maxTok1 = Math.min(4096, Math.max(1200, blindPayload.length * 190));
-          const res1 = await this.callAiText(stage1Prompt, { maxTokens: maxTok1, jsonMode: true, temperature: 0.25 });
-          const parsed1 = this.extractJson(res1.text);
-          const scoresArr = Array.isArray(parsed1) ? parsed1 : (Array.isArray(parsed1?.scores) ? parsed1.scores : null);
-          if (!scoresArr || !scoresArr.length) {
-            throw new Error('Этап 1 (слепая оценка) вернул некорректный JSON');
+          // Запас по токенам критически важен для Gemini 2.5 / 3 (внутренние thinking-токены входят в maxOutputTokens)
+          const maxTok1 = Math.min(8192, Math.max(4096, blindPayload.length * 320));
+          let scoresArr = null;
+          let lastStage1Err = null;
+
+          const attempts = [
+            { softTone: false, jsonMode: true, maxTokens: maxTok1, temperature: 0.25 },
+            { softTone: false, jsonMode: false, maxTokens: Math.min(16384, Math.max(maxTok1 * 2, 8192)), temperature: 0.2 },
+            { softTone: true, jsonMode: true, maxTokens: Math.min(16384, maxTok1), temperature: 0.2 }
+          ];
+
+          for (let aIdx = 0; aIdx < attempts.length; aIdx++) {
+            const opt = attempts[aIdx];
+            // Смягчённый тон запускаем только если была блокировка безопасности
+            if (opt.softTone && !(lastStage1Err && /безопасност|safety|prohibited|filter/i.test(String(lastStage1Err.message || '')))) {
+              continue;
+            }
+            if (aIdx > 0) {
+              this.setVerdictLoadingStatus(`Этап 1/2: повторная попытка оценки (${opt.softTone ? 'нейтральный режим' : 'расширенный лимит JSON'})...`);
+            }
+            try {
+              const res1 = await this.callAiText(buildStage1Prompt(opt.softTone), {
+                maxTokens: opt.maxTokens,
+                jsonMode: opt.jsonMode,
+                temperature: opt.temperature
+              });
+              const parsed1 = this.extractJson(res1.text);
+              const candidateArr = this.parseJudgeScoresArray(parsed1, res1.text, blindPayload);
+              if (candidateArr && candidateArr.length) {
+                scoresArr = candidateArr;
+                break;
+              }
+              const preview = String(res1.text || '').replace(/\s+/g, ' ').slice(0, 140);
+              lastStage1Err = new Error(
+                `Этап 1 вернул некорректный JSON (finishReason=${res1.finishReason || '—'}${preview ? `, начало: «${preview}»` : ''})`
+              );
+            } catch (err1) {
+              lastStage1Err = err1;
+              // На ошибках авторизации, 404 или квоты повтор бессмыслен
+              if ([401, 403, 404, 429].includes(err1?.status)) break;
+            }
           }
 
+          if (!scoresArr || !scoresArr.length) {
+            throw (lastStage1Err || new Error('Этап 1 (слепая оценка) вернул некорректный JSON'));
+          }
+
+          let matchedCount = 0;
           scoresArr.forEach(sc => {
             const sid = String(sc?.id || '').trim().toUpperCase();
             const meta = idMeta[sid];
             if (!meta) return;
+            matchedCount++;
             blindByPlayer[meta.pk][meta.idx] = {
-              baseTemp: Number(sc.baseTemp),
-              rhymeScore: Number(sc.rhymeScore ?? 60),
-              craftScore: Number(sc.craftScore ?? 50),
-              note: String(sc.note || 'Слепая оценка')
+              baseTemp: this.parseJudgeNumber(sc.baseTemp ?? sc.base_temp ?? sc.temp ?? sc.temperature, 0),
+              rhymeScore: this.parseJudgeNumber(sc.rhymeScore ?? sc.rhyme_score ?? sc.rhyme, 60),
+              craftScore: this.parseJudgeNumber(sc.craftScore ?? sc.craft_score ?? sc.punchScore ?? sc.craft, 50),
+              note: String(sc.note || sc.comment || 'Слепая оценка')
             };
           });
+          if (matchedCount === 0) {
+            throw new Error('Этап 1: ни один ID строки (S1..SN) не совпал с ответом модели');
+          }
         }
 
         // Если вдруг модель пропустила какую-то строку — честно досчитываем локально
@@ -4749,9 +4885,9 @@ ${chronoTranscript}
   }
 }`;
 
-          const res2 = await this.callAiText(stage2Prompt, { maxTokens: 1600, jsonMode: true, temperature: 0.35 });
+          const res2 = await this.callAiText(stage2Prompt, { maxTokens: 4096, jsonMode: true, temperature: 0.35 });
           const parsed2 = this.extractJson(res2.text);
-          if (!parsed2 || typeof parsed2 !== 'object') throw new Error('Некорректный JSON на Этапе 2');
+          if (!parsed2 || typeof parsed2 !== 'object') throw new Error(`Некорректный JSON на Этапе 2 (finishReason=${res2.finishReason || '—'})`);
 
           const bonusMap = {};
           if (Array.isArray(parsed2.lineBonuses)) {
@@ -4759,8 +4895,8 @@ ${chronoTranscript}
               const id = String(item?.id || '').trim().toUpperCase();
               if (!id) return;
               bonusMap[id] = {
-                flowDelta: Number(item.flowDelta || 0),
-                flipDelta: Number(item.flipDelta || 0),
+                flowDelta: this.parseJudgeNumber(item.flowDelta, 0),
+                flipDelta: this.parseJudgeNumber(item.flipDelta, 0),
                 refLine: String(item.refLine || '').trim().toUpperCase(),
                 bonusNote: String(item.bonusNote || '').trim()
               };
@@ -4772,7 +4908,8 @@ ${chronoTranscript}
           };
           comments = parsed2.comments || null;
         } catch (err2) {
-          this.toast('Этап 2 (ИИ-связки) недоступен — связки и отсылки досчитаны локально', 'warn');
+          console.warn('AI Stage 2 fallback:', err2);
+          this.toast(`Этап 2 (ИИ-связки): ${err2.message} — связки и отсылки досчитаны локально`, 'warn');
           contextData = this.computeHeuristicContextBonuses(blindByPlayer);
         }
 
@@ -4781,7 +4918,8 @@ ${chronoTranscript}
           blindByPlayer,
           contextData,
           comments,
-          modeLabel: '⚖️ 3-ЭТАПНЫЙ ИИ-СУДЬЯ (СЛЕПАЯ + СВЯЗКИ)'
+          modeLabel: '⚖️ 3-ЭТАПНЫЙ ИИ-СУДЬЯ (СЛЕПАЯ + СВЯЗКИ)',
+          aiFallbackReason: ''
         });
       },
 
@@ -4804,6 +4942,22 @@ ${chronoTranscript}
         this.stopVerdictPlayback();
         document.getElementById('verdictLoading').classList.add('hidden');
         document.getElementById('verdictBody').classList.remove('hidden');
+
+        // Показываем постоянную плашку причины, если вместо ИИ сработал локальный судья
+        const noticeEl = document.getElementById('verdictAiNotice');
+        const noticeReason = document.getElementById('verdictAiNoticeReason');
+        const retryBtn = document.getElementById('verdictRetryAiBtn');
+        if (noticeEl && noticeReason) {
+          const reason = String(v.aiFallbackReason || '').trim();
+          const isLocal = !reason && String(v.modeLabel || '').includes('ЛОКАЛЬНЫЙ');
+          if (reason || isLocal) {
+            noticeEl.classList.remove('hidden');
+            noticeReason.textContent = reason || 'Проверьте настройки «ИИ и API» или выполните проверку модели.';
+            if (retryBtn) retryBtn.classList.toggle('hidden', this.online.active && this.online.role !== 'p1');
+          } else {
+            noticeEl.classList.add('hidden');
+          }
+        }
 
         // Настройка кнопок вердикта для онлайн-режима
         const rematchBtn = document.getElementById('verdictRematchBtn');
@@ -5689,27 +5843,231 @@ ${chronoTranscript}
 
       async evaluateOnlineBattleAsHost(state) {
         let verdict = null;
-        if (!this.ai.demoMode && this.ai.apiKey.trim()) {
+        let fallbackReason = '';
+        if (this.ai.demoMode) {
+          fallbackReason = 'У хоста включён Демо-режим в «ИИ и API».';
+        } else if (!this.ai.apiKey.trim()) {
+          fallbackReason = 'У хоста не указан API-ключ.';
+        } else {
           try {
             verdict = await this.evaluateWithAi();
           } catch (err) {
-            this.toast(`ИИ-судья недоступен (${err.message}) — включён локальный судья`, 'warn');
+            console.error('Online AI judge error:', err);
+            fallbackReason = String(err?.message || err || 'Ошибка ИИ-судьи');
+            this.toast(`ИИ-судья недоступен (${fallbackReason}) — включён локальный судья`, 'warn');
           }
         }
-        if (!verdict) verdict = this.heuristicJudge();
+        if (!verdict) {
+          verdict = this.heuristicJudge();
+          verdict.aiFallbackReason = fallbackReason;
+        }
         state.verdict = verdict;
         state.phase = 'verdict';
         state.activeStatus = 'verdict';
         await this.pushOnlineState(state);
         this.applyOnlineRoomState(state);
       },
+      async callAiText(prompt, {
+        maxTokens = 800,
+        jsonMode = false,
+        temperature = 0.85,
+        _retriedJson = false,
+        _retriedSafety = false,
+        _retriedRate = false,
+        _retriedMaxTok = false
+      } = {}) {
+        const key = (this.ai.apiKey || '').trim();
+        const model = this.getActiveModelId();
+        if (!key) throw new Error('API-ключ не задан');
+        const t0 = performance.now();
 
-      async sendOnlineChat(inputId) {
-        const inp = document.getElementById(inputId);
-        const text = (inp?.value || '').trim();
-        if (!text || !this.online.active) return;
-        inp.value = '';
-        await this.pushOnlineChatEntry(text);
+        if (this.ai.provider === 'gemini') {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const body = {
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: {
+              maxOutputTokens: maxTokens,
+              temperature
+            }
+          };
+          if (jsonMode && !_retriedJson) body.generationConfig.responseMimeType = 'application/json';
+          if (!_retriedSafety) {
+            body.safetySettings = [
+              { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+              { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+              { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+              { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }
+            ];
+          }
+
+          const r = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          const rawText = await r.text();
+          let j = {};
+          try { j = JSON.parse(rawText); } catch (e) {}
+          if (!r.ok) {
+            const errMsg = j.error?.message || `HTTP ${r.status}`;
+            // Автоповтор, если модель не поддерживает JSON mime-type
+            if (r.status === 400 && jsonMode && !_retriedJson && /mime|json|response_?mime/i.test(errMsg)) {
+              return this.callAiText(prompt, {
+                maxTokens, jsonMode: false, temperature,
+                _retriedJson: true, _retriedSafety, _retriedRate, _retriedMaxTok
+              });
+            }
+            // Автоповтор, если модель не принимает BLOCK_NONE / safetySettings
+            if (r.status === 400 && !_retriedSafety && /safety|category|threshold|harm/i.test(errMsg)) {
+              return this.callAiText(prompt, {
+                maxTokens, jsonMode, temperature,
+                _retriedJson, _retriedSafety: true, _retriedRate, _retriedMaxTok
+              });
+            }
+            // Короткий автоповтор на временном 429 / 503
+            if ((r.status === 429 || r.status === 503) && !_retriedRate) {
+              await new Promise(res => setTimeout(res, 950));
+              return this.callAiText(prompt, {
+                maxTokens, jsonMode, temperature,
+                _retriedJson, _retriedSafety, _retriedRate: true, _retriedMaxTok
+              });
+            }
+            const e = new Error(errMsg);
+            e.status = r.status;
+            e.raw = rawText;
+            throw e;
+          }
+
+          const blockReason = j.promptFeedback?.blockReason || '';
+          const finishReason = j.candidates?.[0]?.finishReason || '';
+          const parts = j.candidates?.[0]?.content?.parts || [];
+          // Игнорируем части внутренних размышлений (thought: true), чтобы они не ломали JSON
+          const outText = parts
+            .filter(p => !p?.thought && typeof p?.text === 'string')
+            .map(p => p.text)
+            .join('')
+            .trim();
+
+          // Если thinking-модель упёрлась в лимит токенов (пустой вывод или обрезанный JSON) — пробуем с увеличенным лимитом
+          if (finishReason === 'MAX_TOKENS' && !_retriedMaxTok && maxTokens < 16384 && (!outText || (jsonMode && !this.extractJson(outText)))) {
+            return this.callAiText(prompt, {
+              maxTokens: 16384, jsonMode, temperature,
+              _retriedJson, _retriedSafety, _retriedRate, _retriedMaxTok: true
+            });
+          }
+
+          if (!outText) {
+            let reasonMsg = 'Модель вернула пустой ответ';
+            if (blockReason) {
+              reasonMsg = `Запрос заблокирован фильтром безопасности Gemini (${blockReason})`;
+            } else if (/SAFETY|PROHIBITED|BLOCKLIST|SPII/i.test(finishReason)) {
+              reasonMsg = `Ответ заблокирован фильтром безопасности Gemini (${finishReason})`;
+            } else if (finishReason === 'MAX_TOKENS') {
+              reasonMsg = 'Модель потратила весь лимит токенов на размышления (MAX_TOKENS) и не выдала ответ';
+            } else if (finishReason) {
+              reasonMsg = `Модель вернула пустой ответ (finishReason: ${finishReason})`;
+            }
+            const e = new Error(reasonMsg);
+            e.finishReason = finishReason;
+            e.blockReason = blockReason;
+            e.raw = rawText;
+            throw e;
+          }
+
+          return {
+            text: outText,
+            ms: Math.round(performance.now() - t0),
+            tokens: j.usageMetadata?.totalTokenCount || null,
+            finishReason,
+            blockReason,
+            raw: rawText
+          };
+        } else {
+          const isReasoning = /^(o1|o3|o4|gpt-5)/i.test(model);
+          const body = {
+            model,
+            messages: [{ role: 'user', content: prompt }]
+          };
+          if (isReasoning) {
+            body.max_completion_tokens = Math.max(maxTokens, 4096);
+          } else {
+            body.max_tokens = Math.min(maxTokens, 4096);
+            body.temperature = temperature;
+            if (jsonMode && !_retriedJson) body.response_format = { type: 'json_object' };
+          }
+          const r = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${key}`
+            },
+            body: JSON.stringify(body)
+          });
+          const rawText = await r.text();
+          let j = {};
+          try { j = JSON.parse(rawText); } catch (e) {}
+          if (!r.ok) {
+            const errMsg = j.error?.message || `HTTP ${r.status}`;
+            if ((r.status === 429 || r.status === 503) && !_retriedRate) {
+              await new Promise(res => setTimeout(res, 950));
+              return this.callAiText(prompt, {
+                maxTokens, jsonMode, temperature,
+                _retriedJson, _retriedSafety, _retriedRate: true, _retriedMaxTok
+              });
+            }
+            const e = new Error(errMsg);
+            e.status = r.status;
+            e.raw = rawText;
+            throw e;
+          }
+          const finishReason = j.choices?.[0]?.finish_reason || '';
+          const outText = (j.choices?.[0]?.message?.content || '').trim();
+          if (!outText) {
+            const e = new Error(`Пустой ответ от OpenAI (finish_reason: ${finishReason || '—'})`);
+            e.finishReason = finishReason;
+            e.raw = rawText;
+            throw e;
+          }
+          return {
+            text: outText,
+            ms: Math.round(performance.now() - t0),
+            tokens: j.usage?.total_tokens || null,
+            finishReason,
+            blockReason: '',
+            raw: rawText
+          };
+        }
+      },
+
+      extractJson(str) {
+        const s = String(str || '').trim();
+        if (!s) return null;
+        const tryParse = (txt) => {
+          const clean = String(txt || '').trim();
+          if (!clean) return null;
+          try { return JSON.parse(clean); } catch (e) {}
+          // Убираем висячие запятые перед } или ]
+          try { return JSON.parse(clean.replace(/,\s*([}\]])/g, '$1')); } catch (e) {}
+          return null;
+        };
+
+        const direct = tryParse(s);
+        if (direct !== null) return direct;
+
+        const fences = [...s.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)];
+        for (let i = fences.length - 1; i >= 0; i--) {
+          const parsedFence = tryParse(fences[i][1]);
+          if (parsedFence !== null) return parsedFence;
+        }
+
+        const objStart = s.indexOf('{');
+        const arrStart = s.indexOf('[');
+        const start = (objStart !== -1 && (arrStart === -1 || objStart < arrStart)) ? objStart : arrStart;
+        if (start === -1) return null;
+        const endChar = s[start] === '{' ? '}' : ']';
+        const end = s.lastIndexOf(endChar);
+        if (end <= start) return null;
+        return tryParse(s.slice(start, end + 1));
       },
 
       async sendOnlineReaction(text) {
@@ -6318,9 +6676,9 @@ ${harshNote}
           this.setDiagStep(3, 'running', 'JSON тест...', '', 'Проверяем строгий JSON-формат Крио-судьи...');
           const judgePrompt = `Оцени 2 строчки рэп-баттла по шкале temp от -100 (лёд, топ) до +100 (плохо). Верни ТОЛЬКО JSON вида {"temp":-55,"rhymeScore":85,"punchScore":80,"comment":"короткий вердикт"}.
 Строчки: "Твой текст — вода, а я кладу тут лёд / Один мой панч — и ты летишь в полёт".`;
-          const res3 = await this.callAiText(judgePrompt, { maxTokens: 260, jsonMode: true });
+          const res3 = await this.callAiText(judgePrompt, { maxTokens: 1500, jsonMode: true });
           const j3 = this.extractJson(res3.text);
-          log(`Step 3 (${res3.ms} мс) Raw:\n${res3.text}`);
+          log(`Step 3 (${res3.ms} мс, finishReason=${res3.finishReason || '—'}) Raw:\n${res3.text}`);
           if (!j3 || typeof j3.temp === 'undefined') {
             allOk = false;
             this.setDiagStep(3, 'warn', 'Нечёткий JSON', `${res3.ms} мс`, `Модель ответила, но JSON не совпал со схемой:\n${this.escapeHtml(res3.text.slice(0, 220))}`);
