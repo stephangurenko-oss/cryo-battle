@@ -1,0 +1,3353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>КРИО-БАТТЛ — Зачитай под бит (-100°C .. +100°C)</title>
+
+  <!-- Google Fonts: Unbounded, JetBrains Mono, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-0: #07090f;
+      --bg-1: #0d1220;
+      --bg-2: #141c33;
+      --surface: rgba(13, 18, 32, 0.86);
+      --surface-solid: #0f1526;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.28);
+      --cell-bg: #111625;
+      --cell-border: #24304d;
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --cryo: #38bdf8;
+      --cryo-soft: #7dd3fc;
+      --coral: #ff6b6b;
+      --coral-deep: #f43f5e;
+      --violet: #a78bfa;
+      --gold: #fbbf24;
+      --ok: #34d399;
+      --heat: #fb7185;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-display: 'Unbounded', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 88% 92%, rgba(167, 139, 250, 0.13), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 8% 82%, rgba(255, 107, 107, 0.12), transparent 60%),
+        linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 52%, var(--bg-0) 100%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Фоновый Canvas */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Общий контейнер */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 12px 32px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .app-shell { padding: 18px 20px 36px; gap: 16px; }
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.48);
+    }
+
+    /* ====================================================== */
+    /* ХЕДЕР */
+    /* ====================================================== */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-lg);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cryo), var(--violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #07090f;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(14px, 2.8vw, 18px);
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+    }
+    .brand-title .cryo {
+      color: var(--cryo);
+      text-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+    }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      letter-spacing: 0.04em;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    /* Кнопки */
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(20, 28, 51, 0.85);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--coral), var(--coral-deep));
+      border-color: rgba(255, 195, 195, 0.55);
+      color: #0b0710;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.03em;
+      box-shadow: 0 8px 26px rgba(255, 107, 107, 0.3);
+    }
+    .btn-cryo {
+      background: linear-gradient(135deg, var(--cryo-soft), var(--cryo));
+      border-color: rgba(186, 230, 253, 0.65);
+      color: #06101b;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 12.5px;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.28);
+    }
+    .btn-ok {
+      background: linear-gradient(135deg, #6ee7b7, var(--ok));
+      border-color: rgba(167, 243, 208, 0.65);
+      color: #041911;
+      font-weight: 800;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 10px; }
+    .btn-mono { font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+    .btn-active-mic {
+      background: rgba(255, 107, 107, 0.22);
+      border-color: var(--coral);
+      color: #ffe4e6;
+      animation: micPulse 1.25s infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.65); }
+      50% { box-shadow: 0 0 0 9px rgba(255, 107, 107, 0); }
+    }
+
+    /* Статус-точки в шапке */
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .status-dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .status-dot.warn { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .status-dot.err { background: var(--coral); box-shadow: 0 0 8px var(--coral); }
+    .status-dot.cryo { background: var(--cryo); box-shadow: 0 0 8px var(--cryo); }
+
+    .ai-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      background: rgba(251, 191, 36, 0.10);
+      color: #fde68a;
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ai-badge.connected {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cryo-soft);
+    }
+
+    /* Экраны */
+    .screen { display: none; flex-direction: column; gap: 14px; flex: 1; }
+    .screen.active { display: flex; }
+
+    /* ====================================================== */
+    /* ЭКРАН 1: НАСТРОЙКА / ЛОББИ */
+    /* ====================================================== */
+    .hero { padding: 20px 18px; position: relative; overflow: hidden; }
+    @media (min-width: 640px) { .hero { padding: 24px 26px; } }
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: center; }
+    @media (min-width: 760px) { .hero-grid { grid-template-columns: 1.6fr 0.78fr; } }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cryo-soft); margin-bottom: 10px;
+    }
+    .hero h2 {
+      font-family: var(--font-display); font-weight: 900;
+      font-size: clamp(20px, 4vw, 30px); line-height: 1.18; margin-bottom: 10px;
+    }
+    .hero h2 .glow-coral { color: var(--coral); text-shadow: 0 0 22px rgba(255, 107, 107, 0.5); }
+    .hero h2 .glow-cryo { color: var(--cryo); text-shadow: 0 0 20px rgba(56, 189, 248, 0.5); }
+    .hero p { font-size: 13.5px; line-height: 1.55; color: #cbd5e1; max-width: 600px; }
+
+    .mini-preview {
+      background: rgba(7, 9, 15, 0.88); border: 1px solid #24304d;
+      border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .mini-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .mini-cell {
+      height: 24px; border-radius: 6px; background: #111625; border: 1px solid #24304d;
+      display: flex; align-items: center; justify-content: center; font-size: 10px; color: #64748b;
+    }
+    .mini-cell.rhyme-coral { background: linear-gradient(135deg,#ff8b8b,#ff6b6b); color:#0b0710; border-color:transparent; font-weight:800; font-size:9.5px; }
+    .mini-cell.rhyme-cyan  { background: linear-gradient(135deg,#7dd3fc,#38bdf8); color:#06101b; border-color:transparent; font-weight:800; font-size:9.5px; }
+
+    .setup-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 820px) { .setup-grid { grid-template-columns: repeat(3, 1fr); } }
+    .setup-card { padding: 17px; display: flex; flex-direction: column; gap: 12px; }
+    .card-title {
+      font-family: var(--font-display); font-size: 12.5px; font-weight: 800;
+      display: flex; align-items: center; gap: 8px; letter-spacing: 0.02em;
+    }
+    .card-title .pip { width: 9px; height: 9px; border-radius: 50%; }
+
+    .field-label { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-bottom: 5px; }
+    .input, .select, .textarea {
+      width: 100%; background: #090d18; border: 1px solid #263352; color: var(--text);
+      padding: 9px 12px; border-radius: 11px; font-family: var(--font-sans); font-size: 13px;
+      font-weight: 500; outline: none; transition: border-color 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--cryo); }
+    .select-mono { font-family: var(--font-mono); font-size: 12px; }
+
+    .seg-grid { display: grid; gap: 7px; }
+    .seg-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .seg-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-btn {
+      background: rgba(9, 13, 24, 0.9); border: 1.5px solid #263352; color: var(--text-dim);
+      border-radius: 11px; padding: 8px 7px; font-family: var(--font-sans); font-size: 12px;
+      font-weight: 600; cursor: pointer; transition: all 0.14s; text-align: center;
+    }
+    .seg-btn.active { border-color: var(--cryo); background: rgba(56, 189, 248, 0.13); color: #fff; }
+    .seg-btn.active-coral { border-color: var(--coral); background: rgba(255, 107, 107, 0.14); color: #fff; }
+
+    .mode-card {
+      padding: 11px 12px; border-radius: 13px; border: 1.5px solid #263352;
+      background: rgba(9, 13, 24, 0.8); text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 3px; transition: all 0.15s;
+    }
+    .mode-card.active { border-color: var(--cryo); background: rgba(56, 189, 248, 0.10); }
+    .mode-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 11.5px; font-weight: 700; color: #fff; }
+    .mode-card-sub { font-size: 11px; color: var(--text-dim); }
+    .tag-novoice {
+      font-family: var(--font-mono); font-size: 9px; font-weight: 700; color: #fde68a;
+      background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 6px; padding: 2px 6px; display: inline-block; margin-top: 2px; width: fit-content;
+    }
+
+    .slider-row { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-bottom: 4px; }
+    .slider-row strong { color: var(--cryo); }
+    input[type="range"] { width: 100%; accent-color: var(--cryo); cursor: pointer; }
+
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; border-radius: 11px; background: rgba(9, 13, 24, 0.78);
+      border: 1px solid #222e4a; cursor: pointer; font-size: 12px; color: #e2e8f0;
+    }
+    .switch-row input { width: 17px; height: 17px; accent-color: var(--cryo); cursor: pointer; flex-shrink: 0; }
+
+    .rhyme-preview-panel { padding: 14px 17px; display: flex; flex-direction: column; gap: 10px; }
+    .rhyme-preview-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .rhyme-blocks-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .rhyme-block-chip { border-radius: 13px; padding: 10px 12px; background: #0b0f1c; border: 1px solid #24304d; display: flex; flex-direction: column; gap: 6px; }
+    .rhyme-block-chip-head { font-family: var(--font-mono); font-size: 10px; font-weight: 700; display: flex; justify-content: space-between; }
+    .rhyme-block-words { display: flex; flex-wrap: wrap; gap: 5px; }
+    .rhyme-mini-pill { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 8px; color: #080b12; }
+
+    /* ====================================================== */
+    /* ЭКРАН 2: АРЕНА БАТТЛА — FL-STUDIO 4-CELL GRID */
+    /* ====================================================== */
+    .daw-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 13px;
+      background: linear-gradient(180deg, #161f38 0%, #0d1220 100%);
+      border: 1px solid #293657; border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .daw-group { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .daw-lcd {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 800;
+      background: #060912; border: 1px solid #243152; color: var(--cryo);
+      padding: 5px 10px; border-radius: 9px; letter-spacing: 0.04em;
+    }
+    .daw-lcd.coral { color: var(--coral); }
+    .daw-lcd.gold { color: var(--gold); }
+
+    .beat-leds { display: flex; align-items: center; gap: 5px; background: #070a13; border: 1px solid #243152; border-radius: 9px; padding: 5px 8px; }
+    .beat-led {
+      width: 18px; height: 18px; border-radius: 5px; background: #18223a; color: #64748b;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; transition: all 0.08s ease;
+    }
+    .beat-led.lit { background: var(--coral); color: #09060d; box-shadow: 0 0 12px rgba(255, 107, 107, 0.85); transform: scale(1.1); }
+    .beat-led.lit-rhyme { background: var(--cryo); color: #05101a; box-shadow: 0 0 14px rgba(56, 189, 248, 0.95); transform: scale(1.16); }
+
+    .performer-badge {
+      font-family: var(--font-display); font-size: 11px; font-weight: 800;
+      padding: 5px 11px; border-radius: 9px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.42); color: #fff;
+    }
+    .performer-badge.bot { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+
+    .battle-stage-prompt {
+      text-align: center; font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(14px, 3vw, 21px); letter-spacing: 0.04em; text-transform: uppercase;
+      color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9), 0 0 20px rgba(56, 189, 248, 0.35);
+      margin-bottom: -4px;
+    }
+
+    .grid-frame {
+      position: relative;
+      background: linear-gradient(180deg, rgba(10, 14, 24, 0.96) 0%, rgba(13, 18, 32, 0.96) 100%);
+      border: 2px solid #263354; border-radius: 20px; padding: 12px 10px 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), inset 0 0 40px rgba(56, 189, 248, 0.06);
+      overflow: hidden;
+    }
+    @media (min-width: 640px) { .grid-frame { padding: 16px 16px 18px; } }
+    .grid-viewport { position: relative; height: 320px; overflow: hidden; }
+    @media (min-width: 640px) { .grid-viewport { height: 360px; } }
+    .grid-rows { display: flex; flex-direction: column; gap: 9px; will-change: transform; padding-top: 26px; }
+    .grid-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; transition: opacity 0.25s ease; }
+    @media (min-width: 640px) { .grid-row { gap: 10px; } }
+    .grid-row.row-past { opacity: 0.36; }
+    .grid-row.row-future { opacity: 0.68; }
+    .grid-row.row-current { opacity: 1; }
+
+    .block-divider {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 800;
+      letter-spacing: 0.09em; text-transform: uppercase; padding: 2px 4px 0; opacity: 0.9;
+    }
+    .block-divider-line { flex: 1; height: 1px; background: currentColor; opacity: 0.28; margin-left: 8px; }
+
+    .grid-cell {
+      height: 50px; border-radius: 12px; background: var(--cell-bg); border: 1.5px solid var(--cell-border);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      padding: 4px 6px; position: relative; overflow: hidden;
+      transition: border-color 0.12s, background 0.12s, box-shadow 0.12s, transform 0.12s;
+    }
+    @media (min-width: 640px) { .grid-cell { height: 56px; border-radius: 13px; } }
+    .cell-dot { width: 5px; height: 5px; border-radius: 50%; background: #475569; transition: all 0.1s; }
+    .grid-cell.cell-hit {
+      border-color: rgba(251, 191, 36, 0.88);
+      background: linear-gradient(180deg, #242d49 0%, #151c30 100%);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.32), inset 0 0 12px rgba(251, 191, 36, 0.16);
+    }
+    .grid-cell.cell-hit .cell-dot { background: #fde68a; box-shadow: 0 0 10px #fbbf24; transform: scale(1.7); }
+    .cell-word { font-weight: 700; font-size: clamp(10px, 2.2vw, 13.5px); line-height: 1.15; color: #f8fafc; word-break: break-word; }
+    .grid-cell.has-word .cell-dot { display: none; }
+    .grid-cell.countin-cell { background: #0b0f1b; border-style: dashed; border-color: #24304d; }
+
+    .grid-cell.rhyme-cell {
+      border: 1.5px solid rgba(255, 255, 255, 0.45); color: #080b12;
+      font-weight: 900; font-size: clamp(11px, 2.6vw, 16.5px); text-transform: lowercase;
+    }
+    .grid-cell.rhyme-cell.theme-0 { background: linear-gradient(135deg, #ff8f8f 0%, #ff6b6b 100%); box-shadow: 0 4px 18px rgba(255, 107, 107, 0.4); }
+    .grid-cell.rhyme-cell.theme-1 { background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%); box-shadow: 0 4px 18px rgba(56, 189, 248, 0.38); }
+    .grid-cell.rhyme-cell.theme-2 { background: linear-gradient(135deg, #c4b5fd 0%, #a78bfa 100%); box-shadow: 0 4px 18px rgba(167, 139, 250, 0.4); }
+    .grid-cell.rhyme-cell.theme-3 { background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%); box-shadow: 0 4px 18px rgba(251, 191, 36, 0.38); }
+    .grid-cell.rhyme-cell.rhyme-flare {
+      transform: scale(1.06); filter: brightness(1.18);
+      box-shadow: 0 0 32px rgba(255, 255, 255, 0.72), 0 0 54px rgba(251, 191, 36, 0.65); border-color: #fff;
+    }
+
+    #ballCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+
+    /* Субтитры + мини VU-метр + ручной ввод в арене */
+    .caption-bar { padding: 12px 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .caption-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+    .caption-text { font-size: clamp(14px, 2.8vw, 17px); font-weight: 700; color: #fff; line-height: 1.35; min-height: 23px; }
+    .caption-text .placeholder { color: #64748b; font-weight: 500; font-size: 13px; }
+
+    .mini-vu-wrap { display: inline-flex; align-items: center; gap: 6px; }
+    .mini-vu-track { width: 70px; height: 7px; border-radius: 99px; background: #090d18; border: 1px solid #24304d; overflow: hidden; }
+    .mini-vu-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ok), var(--cryo), var(--gold), var(--coral)); transition: width 0.06s linear; }
+
+    .arena-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .arena-controls-left, .arena-controls-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .viz-strip { height: 34px; border-radius: 12px; overflow: hidden; padding: 3px 6px; }
+    #vizCanvas { width: 100%; height: 100%; display: block; }
+
+    /* ====================================================== */
+    /* ЭКРАН 3: ПРОВЕРКА КУПЛЕТА */
+    /* ====================================================== */
+    .review-header { padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .review-list { display: flex; flex-direction: column; gap: 10px; }
+    .review-block-title { font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; padding: 4px 2px 0; }
+    .review-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 13px; background: #0b0f1c; border: 1px solid #24304d; }
+    @media (max-width: 560px) {
+      .review-row { grid-template-columns: 1fr auto; }
+      .review-row .review-input { grid-column: 1 / -1; order: 3; }
+    }
+    .review-num { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-dim); min-width: 22px; }
+    .review-rhyme-pill { font-size: 12px; font-weight: 900; color: #080b12; padding: 5px 10px; border-radius: 9px; white-space: nowrap; }
+
+    /* ====================================================== */
+    /* ЭКРАН 4: ВЕРДИКТ (-100°C .. +100°C) */
+    /* ====================================================== */
+    .verdict-loading { padding: 56px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .spinner { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(56, 189, 248, 0.18); border-top-color: var(--cryo); animation: spin 0.85s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .winner-banner {
+      padding: 24px 18px; text-align: center; border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(155deg, rgba(56, 189, 248, 0.12), rgba(13, 18, 32, 0.94));
+    }
+    .winner-banner.hot { border-color: rgba(255, 107, 107, 0.42); background: linear-gradient(155deg, rgba(255, 107, 107, 0.12), rgba(13, 18, 32, 0.94)); }
+    .winner-title { font-family: var(--font-display); font-weight: 900; font-size: clamp(19px, 4vw, 29px); margin: 6px 0; }
+    .winner-sub { font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: var(--cryo); margin-bottom: 12px; }
+    .judge-comment { max-width: 720px; margin: 0 auto; font-size: 13.5px; line-height: 1.55; color: #e2e8f0; background: rgba(7, 9, 15, 0.72); border: 1px solid #24304d; padding: 12px 15px; border-radius: 13px; }
+
+    .players-verdict-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .players-verdict-grid { grid-template-columns: 1fr 1fr; } }
+    .player-verdict-card { padding: 18px; display: flex; flex-direction: column; gap: 13px; }
+    .pv-top { display: flex; align-items: center; gap: 14px; }
+    .pv-temp { font-family: var(--font-mono); font-weight: 900; font-size: clamp(28px, 5vw, 38px); line-height: 1; margin-top: 4px; }
+    .pv-tier { font-family: var(--font-mono); font-size: 11px; font-weight: 700; margin-top: 4px; }
+    .pv-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .pv-stat { background: #090d18; border: 1px solid #232f4d; border-radius: 10px; padding: 7px 10px; font-family: var(--font-mono); }
+    .pv-stat small { display: block; font-size: 9px; color: var(--text-dim); }
+    .pv-stat strong { font-size: 14px; color: #fff; }
+    .bar-highlight { padding: 9px 12px; border-radius: 12px; font-size: 12px; line-height: 1.4; }
+    .bar-highlight.mvp { background: rgba(56, 189, 248, 0.09); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .bar-highlight.weak { background: rgba(255, 107, 107, 0.09); border: 1px solid rgba(255, 107, 107, 0.3); }
+    .bar-highlight .hl-label { font-family: var(--font-mono); font-size: 10px; font-weight: 800; display: block; margin-bottom: 2px; }
+
+    .breakdown-section { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .breakdown-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 13px; border-radius: 13px; background: #0b0f1c; border: 1px solid #24304d; }
+    .breakdown-row-left { flex: 1; min-width: 210px; }
+    .breakdown-line-text { font-size: 13.5px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+    .breakdown-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); }
+    .temp-pill { font-family: var(--font-mono); font-size: 13px; font-weight: 800; padding: 5px 10px; border-radius: 10px; background: #070a12; border: 1.5px solid; white-space: nowrap; }
+
+    /* ====================================================== */
+    /* МОДАЛЬНЫЕ ОКНА (API, ПРОВЕРКА МОДЕЛИ, МИКРОФОН, ИСТОРИЯ) */
+    /* ====================================================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(4, 6, 12, 0.80); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 12px;
+      animation: fadeIn 0.16s ease-out;
+    }
+    .modal-backdrop.open { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-card {
+      width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+      padding: 18px; display: flex; flex-direction: column; gap: 13px;
+      border-color: rgba(56, 189, 248, 0.28);
+      animation: modalPop 0.18s ease-out;
+    }
+    .modal-card.wide { max-width: 960px; }
+    .modal-card.mid { max-width: 720px; }
+    @keyframes modalPop { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #24304d; }
+    .modal-head h3 { font-family: var(--font-display); font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+    .key-input-wrap { position: relative; display: flex; align-items: center; }
+    .key-input-wrap .input { padding-right: 44px; font-family: var(--font-mono); }
+    .key-eye { position: absolute; right: 8px; background: transparent; border: none; color: var(--text-dim); font-size: 16px; cursor: pointer; padding: 4px 6px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px; border: 1px solid #334155;
+      background: rgba(30, 41, 59, 0.7); color: #cbd5e1; white-space: nowrap;
+    }
+    .badge.ok { border-color: rgba(52, 211, 153, 0.5); background: rgba(52, 211, 153, 0.12); color: #6ee7b7; }
+    .badge.warn { border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.12); color: #fde68a; }
+    .badge.err { border-color: rgba(255, 107, 107, 0.5); background: rgba(255, 107, 107, 0.12); color: #fecaca; }
+    .badge.cryo { border-color: rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.12); color: #7dd3fc; }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+    .info-tile { background: #090d18; border: 1px solid #222e4a; border-radius: 12px; padding: 9px 11px; }
+    .info-tile small { display: block; font-family: var(--font-mono); font-size: 9.5px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 3px; }
+    .info-tile strong { font-family: var(--font-mono); font-size: 12px; color: #f8fafc; word-break: break-all; }
+
+    /* Шаги диагностики модели */
+    .diag-steps { display: flex; flex-direction: column; gap: 9px; }
+    .diag-step {
+      background: #0b0f1c; border: 1px solid #24304d; border-radius: 13px;
+      padding: 12px 13px; display: flex; flex-direction: column; gap: 6px;
+      transition: border-color 0.2s;
+    }
+    .diag-step.ok { border-color: rgba(52, 211, 153, 0.45); }
+    .diag-step.warn { border-color: rgba(251, 191, 36, 0.45); }
+    .diag-step.err { border-color: rgba(255, 107, 107, 0.5); }
+    .diag-step.running { border-color: rgba(56, 189, 248, 0.65); }
+    .diag-step-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .diag-step-title { font-family: var(--font-display); font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .diag-step-meta { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim); }
+    .diag-step-body { font-size: 12px; line-height: 1.48; color: #cbd5e1; white-space: pre-wrap; word-break: break-word; }
+    .diag-json-preview {
+      font-family: var(--font-mono); font-size: 11px; color: #7dd3fc;
+      background: #060911; border: 1px solid #1e293b; border-radius: 9px;
+      padding: 8px 10px; overflow-x: auto;
+    }
+
+    details.log-details { background: #070a13; border: 1px solid #222e4a; border-radius: 12px; padding: 9px 12px; }
+    details.log-details summary { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--cryo-soft); cursor: pointer; user-select: none; }
+    .log-pre {
+      margin-top: 9px; font-family: var(--font-mono); font-size: 11px; line-height: 1.48;
+      color: #cbd5e1; background: #05070d; border: 1px solid #1e293b; border-radius: 9px;
+      padding: 10px; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    }
+
+    .callout {
+      font-size: 11.5px; line-height: 1.48; color: #cbd5e1;
+      background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 11px; padding: 9px 12px;
+    }
+    .callout.warn { background: rgba(251, 191, 36, 0.08); border-color: rgba(251, 191, 36, 0.34); color: #fde68a; }
+    .callout.err { background: rgba(255, 107, 107, 0.09); border-color: rgba(255, 107, 107, 0.4); color: #fecaca; }
+
+    /* Модалка «Микрофон и речь» — 2 колонки на десктопе, вкладки на мобильных */
+    .mic-tabs { display: flex; gap: 6px; }
+    @media (min-width: 820px) { .mic-tabs { display: none; } }
+    .mic-modal-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 820px) { .mic-modal-grid { grid-template-columns: 1fr 1fr; } }
+    .mic-col { display: flex; flex-direction: column; gap: 11px; background: #0a0f1d; border: 1px solid #222e4a; border-radius: 15px; padding: 14px; }
+    @media (max-width: 819px) {
+      .mic-col.tab-hidden { display: none; }
+    }
+    .mic-col-title { font-family: var(--font-display); font-size: 12.5px; font-weight: 800; color: var(--cryo-soft); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* VU-метр и осциллограмма */
+    .vu-box { background: #060911; border: 1px solid #212e4b; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .vu-bar-bg { position: relative; height: 14px; border-radius: 99px; background: #111827; border: 1px solid #263352; overflow: hidden; }
+    .vu-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #34d399 0%, #38bdf8 55%, #fbbf24 82%, #ff6b6b 100%); transition: width 0.05s linear; }
+    .vu-peak-mark { position: absolute; top: 0; bottom: 0; width: 2.5px; background: #fff; left: 0%; box-shadow: 0 0 6px #fff; }
+    .wave-canvas { width: 100%; height: 64px; display: block; border-radius: 8px; background: #04060b; }
+
+    .rec-progress { height: 6px; border-radius: 99px; background: #172038; overflow: hidden; }
+    .rec-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--coral), var(--gold)); transition: width 0.08s linear; }
+
+    /* Окно вывода речи */
+    .speech-live-box {
+      background: #060911; border: 1px solid #212e4b; border-radius: 12px;
+      padding: 10px; min-height: 118px; max-height: 180px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .speech-line {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      padding: 6px 8px; border-radius: 9px; background: #0e1424; border: 1px solid #1e293b; font-size: 12.5px;
+    }
+    .speech-line-time { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-dim); flex-shrink: 0; margin-top: 2px; }
+    .speech-interim { font-style: italic; color: var(--cryo-soft); text-shadow: 0 0 12px rgba(56, 189, 248, 0.5); font-size: 13px; padding: 4px 6px; }
+    .rhyme-hit-banner {
+      display: none; align-items: center; justify-content: center; gap: 7px;
+      padding: 7px 10px; border-radius: 10px;
+      background: rgba(52, 211, 153, 0.16); border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #6ee7b7; font-family: var(--font-display); font-size: 11.5px; font-weight: 800;
+      animation: modalPop 0.2s ease-out;
+    }
+    .rhyme-hit-banner.show { display: flex; }
+    .speech-log {
+      font-family: var(--font-mono); font-size: 10px; line-height: 1.45; color: #94a3b8;
+      background: #05070d; border: 1px solid #1e293b; border-radius: 9px;
+      padding: 8px; max-height: 110px; overflow-y: auto; white-space: pre-wrap;
+    }
+    .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .stat-mini { background: #060911; border: 1px solid #1f2b45; border-radius: 9px; padding: 6px 4px; text-align: center; font-family: var(--font-mono); }
+    .stat-mini small { display: block; font-size: 8.5px; color: var(--text-dim); }
+    .stat-mini strong { font-size: 12px; color: #f8fafc; }
+
+    /* Toast */
+    #toastBox { position: fixed; top: 14px; right: 14px; z-index: 90; display: flex; flex-direction: column; gap: 8px; max-width: min(350px, calc(100vw - 28px)); pointer-events: none; }
+    .toast { padding: 10px 14px; border-radius: 12px; background: #131c33; border: 1px solid var(--border-strong); color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); animation: toastIn 0.22s ease-out; }
+    .toast.ok { border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+    .toast.warn { border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+    .toast.err { border-color: rgba(255, 107, 107, 0.6); color: #fecaca; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .footer { margin-top: auto; text-align: center; font-family: var(--font-mono); font-size: 10px; color: #64748b; padding-top: 8px; }
+    .hidden { display: none !important; }
+    .flex-wrap-center { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .note-box { font-size: 11px; line-height: 1.45; color: var(--text-dim); background: rgba(7, 10, 19, 0.72); border: 1px solid #222e4a; border-radius: 10px; padding: 8px 11px; }
+  </style>
+</head>
+<body>
+
+  <!-- Фоновый Canvas (частицы инея/углей) -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Toast уведомления -->
+  <div id="toastBox"></div>
+
+  <div class="app-shell">
+
+    <!-- ======================= HEADER ======================= -->
+    <header class="panel header">
+      <div class="brand" onclick="app.goHome()">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <rect x="9" y="2" width="6" height="11" rx="3"/>
+            <path d="M5 10a7 7 0 0 0 14 0"/>
+            <path d="M12 17v4M8 21h8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title"><span class="cryo">КРИО</span>-БАТТЛ</div>
+          <div class="brand-sub">4-CELL FREESTYLE • -100°C ЛЁД = ТОП</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="aiStatusBtn" class="ai-badge" onclick="app.openModal('apiModal')" title="Настройки ИИ и API">
+          <span id="aiHeaderDot" class="status-dot warn"></span>
+          <span id="aiStatusText">ДЕМО</span>
+        </button>
+
+        <button class="btn btn-sm" onclick="app.openModelCheckModal()" title="Проверка работоспособности модели">
+          <span id="diagHeaderDot" class="status-dot"></span>
+          Проверка модели
+        </button>
+
+        <button class="btn btn-sm" onclick="app.openMicModal()" title="Выбор микрофона и тест распознавания речи">
+          <span id="micHeaderDot" class="status-dot"></span>
+          Микрофон и речь
+        </button>
+
+        <button class="btn btn-sm" onclick="app.openHistory()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          История
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================= ЭКРАН 1: НАСТРОЙКА / ЛОББИ ======================= -->
+    <main id="screenSetup" class="screen active">
+
+      <section class="panel hero">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-pill">⚡ FL-STYLE BOUNCING BALL • 4 ЯЧЕЙКИ</div>
+            <h2>
+              <span class="glow-coral">ЗАЧИТАЙ</span> ПОД БИТ.<br />
+              ОХЛАДИ <span class="glow-cryo">АРЕ́НУ</span>.
+            </h2>
+            <p>
+              Шарик скачет по <strong>четырём ячейкам</strong> строго в такт биту, а в четвёртой горит рифмованное слово.
+              <strong>На 4 строчки — одна рифма, затем цвет и рифма переключаются!</strong>
+              В финале ИИ ставит оценку от <strong style="color:var(--cryo);font-family:var(--font-mono)">-100°C</strong> (абсолютный лёд) до
+              <strong style="color:var(--coral);font-family:var(--font-mono)">+100°C</strong> (кипяток).
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+              <button class="btn btn-sm" onclick="app.openMicModal()">🎙️ Проверить микрофон и речь</button>
+              <button class="btn btn-sm" onclick="app.openModelCheckModal()">🧪 Проверить ИИ-модель</button>
+            </div>
+          </div>
+          <div class="mini-preview" aria-hidden="true">
+            <div class="mini-row">
+              <div class="mini-cell">•</div><div class="mini-cell">•</div><div class="mini-cell">•</div><div class="mini-cell rhyme-coral">цель</div>
+            </div>
+            <div class="mini-row">
+              <div class="mini-cell">•</div><div class="mini-cell">•</div><div class="mini-cell">•</div><div class="mini-cell rhyme-coral">капель</div>
+            </div>
+            <div class="mini-row">
+              <div class="mini-cell">•</div><div class="mini-cell">•</div><div class="mini-cell">•</div><div class="mini-cell rhyme-cyan">лёд</div>
+            </div>
+            <div class="mini-row">
+              <div class="mini-cell">•</div><div class="mini-cell">•</div><div class="mini-cell">•</div><div class="mini-cell rhyme-cyan">полёт</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="setup-grid">
+        <!-- Карточка 1: Режим -->
+        <section class="panel setup-card">
+          <div class="card-title"><span class="pip" style="background:var(--cryo)"></span>1. Режим и участники</div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button id="modeBotBtn" class="mode-card active" onclick="app.setMode('bot')">
+              <div class="mode-card-top">
+                <span>1 игрок vs ИИ-Бот</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--cryo)">1vAI</span>
+              </div>
+              <span class="mode-card-sub">Бот постепенно выводит слова прямо в ячейках</span>
+              <span class="tag-novoice">ТОЛЬКО ТЕКСТ • БЕЗ ОЗВУЧКИ</span>
+            </button>
+            <button id="modePvpBtn" class="mode-card" onclick="app.setMode('pvp')">
+              <div class="mode-card-top">
+                <span>2 игрока (1v1)</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim)">LOCAL</span>
+              </div>
+              <span class="mode-card-sub">Поочерёдные раунды на одном устройстве</span>
+            </button>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="p1NameInput">Игрок 1</label>
+              <input id="p1NameInput" class="input" type="text" maxlength="18" value="ИГРОК 1" />
+            </div>
+            <div id="p2NameBox" class="hidden">
+              <label class="field-label" for="p2NameInput">Игрок 2</label>
+              <input id="p2NameInput" class="input" type="text" maxlength="18" value="ИГРОК 2" />
+            </div>
+            <div id="firstTurnBox">
+              <label class="field-label">Кто первый?</label>
+              <div class="seg-grid cols-2">
+                <button class="seg-btn active" data-first="p1" onclick="app.setFirstTurn('p1')">Я</button>
+                <button class="seg-btn" data-first="p2" onclick="app.setFirstTurn('p2')">Бот</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="botDiffBox">
+            <label class="field-label">Сложность ИИ-Бота</label>
+            <div class="seg-grid cols-3">
+              <button class="seg-btn" data-diff="rookie" onclick="app.setBotDiff('rookie')">Новичок</button>
+              <button class="seg-btn active" data-diff="street" onclick="app.setBotDiff('street')">MC</button>
+              <button class="seg-btn" data-diff="cryo" onclick="app.setBotDiff('cryo')">Легенда</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Карточка 2: Сетка и рифмы -->
+        <section class="panel setup-card">
+          <div class="card-title"><span class="pip" style="background:var(--coral)"></span>2. Сетка и рифмы</div>
+
+          <div>
+            <label class="field-label" for="linesSelect">Количество блоков рифм</label>
+            <select id="linesSelect" class="select select-mono" onchange="app.onLineCountChange()">
+              <option value="8" selected>2 блока = 8 строк (2 рифмы)</option>
+              <option value="12">3 блока = 12 строк (3 рифмы)</option>
+              <option value="16">4 блока = 16 строк (4 рифмы)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label">Обратный отсчёт (пустые строки)</label>
+            <div class="seg-grid cols-2">
+              <button class="seg-btn active-coral" data-lead="1" onclick="app.setLeadInRows(1)">1 строка (4 такта)</button>
+              <button class="seg-btn" data-lead="2" onclick="app.setLeadInRows(2)">2 строки (8 тактов)</button>
+            </div>
+          </div>
+
+          <label class="switch-row">
+            <span>Общие рифмы для обоих соперников</span>
+            <input id="sharedRhymesToggle" type="checkbox" checked onchange="app.refreshRhymeSets(false)" />
+          </label>
+
+          <button class="btn" onclick="app.refreshRhymeSets(true)" id="newRhymesBtn" style="margin-top:auto;">
+            ↻ Новые рифмы
+          </button>
+        </section>
+
+        <!-- Карточка 3: Битмейкер -->
+        <section class="panel setup-card">
+          <div class="card-title"><span class="pip" style="background:var(--violet)"></span>3. Битмейкер (Web Audio)</div>
+
+          <div>
+            <label class="field-label" for="beatSelect">Бит</label>
+            <select id="beatSelect" class="select select-mono" onchange="app.onBeatChange()">
+              <option value="boombap" selected>1. Boom Bap (92 BPM)</option>
+              <option value="oldschool">2. Old School (96 BPM)</option>
+              <option value="darktrap">3. Dark Trap (135 BPM)</option>
+              <option value="ukdrill">4. UK Drill (140 BPM)</option>
+              <option value="lofi">5. Lo-Fi Chill (82 BPM)</option>
+              <option value="custom">📁 Свой MP3 / WAV / OGG</option>
+            </select>
+          </div>
+
+          <div id="customBeatBox" class="hidden">
+            <label class="btn btn-sm" style="width:100%;border-style:dashed;border-color:var(--cryo);color:var(--cryo-soft);cursor:pointer;">
+              Загрузить аудиофайл
+              <input id="audioFileInput" type="file" accept="audio/*" class="hidden" onchange="app.onUploadAudio(event)" />
+            </label>
+            <div id="customBeatName" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);margin-top:4px;"></div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <div class="slider-row"><span>BPM</span><strong id="setupBpmVal">92</strong></div>
+              <input id="setupBpmSlider" type="range" min="70" max="160" value="92" oninput="app.setBpm(this.value)" />
+            </div>
+            <div>
+              <div class="slider-row"><span>Громкость</span><strong id="setupVolVal">80%</strong></div>
+              <input id="setupVolSlider" type="range" min="0" max="100" value="80" oninput="app.setVolume(this.value)" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <button class="btn btn-sm btn-mono" onclick="app.tapTempo()">TAP TEMPO</button>
+            <button id="previewBeatBtn" class="btn btn-sm btn-mono" onclick="app.togglePreviewBeat()">▶ Превью</button>
+          </div>
+
+          <button class="btn btn-primary" onclick="app.startBattle()" style="padding:13px 16px;width:100%;margin-top:auto;">
+            НАЧАТЬ БАТТЛ →
+          </button>
+        </section>
+      </div>
+
+      <section class="panel rhyme-preview-panel">
+        <div class="rhyme-preview-header">
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--text-dim);">
+            ТЕКУЩИЕ РИФМ-БЛОКИ (ПО 4 СТРОЧКИ НА ОДНУ РИФМУ)
+          </div>
+          <span id="rhymeModeTag" style="font-family:var(--font-mono);font-size:10px;color:var(--cryo-soft);">ОБЩИЕ РИФМЫ</span>
+        </div>
+        <div id="rhymePreviewStrip" class="rhyme-blocks-strip"></div>
+      </section>
+    </main>
+
+    <!-- ======================= ЭКРАН 2: АРЕНА (FL-STUDIO 4-CELL GRID) ======================= -->
+    <main id="screenArena" class="screen">
+
+      <div class="daw-bar">
+        <div class="daw-group">
+          <div id="dawBpm" class="daw-lcd coral">92 BPM</div>
+          <div id="dawClock" class="daw-lcd">0:00:00</div>
+          <div class="beat-leds" aria-label="Такт 1 2 3 4">
+            <span class="beat-led" id="led0">1</span>
+            <span class="beat-led" id="led1">2</span>
+            <span class="beat-led" id="led2">3</span>
+            <span class="beat-led" id="led3">4</span>
+          </div>
+        </div>
+        <div class="daw-group">
+          <div id="dawBlockBadge" class="daw-lcd gold">БЛОК 1/2 • -ЕЛЬ</div>
+          <div id="dawPerformer" class="performer-badge">ИГРОК 1</div>
+          <button class="btn btn-sm" onclick="app.abortToSetup()" title="В меню">✕</button>
+        </div>
+      </div>
+
+      <div id="stagePromptText" class="battle-stage-prompt">зачитай под бит</div>
+
+      <div class="grid-frame">
+        <div class="grid-viewport" id="gridViewport">
+          <div class="grid-rows" id="gridRows"></div>
+        </div>
+        <canvas id="ballCanvas"></canvas>
+      </div>
+
+      <!-- Живые субтитры + мини VU-метр + ручной ввод -->
+      <div class="panel caption-bar">
+        <div class="caption-meta">
+          <span id="captionLeft">МИКРОФОН / ТЕКСТ</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="miniVuWrap" class="mini-vu-wrap hidden">
+              <span style="font-size:9px">MIC</span>
+              <span class="mini-vu-track"><span id="miniVuFill" class="mini-vu-fill"></span></span>
+            </span>
+            <span id="captionRight">СТРОКА 1 / 8</span>
+          </div>
+        </div>
+        <div id="captionText" class="caption-text">
+          <span class="placeholder">Читайте в микрофон или вводите строчку ниже под прыгающий шарик...</span>
+        </div>
+        <div id="arenaManualInputRow" style="display:flex;gap:7px;">
+          <input id="arenaQuickInput" class="input" type="text" placeholder="Быстрый ввод текущей строчки (Enter — сохранить в строку)..." onkeydown="if(event.key==='Enter')app.submitArenaQuickInput()" />
+          <button class="btn btn-sm" onclick="app.submitArenaQuickInput()">OK</button>
+        </div>
+      </div>
+
+      <div class="panel viz-strip">
+        <canvas id="vizCanvas"></canvas>
+      </div>
+
+      <div class="arena-controls">
+        <div class="arena-controls-left">
+          <button id="arenaPlayPauseBtn" class="btn btn-primary" onclick="app.toggleBattlePlay()">⏸ Пауза</button>
+          <button class="btn" onclick="app.restartCurrentTurn()">↻ С начала</button>
+          <button id="arenaMicBtn" class="btn" onclick="app.toggleMic()">🎙️ Микрофон</button>
+          <button id="arenaMicCfgBtn" class="btn btn-sm" onclick="app.openMicModal()" title="Настройки микрофона и тест речи">⚙️</button>
+        </div>
+        <div class="arena-controls-right">
+          <button class="btn btn-cryo" onclick="app.finishTurnToReview()">Перейти к проверке →</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ======================= ЭКРАН 3: ПРОВЕРКА КУПЛЕТА ======================= -->
+    <main id="screenReview" class="screen">
+      <section class="panel review-header">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--cryo-soft);margin-bottom:3px;">ПРОВЕРКА КУПЛЕТА</div>
+          <h2 id="reviewTitle" style="font-family:var(--font-display);font-size:19px;font-weight:900;">ИГРОК 1</h2>
+          <p style="font-size:12px;color:var(--text-dim);margin-top:3px;">
+            Исправьте опечатки распознавания речи или впишите строчки вручную перед отправкой судье.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="app.redoTurnUnderBeat()">↻ Перечитать под бит</button>
+          <button class="btn btn-primary" onclick="app.confirmReview()">Отправить судье →</button>
+        </div>
+      </section>
+      <section class="panel" style="padding:16px;">
+        <div id="reviewList" class="review-list"></div>
+      </section>
+    </main>
+
+    <!-- ======================= ЭКРАН 4: ВЕРДИКТ (-100°C .. +100°C) ======================= -->
+    <main id="screenVerdict" class="screen">
+      <section id="verdictLoading" class="panel verdict-loading">
+        <div class="spinner"></div>
+        <h2 style="font-family:var(--font-display);font-size:20px;font-weight:900;">ОХЛАЖДАЕМ РЕЗУЛЬТАТЫ...</h2>
+        <p style="font-family:var(--font-mono);font-size:12px;color:var(--text-dim);max-width:420px;">
+          Крио-судья проверяет попадание в рифмованные ячейки, точность рифм и силу панчей по шкале -100°C .. +100°C
+        </p>
+      </section>
+
+      <div id="verdictBody" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <section id="winnerBanner" class="panel winner-banner">
+          <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.16em;color:var(--cryo-soft);">ВЕРДИКТ КРИО-СУДЬИ</div>
+          <div id="winnerTitle" class="winner-title">ПОБЕДИТЕЛЬ</div>
+          <div id="winnerSub" class="winner-sub"></div>
+          <div id="judgeComment" class="judge-comment"></div>
+        </section>
+
+        <div id="verdictPlayersGrid" class="players-verdict-grid"></div>
+
+        <section class="panel breakdown-section">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 style="font-family:var(--font-display);font-size:15px;font-weight:800;">Построчный разбор</h3>
+            <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">
+              -100°C…-75°C Абсолютный ноль • +51°C…+100°C Кипяток
+            </span>
+          </div>
+          <div id="breakdownContainer" style="display:flex;flex-direction:column;gap:16px;"></div>
+        </section>
+
+        <div class="flex-wrap-center" style="padding-bottom:10px;">
+          <button class="btn btn-primary" onclick="app.startNewBattleFromVerdict()">↻ Реванш</button>
+          <button class="btn btn-cryo" onclick="app.copyVerdict()">📋 Скопировать результат</button>
+          <button class="btn" onclick="app.openHistory()">История баттлов</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      КРИО-БАТТЛ • Встроенный Web Audio битмейкер • Бот строго без озвучки (только текст)
+    </footer>
+  </div>
+
+  <!-- ======================= МОДАЛЬНОЕ ОКНО: ИИ И API ======================= -->
+  <div id="apiModal" class="modal-backdrop" onclick="if(event.target===this)app.closeModal('apiModal')">
+    <div class="panel modal-card">
+      <div class="modal-head">
+        <h3>ИИ и API</h3>
+        <button class="btn btn-sm" onclick="app.closeModal('apiModal')">✕</button>
+      </div>
+
+      <label class="switch-row" style="border-color:rgba(251,191,36,0.35);background:rgba(251,191,36,0.08);">
+        <span><strong>Демо-режим</strong> (без API-ключа)</span>
+        <input id="apiDemoCheck" type="checkbox" checked />
+      </label>
+
+      <div>
+        <label class="field-label">Провайдер ИИ</label>
+        <div class="seg-grid cols-2">
+          <button id="provGeminiBtn" class="seg-btn active" onclick="app.setApiProvider('gemini')">Google Gemini</button>
+          <button id="provOpenaiBtn" class="seg-btn" onclick="app.setApiProvider('openai')">OpenAI (ChatGPT)</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="apiKeyInput">API-ключ</label>
+        <div class="key-input-wrap">
+          <input id="apiKeyInput" class="input" type="password" placeholder="Вставьте API-ключ..." />
+          <button type="button" class="key-eye" onclick="app.toggleKeyEye()" title="Показать/скрыть">👁</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+          <button type="button" class="btn btn-sm btn-danger" onclick="app.clearApiKey()">Очистить ключ</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <label class="field-label" for="apiModelSelect" style="margin:0;">Модель</label>
+          <button type="button" class="btn btn-sm btn-mono" onclick="app.fetchModels()">↻ Загрузить модели</button>
+        </div>
+        <select id="apiModelSelect" class="select select-mono"></select>
+      </div>
+
+      <div>
+        <label class="field-label" for="apiCustomModel">Свой ID модели (перекрывает список)</label>
+        <input id="apiCustomModel" class="input select-mono" type="text" placeholder="Например: gemini-2.5-flash, gpt-4.1-mini, o4-mini" />
+      </div>
+
+      <div class="note-box">
+        API-ключ хранится только в <code>localStorage</code> вашего браузера и отправляется напрямую к выбранному API (Google Gemini или OpenAI).
+      </div>
+
+      <div class="row-2">
+        <button type="button" class="btn" onclick="app.openModelCheckFromApi()">🧪 Открыть проверку модели</button>
+        <button type="button" class="btn btn-cryo" onclick="app.saveApiSettings()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= НОВОЕ ОКНО 1: ПРОВЕРКА МОДЕЛИ ======================= -->
+  <div id="modelCheckModal" class="modal-backdrop" onclick="if(event.target===this)app.closeModal('modelCheckModal')">
+    <div class="panel modal-card mid">
+      <div class="modal-head">
+        <h3>🧪 Проверка модели</h3>
+        <button class="btn btn-sm" onclick="app.closeModal('modelCheckModal')">✕</button>
+      </div>
+
+      <!-- Карточка состояния -->
+      <div class="info-grid">
+        <div class="info-tile"><small>Провайдер</small><strong id="diagProv">Демо</strong></div>
+        <div class="info-tile"><small>ID модели</small><strong id="diagModel">local-demo</strong></div>
+        <div class="info-tile"><small>API-ключ</small><strong id="diagKey">—</strong></div>
+        <div class="info-tile"><small>Статус / Время</small><strong id="diagSummaryBadge">Не проверялось</strong></div>
+      </div>
+
+      <div id="diagDemoBanner" class="callout warn hidden">
+        Сейчас активен <strong>Демо-режим</strong> (без API-ключа). Вы можете выполнить самопроверку локального демо-движка или подключить ключ Google Gemini / OpenAI.
+        <div style="margin-top:8px;">
+          <button class="btn btn-sm btn-cryo" onclick="app.closeModal('modelCheckModal');app.openModal('apiModal');">Подключить Gemini / OpenAI</button>
+        </div>
+      </div>
+
+      <!-- Тестовый запрос -->
+      <div>
+        <label class="field-label" for="diagPromptInput">Тестовый запрос (опционально)</label>
+        <input id="diagPromptInput" class="input" type="text" value="Придумай одну короткую хлёсткую строчку для рэп-баттла на русском со словом «лёд» в конце." />
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button id="diagRunBtn" class="btn btn-cryo" onclick="app.runFullModelCheck()">▶ Запустить полную проверку</button>
+        <button class="btn btn-sm" onclick="app.copyDiagReport()">📋 Копировать отчёт</button>
+        <button class="btn btn-sm" onclick="app.closeModal('modelCheckModal');app.openModal('apiModal');">⚙️ Настройки API</button>
+        <span id="diagLastTime" style="margin-left:auto;font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim);"></span>
+      </div>
+
+      <!-- 3 последовательных шага диагностики -->
+      <div class="diag-steps">
+        <div id="diagStep1" class="diag-step">
+          <div class="diag-step-head">
+            <div class="diag-step-title"><span>1.</span> Соединение и наличие модели</div>
+            <div class="diag-step-meta"><span id="ds1Meta"></span><span id="ds1Badge" class="badge">Ожидание</span></div>
+          </div>
+          <div id="ds1Body" class="diag-step-body">Нажмите «Запустить полную проверку».</div>
+        </div>
+
+        <div id="diagStep2" class="diag-step">
+          <div class="diag-step-head">
+            <div class="diag-step-title"><span>2.</span> Тестовый ответ модели</div>
+            <div class="diag-step-meta"><span id="ds2Meta"></span><span id="ds2Badge" class="badge">Ожидание</span></div>
+          </div>
+          <div id="ds2Body" class="diag-step-body">Проверка генерации текста, задержки и токенов.</div>
+        </div>
+
+        <div id="diagStep3" class="diag-step">
+          <div class="diag-step-head">
+            <div class="diag-step-title"><span>3.</span> Проверка JSON-судьи баттла</div>
+            <div class="diag-step-meta"><span id="ds3Meta"></span><span id="ds3Badge" class="badge">Ожидание</span></div>
+          </div>
+          <div id="ds3Body" class="diag-step-body">Мини-пример из 2 строчек: проверка схемы {temp, rhymeScore, punchScore, comment}.</div>
+        </div>
+      </div>
+
+      <!-- Умная подсказка при ошибке -->
+      <div id="diagHintBox" class="callout err hidden"></div>
+
+      <!-- Подробный лог и сырой ответ -->
+      <details class="log-details">
+        <summary>Подробный лог и сырой ответ (без API-ключа)</summary>
+        <pre id="diagRawLog" class="log-pre">Лог пока пуст.</pre>
+      </details>
+    </div>
+  </div>
+
+  <!-- ======================= НОВОЕ ОКНО 2: МИКРОФОН И РЕЧЬ ======================= -->
+  <div id="micModal" class="modal-backdrop" onclick="if(event.target===this)app.closeModal('micModal')">
+    <div class="panel modal-card wide">
+      <div class="modal-head">
+        <h3>🎙️ Микрофон и речь</h3>
+        <button class="btn btn-sm" onclick="app.closeModal('micModal')">✕</button>
+      </div>
+
+      <!-- Мобильные вкладки -->
+      <div class="mic-tabs">
+        <button id="micTabA" class="seg-btn active" style="flex:1" onclick="app.switchMicTab('a')">А. Микрофон и уровень</button>
+        <button id="micTabB" class="seg-btn" style="flex:1" onclick="app.switchMicTab('b')">Б. Тест распознавания речи</button>
+      </div>
+
+      <div class="mic-modal-grid">
+        <!-- БЛОК А: НАСТРОЙКИ И ВЫБОР МИКРОФОНА -->
+        <div id="micColA" class="mic-col">
+          <div class="mic-col-title">
+            <span>А. Настройки и выбор микрофона</span>
+            <span id="micEnvBadge" class="badge">Проверка...</span>
+          </div>
+
+          <div id="micCapsRow" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+
+          <div>
+            <label class="field-label" for="micDeviceSelect">Устройство ввода (audioinput)</label>
+            <select id="micDeviceSelect" class="select select-mono" onchange="app.onMicDeviceChange()"></select>
+          </div>
+
+          <button class="btn btn-sm" onclick="app.requestMicPermissionAndList()">
+            🔓 Разрешить доступ и обновить список
+          </button>
+
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label class="switch-row">
+              <span>Шумоподавление (noiseSuppression)</span>
+              <input id="optNoiseSup" type="checkbox" checked onchange="app.saveMicPrefs()" />
+            </label>
+            <label class="switch-row">
+              <span>Эхоподавление (echoCancellation)</span>
+              <input id="optEchoCancel" type="checkbox" checked onchange="app.saveMicPrefs()" />
+            </label>
+            <label class="switch-row">
+              <span>Автоусиление (autoGainControl)</span>
+              <input id="optAutoGain" type="checkbox" checked onchange="app.saveMicPrefs()" />
+            </label>
+          </div>
+
+          <div class="vu-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:10.5px;">
+              <span>УРОВЕНЬ: <strong id="vuDbVal" style="color:var(--cryo)">-60 dB</strong></span>
+              <span id="vuClipWarn" class="badge err hidden">ПЕРЕГРУЗ / CLIP</span>
+            </div>
+            <div class="vu-bar-bg">
+              <div id="vuBarFill" class="vu-bar-fill"></div>
+              <div id="vuPeakMark" class="vu-peak-mark"></div>
+            </div>
+            <canvas id="waveCanvas" class="wave-canvas"></canvas>
+            <div id="micStreamInfo" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">
+              Поток не активен. Нажмите «Включить проверку уровня».
+            </div>
+          </div>
+
+          <div class="row-2">
+            <button id="micLevelBtn" class="btn btn-cryo btn-sm" onclick="app.toggleMicLevelTest()">▶ Включить проверку уровня</button>
+            <button id="micRec4Btn" class="btn btn-sm" onclick="app.record4SecTest()">● Записать 4 сек</button>
+          </div>
+
+          <div id="recProgressWrap" class="hidden" style="display:flex;flex-direction:column;gap:5px;">
+            <div class="rec-progress"><div id="recProgressFill" class="rec-progress-fill"></div></div>
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--coral);">Запись тестового фрагмента...</div>
+          </div>
+          <audio id="recAudioPlayer" controls class="hidden" style="width:100%;height:34px;"></audio>
+
+          <div class="callout">
+            <strong>Примечание:</strong> встроенное распознавание речи браузера (<code>Web Speech API</code>) использует системный микрофон по умолчанию и не принимает <code>deviceId</code> напрямую, тогда как VU-метр, осциллограмма и запись 4 сек проверяют именно выбранное выше устройство. Если индикатор прыгает, а текст не идёт — проверьте микрофон по умолчанию в настройках браузера/ОС.
+          </div>
+        </div>
+
+        <!-- БЛОК Б: ТЕСТОВОЕ ОКНО ДЛЯ РАСПОЗНАВАНИЯ РЕЧИ -->
+        <div id="micColB" class="mic-col tab-hidden">
+          <div class="mic-col-title">
+            <span>Б. Тест распознавания речи</span>
+            <span id="srStatusBadge" class="badge">Готово</span>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="srLangSelect">Язык распознавания</label>
+              <select id="srLangSelect" class="select select-mono" onchange="app.saveMicPrefs()">
+                <option value="ru-RU">ru-RU (Русский)</option>
+                <option value="en-US">en-US (English)</option>
+                <option value="uk-UA">uk-UA (Українська)</option>
+                <option value="kk-KZ">kk-KZ (Қазақша)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="srRhymeTarget">Проверка рифмы на лету</label>
+              <div style="display:flex;gap:5px;">
+                <select id="srRhymeTarget" class="select select-mono">
+                  <option value="цель">цель</option>
+                  <option value="бит">бит</option>
+                  <option value="ночь">ночь</option>
+                  <option value="лёд">лёд</option>
+                  <option value="метель">метель</option>
+                  <option value="огонь">огонь</option>
+                </select>
+                <button class="btn btn-sm" onclick="app.pickRandomTestRhyme()" title="Случайное слово">🎲</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <label class="switch-row" style="padding:7px 9px;font-size:11px;">
+              <span>interimResults</span>
+              <input id="srInterimCheck" type="checkbox" checked onchange="app.saveMicPrefs()" />
+            </label>
+            <label class="switch-row" style="padding:7px 9px;font-size:11px;">
+              <span>continuous</span>
+              <input id="srContinuousCheck" type="checkbox" checked onchange="app.saveMicPrefs()" />
+            </label>
+          </div>
+
+          <label class="switch-row" style="padding:7px 10px;font-size:11.5px;">
+            <span>Лёгкий фоновый бит (проверка под бит в наушниках)</span>
+            <input id="srTestBeatCheck" type="checkbox" onchange="app.toggleTestQuietBeat(this.checked)" />
+          </label>
+
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button id="srStartBtn" class="btn btn-ok btn-sm" onclick="app.startSpeechTest()">🎙️ Начать тест речи</button>
+            <button id="srStopBtn" class="btn btn-danger btn-sm" onclick="app.stopSpeechTest()" disabled>■ Стоп</button>
+            <button class="btn btn-sm" onclick="app.clearSpeechTest()">Очистить</button>
+            <button class="btn btn-sm" onclick="app.copySpeechTest()">📋 Копировать</button>
+          </div>
+
+          <div id="srRhymeHitBanner" class="rhyme-hit-banner">❄️ Попал в рифму!</div>
+
+          <div id="srLiveBox" class="speech-live-box">
+            <div style="font-size:12px;color:#64748b;">Нажмите «Начать тест речи» и произнесите пару фраз...</div>
+          </div>
+
+          <div class="stats-4">
+            <div class="stat-mini"><small>СЛОВ</small><strong id="stWords">0</strong></div>
+            <div class="stat-mini"><small>ТОЧНОСТЬ</small><strong id="stConf">—</strong></div>
+            <div class="stat-mini"><small>СЕССИЯ</small><strong id="stDur">0с</strong></div>
+            <div class="stat-mini"><small>1-Е СЛОВО</small><strong id="stLat">—</strong></div>
+          </div>
+
+          <div id="srErrorHelp" class="callout err hidden"></div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span class="field-label" style="margin:0;">Журнал событий распознавания</span>
+              <button class="btn btn-sm" style="padding:2px 7px;font-size:10px;" onclick="document.getElementById('srEventLog').textContent=''">Очистить лог</button>
+            </div>
+            <pre id="srEventLog" class="speech-log">Ожидание запуска теста...</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= МОДАЛЬНОЕ ОКНО: ИСТОРИЯ ======================= -->
+  <div id="historyModal" class="modal-backdrop" onclick="if(event.target===this)app.closeModal('historyModal')">
+    <div class="panel modal-card">
+      <div class="modal-head">
+        <h3>История баттлов</h3>
+        <button class="btn btn-sm" onclick="app.closeModal('historyModal')">✕</button>
+      </div>
+      <div id="historyList" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #24304d;">
+        <button class="btn btn-sm btn-danger" onclick="app.clearHistory()">Удалить историю</button>
+        <button class="btn btn-sm" onclick="app.closeModal('historyModal')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // 1. БАЗА ИЗ 24 ПРОВЕРЕННЫХ РУССКИХ 4-СЛОВНЫХ РИФМ-СЕМЕЙСТВ
+    // =========================================================================
+    const BLOCK_THEMES = [
+      { id: 0, name: 'coral',  grad: 'linear-gradient(135deg,#ff8f8f,#ff6b6b)', color: '#ff6b6b', spark: '#ff9f6b' },
+      { id: 1, name: 'cyan',   grad: 'linear-gradient(135deg,#7dd3fc,#38bdf8)', color: '#38bdf8', spark: '#38bdf8' },
+      { id: 2, name: 'violet', grad: 'linear-gradient(135deg,#c4b5fd,#a78bfa)', color: '#a78bfa', spark: '#c4b5fd' },
+      { id: 3, name: 'gold',   grad: 'linear-gradient(135deg,#fde68a,#fbbf24)', color: '#fbbf24', spark: '#fde047' }
+    ];
+
+    const RHYME_FAMILIES = [
+      {
+        label: '-ЕЛЬ', words: ['цель', 'капель', 'артель', 'метель'],
+        bot: {
+          rookie: [
+            ['Я вышел в', 'зал и', 'вижу', 'цель'],
+            ['На окнах', 'звучная', 'капель', 'капель'],
+            ['Мы вместе', 'будто бы', 'артель', 'артель'],
+            ['Снаружи', 'вьюга и', 'метель', 'метель']
+          ],
+          street: [
+            ['Держу на', 'мушке эту', 'главную', 'цель'],
+            ['Мой голос', 'капает как', 'весенняя', 'капель'],
+            ['Мои куплеты', 'собраны как', 'крепкая', 'артель'],
+            ['На твой огонь', 'я выпускаю', 'снежную', 'метель']
+          ],
+          cryo: [
+            ['Один рывок —', 'и в щепки', 'твоя', 'цель'],
+            ['Ты таешь', 'тихо, словно', 'ранняя', 'капель'],
+            ['Мои панчи', 'бьют сильней, чем', 'целая', 'артель'],
+            ['Я заморозил', 'весь квадрат —', 'лютая', 'метель']
+          ]
+        }
+      },
+      {
+        label: '-ОТ/-ЁД', words: ['лёд', 'полёт', 'зачёт', 'пилот'],
+        bot: {
+          street: [
+            ['Под микрофоном', 'трескается', 'чистый', 'лёд'],
+            ['С первой доли', 'начинается', 'высокий', 'полёт'],
+            ['Такой фристайл', 'автоматом', 'получит', 'зачёт'],
+            ['Ты пассажир,', 'а я веду', 'рейс как', 'пилот']
+          ],
+          cryo: [
+            ['В моих строках', 'арктический', 'сплошной', 'лёд'],
+            ['Твой стих упал,', 'не осилив', 'даже', 'полёт'],
+            ['Судья поставил', 'минус сто —', 'полный', 'зачёт'],
+            ['Я на автопилоте,', 'ты сбитый', 'мой', 'пилот']
+          ]
+        }
+      },
+      { label: '-ОЧЬ', words: ['ночь', 'прочь', 'помочь', 'дочь'] },
+      { label: '-ОНЬ', words: ['огонь', 'ладонь', 'тронь', 'бронь'] },
+      { label: '-АТ',  words: ['брат', 'закат', 'квадрат', 'формат'] },
+      { label: '-ИТ',  words: ['бит', 'гранит', 'магнит', 'транзит'] },
+      { label: '-ОР',  words: ['двор', 'приговор', 'разговор', 'спор'] },
+      { label: '-ОЙ',  words: ['бой', 'герой', 'покой', 'прибой'] },
+      { label: '-АГ',  words: ['шаг', 'флаг', 'враг', 'овраг'] },
+      { label: '-УТ',  words: ['салют', 'маршрут', 'минут', 'уют'] },
+      { label: '-АС',  words: ['час', 'класс', 'запас', 'показ'] },
+      { label: '-ОК',  words: ['срок', 'поток', 'клинок', 'итог'] },
+      { label: '-АЛЬ', words: ['сталь', 'даль', 'печаль', 'февраль'] },
+      { label: '-ЕГ',  words: ['снег', 'бег', 'разбег', 'оберег'] },
+      { label: '-АР',  words: ['удар', 'пожар', 'радар', 'бульвар'] },
+      { label: '-ОН',  words: ['микрофон', 'бетон', 'закон', 'балкон'] },
+      { label: '-ЕР',  words: ['пример', 'премьер', 'карьер', 'размер'] },
+      { label: '-ЕТ',  words: ['ответ', 'рассвет', 'секрет', 'портрет'] },
+      { label: '-АЙ',  words: ['край', 'рай', 'трамвай', 'урожай'] },
+      { label: '-ОВ',  words: ['готов', 'основ', 'врагов', 'шагов'] },
+      { label: '-АД',  words: ['град', 'снегопад', 'парад', 'назад'] },
+      { label: '-ИК',  words: ['крик', 'пик', 'тупик', 'двойник'] },
+      { label: '-ОМ',  words: ['гром', 'дом', 'альбом', 'подъём'] },
+      { label: '-УМ',  words: ['шум', 'ум', 'костюм', 'самум'] }
+    ];
+
+    const POPULAR_MODELS = {
+      gemini: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'],
+      openai: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4.1', 'o3-mini', 'o4-mini', 'gpt-5-mini']
+    };
+
+    const BEAT_PRESETS = {
+      boombap:   { bpm: 92,  kick: [0, 7, 10],    snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14],     bass: { 0: 55, 7: 55, 10: 65.41, 14: 49 }, clap: [] },
+      oldschool: { bpm: 96,  kick: [0, 6, 8, 14], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14, 15], bass: { 0: 65.41, 6: 65.41, 8: 55, 12: 49 }, clap: [4, 12] },
+      darktrap:  { bpm: 135, kick: [0, 3, 10, 13],snare: [8],     hat: [0, 1, 2, 4, 5, 6, 8, 10, 11, 12, 14, 15], bass: { 0: 41.2, 3: 41.2, 10: 46.25 }, clap: [8] },
+      ukdrill:   { bpm: 140, kick: [0, 6, 11],    snare: [4, 10], hat: [0, 3, 6, 8, 11, 14, 15],        bass: { 0: 38.89, 6: 46.25, 11: 36.71 }, clap: [4, 10] },
+      lofi:      { bpm: 82,  kick: [0, 10],       snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14],     bass: { 0: 73.42, 8: 65.41 }, clap: [] }
+    };
+
+    const SR_ERROR_RU = {
+      'not-allowed': 'Доступ к микрофону запрещён. Разрешите микрофон в настройках браузера/сайта (иконка замка в адресной строке) и перезагрузите страницу.',
+      'service-not-allowed': 'Браузер заблокировал сервис распознавания речи (часто из-за HTTP вместо HTTPS, политики iframe или настроек конфиденциальности).',
+      'audio-capture': 'Не удалось захватить аудио с микрофона. Убедитесь, что микрофон подключён и не занят другим приложением.',
+      'no-speech': 'Речь не обнаружена. Попробуйте говорить ближе к микрофону или проверьте уровень в блоке А.',
+      'network': 'Ошибка сети при обращении к сервису распознавания речи браузера. Проверьте интернет-соединение.',
+      'aborted': 'Сессия распознавания была прервана.',
+      'bad-grammar': 'Ошибка грамматики распознавания речи.'
+    };
+
+    // =========================================================================
+    // 2. АУДИО-ДВИЖОК С LOOKAHEAD-ПЛАНИРОВЩИКОМ
+    // =========================================================================
+    class BeatClockEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.analyser = null;
+        this.preset = 'boombap';
+        this.bpm = 92;
+        this.volume = 0.8;
+        this.isPlaying = false;
+        this.lookaheadTimer = null;
+        this.nextNoteTime = 0;
+        this.currentStep = 0;
+        this.startTime = 0;
+        this.pausedOffsetSec = 0;
+        this.fallbackStartPerf = 0;
+        this.customEl = null;
+        this.customUrl = null;
+        this.customSource = null;
+      }
+
+      ensureCtx() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          this.ctx = new AC();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.volume;
+          this.analyser = this.ctx.createAnalyser();
+          this.analyser.fftSize = 128;
+          this.masterGain.connect(this.analyser);
+          this.analyser.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      setVolume(v) {
+        this.volume = Math.max(0, Math.min(1, v));
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+        }
+        if (this.customEl) this.customEl.volume = this.volume;
+      }
+
+      setBpm(b) {
+        const clamped = Math.max(70, Math.min(160, Math.round(Number(b) || 92)));
+        if (this.isPlaying && this.preset !== 'custom' && this.ctx) {
+          const beatNow = this.getBeatFloat();
+          this.bpm = clamped;
+          const secPerBeat = 60 / this.bpm;
+          this.startTime = this.ctx.currentTime - beatNow * secPerBeat;
+          this.fallbackStartPerf = performance.now() - beatNow * secPerBeat * 1000;
+        } else {
+          this.bpm = clamped;
+        }
+      }
+
+      setPreset(name) {
+        this.preset = name;
+        if (BEAT_PRESETS[name]) this.bpm = BEAT_PRESETS[name].bpm;
+      }
+
+      loadCustomFile(file) {
+        this.ensureCtx();
+        if (this.customUrl) URL.revokeObjectURL(this.customUrl);
+        this.customUrl = URL.createObjectURL(file);
+        if (!this.customEl) {
+          this.customEl = new Audio();
+          this.customEl.loop = false;
+          if (this.ctx) {
+            this.customSource = this.ctx.createMediaElementSource(this.customEl);
+            this.customSource.connect(this.masterGain);
+          }
+        }
+        this.customEl.src = this.customUrl;
+        this.customEl.volume = this.volume;
+        this.preset = 'custom';
+      }
+
+      start(reset = false) {
+        this.ensureCtx();
+        if (reset) {
+          this.pausedOffsetSec = 0;
+          this.currentStep = 0;
+          if (this.customEl) this.customEl.currentTime = 0;
+        }
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        this.fallbackStartPerf = performance.now() - this.pausedOffsetSec * 1000;
+
+        if (this.preset === 'custom' && this.customEl) {
+          this.customEl.play().catch(() => {});
+          return;
+        }
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        this.startTime = now - this.pausedOffsetSec;
+        const secPer16th = 60 / this.bpm / 4;
+        this.currentStep = Math.floor(this.pausedOffsetSec / secPer16th);
+        this.nextNoteTime = this.startTime + this.currentStep * secPer16th;
+        this.lookaheadTimer = setInterval(() => this.scheduler(), 22);
+      }
+
+      pause() {
+        if (!this.isPlaying) return;
+        this.isPlaying = false;
+        if (this.lookaheadTimer) {
+          clearInterval(this.lookaheadTimer);
+          this.lookaheadTimer = null;
+        }
+        if (this.preset === 'custom' && this.customEl) {
+          this.customEl.pause();
+          this.pausedOffsetSec = this.customEl.currentTime;
+        } else if (this.ctx) {
+          this.pausedOffsetSec = Math.max(0, this.ctx.currentTime - this.startTime);
+        } else {
+          this.pausedOffsetSec = Math.max(0, (performance.now() - this.fallbackStartPerf) / 1000);
+        }
+      }
+
+      stop() {
+        this.pause();
+        this.pausedOffsetSec = 0;
+        this.currentStep = 0;
+        if (this.customEl) this.customEl.currentTime = 0;
+      }
+
+      getElapsedSec() {
+        if (this.preset === 'custom' && this.customEl) return Math.max(0, this.customEl.currentTime);
+        if (!this.isPlaying) return Math.max(0, this.pausedOffsetSec);
+        if (this.ctx && this.ctx.state === 'running') {
+          return Math.max(0, this.ctx.currentTime - this.startTime);
+        }
+        return Math.max(0, (performance.now() - this.fallbackStartPerf) / 1000);
+      }
+
+      getBeatFloat() {
+        return this.getElapsedSec() * (this.bpm / 60);
+      }
+
+      scheduler() {
+        if (!this.isPlaying || !this.ctx) return;
+        const secPer16th = 60 / this.bpm / 4;
+        while (this.nextNoteTime < this.ctx.currentTime + 0.11) {
+          this.playStep(this.currentStep % 16, this.nextNoteTime);
+          this.nextNoteTime += secPer16th;
+          this.currentStep++;
+        }
+      }
+
+      playStep(s, t) {
+        const p = BEAT_PRESETS[this.preset] || BEAT_PRESETS.boombap;
+        if (p.kick.includes(s)) this.synthKick(t);
+        if (p.snare.includes(s)) this.synthSnare(t);
+        if (p.clap && p.clap.includes(s)) this.synthClap(t);
+        if (p.hat.includes(s)) this.synthHat(t, s % 4 === 0);
+        if (p.bass && p.bass[s]) this.synthBass(t, p.bass[s], this.preset === 'darktrap' || this.preset === 'ukdrill' ? 0.34 : 0.24);
+      }
+
+      synthKick(t) {
+        const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.14);
+        g.gain.setValueAtTime(0.92, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        o.connect(g); g.connect(this.masterGain); o.start(t); o.stop(t + 0.26);
+      }
+      synthSnare(t) {
+        const bufLen = Math.floor(this.ctx.sampleRate * 0.14);
+        const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+        const d = buf.getChannelData(0); for (let i = 0; i < bufLen; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1150;
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+        src.connect(hp); hp.connect(g); g.connect(this.masterGain); src.start(t);
+      }
+      synthClap(t) {
+        const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(95, t + 0.05);
+        g.gain.setValueAtTime(0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+        o.connect(g); g.connect(this.masterGain); o.start(t); o.stop(t + 0.07);
+      }
+      synthHat(t, accent) {
+        const bufLen = Math.floor(this.ctx.sampleRate * 0.036);
+        const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+        const d = buf.getChannelData(0); for (let i = 0; i < bufLen; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6800;
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(accent ? 0.17 : 0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+        src.connect(hp); hp.connect(g); g.connect(this.masterGain); src.start(t);
+      }
+      synthBass(t, freq, dur) {
+        const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        o.type = this.preset === 'lofi' ? 'sine' : 'triangle'; o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(this.masterGain); o.start(t); o.stop(t + dur + 0.02);
+      }
+    }
+
+    // =========================================================================
+    // 3. ОСНОВНОЕ ПРИЛОЖЕНИЕ «КРИО-БАТТЛ»
+    // =========================================================================
+    const app = {
+      beat: new BeatClockEngine(),
+      testBeat: new BeatClockEngine(),
+
+      ai: {
+        demoMode: true,
+        provider: 'gemini',
+        apiKey: '',
+        model: 'gemini-2.5-flash',
+        customModel: ''
+      },
+      diag: {
+        status: 'none', // none | ok | warn | err | demo
+        lastTime: '',
+        reportText: ''
+      },
+      micPrefs: {
+        deviceId: '',
+        noiseSuppression: true,
+        echoCancellation: true,
+        autoGainControl: true,
+        lang: 'ru-RU',
+        interimResults: true,
+        continuous: true,
+        verified: false
+      },
+      cfg: {
+        mode: 'bot',
+        firstTurn: 'p1',
+        botDiff: 'street',
+        p1Name: 'ИГРОК 1',
+        p2Name: 'КРИО-БОТ AI',
+        totalLines: 8,
+        leadInRows: 1,
+        sharedRhymes: true
+      },
+      battle: {
+        p1Blocks: [], p2Blocks: [],
+        turnOrder: ['p1', 'p2'], turnIdx: 0, activeTurn: 'p1',
+        activeRows: [],
+        capturedLines: { p1: [], p2: [] },
+        botScript: [], lastBeatIndex: -1, finishedTurn: false, lastVerdict: null
+      },
+
+      // Графика
+      rafId: null, trail: [], sparks: [], ripples: [], bgParticles: [], bgMode: 'neutral', tapTimes: [], gridRO: null,
+
+      // Боевой микрофон
+      rec: null, micOn: false, micGraceUntil: 0, micLastRowIdx: -1,
+      arenaVuStream: null, arenaVuCtx: null, arenaVuAnalyser: null, arenaVuRaf: null,
+
+      // Тестовый микрофон и VU-метр (в окне «Микрофон и речь»)
+      testStream: null, testAudioCtx: null, testAnalyser: null, testVuRaf: null, testPeakHold: 0,
+      mediaRecorder: null, recChunks: [], recTimer: null, recUrl: null,
+      // Тестовое распознавание речи
+      testSR: null, testSrRunning: false, testSrStartPerf: 0, testSrFirstWordMs: null,
+      testSrLines: [], testSrWordCount: 0, testSrConfs: [], testSrDurTimer: null,
+
+      init() {
+        this.loadApiSettings();
+        this.loadMicPrefs();
+        this.renderModelSelect();
+        this.updateAiBadge();
+        this.updateDiagHeaderDot();
+        this.updateMicHeaderDot();
+        this.refreshRhymeSets(false);
+        this.initBgCanvas();
+        this.initVizCanvas();
+        this.initBattleSpeech();
+
+        // Слушатель смены устройств ввода
+        if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+          navigator.mediaDevices.addEventListener('devicechange', () => {
+            if (document.getElementById('micModal').classList.contains('open')) {
+              this.populateMicDevices();
+            }
+          });
+        }
+
+        // Закрытие модалок по ESC
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            ['apiModal', 'modelCheckModal', 'micModal', 'historyModal'].forEach(id => {
+              if (document.getElementById(id).classList.contains('open')) this.closeModal(id);
+            });
+          }
+        });
+
+        const frame = document.querySelector('.grid-frame');
+        if (window.ResizeObserver && frame) {
+          this.gridRO = new ResizeObserver(() => this.resizeBallCanvas());
+          this.gridRO.observe(frame);
+        }
+        window.addEventListener('resize', () => this.resizeBallCanvas());
+      },
+
+      // -----------------------------------------------------------------------
+      // УТИЛИТЫ И НАВИГАЦИЯ
+      // -----------------------------------------------------------------------
+      showScreen(id) {
+        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (id !== 'screenArena') {
+          this.stopArenaLoop();
+          this.stopBattleMic();
+        }
+      },
+
+      goHome() {
+        this.beat.stop();
+        this.updatePreviewBtn();
+        this.bgMode = 'neutral';
+        this.showScreen('screenSetup');
+      },
+
+      openModal(id) {
+        if (id === 'apiModal') this.fillApiForm();
+        document.getElementById(id).classList.add('open');
+      },
+
+      closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+        // Гарантированное освобождение ресурсов при закрытии «Микрофон и речь»
+        if (id === 'micModal') {
+          this.cleanupMicModalResources();
+        }
+      },
+
+      toast(msg, kind = 'info') {
+        const box = document.getElementById('toastBox');
+        const el = document.createElement('div');
+        el.className = `toast ${kind}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.25s';
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      },
+
+      escapeHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, ch => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      },
+
+      nowTimeStr() {
+        return new Date().toLocaleTimeString('ru-RU', { hour12: false });
+      },
+
+      maskKey(k) {
+        if (!k) return 'Не задан';
+        if (k.length <= 10) return `${k.slice(0, 2)}••••${k.slice(-2)}`;
+        return `${k.slice(0, 4)}...${k.slice(-4)}`;
+      },
+
+      // -----------------------------------------------------------------------
+      // НАСТРОЙКИ ИГРЫ И РИФМ
+      // -----------------------------------------------------------------------
+      setMode(m) {
+        this.cfg.mode = m;
+        document.getElementById('modeBotBtn').classList.toggle('active', m === 'bot');
+        document.getElementById('modePvpBtn').classList.toggle('active', m === 'pvp');
+        document.getElementById('p2NameBox').classList.toggle('hidden', m === 'bot');
+        document.getElementById('firstTurnBox').classList.toggle('hidden', m === 'pvp');
+        document.getElementById('botDiffBox').classList.toggle('hidden', m === 'pvp');
+      },
+      setFirstTurn(who) {
+        this.cfg.firstTurn = who;
+        document.querySelectorAll('[data-first]').forEach(b => b.classList.toggle('active', b.dataset.first === who));
+      },
+      setBotDiff(d) {
+        this.cfg.botDiff = d;
+        document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('active', b.dataset.diff === d));
+      },
+      setLeadInRows(n) {
+        this.cfg.leadInRows = n;
+        document.querySelectorAll('[data-lead]').forEach(b => b.classList.toggle('active-coral', Number(b.dataset.lead) === n));
+      },
+      onLineCountChange() {
+        this.cfg.totalLines = Number(document.getElementById('linesSelect').value) || 8;
+        this.refreshRhymeSets(false);
+      },
+
+      pickLocalBlocks(count, excludeLabels = new Set()) {
+        const pool = RHYME_FAMILIES.filter(f => !excludeLabels.has(f.label));
+        const src = pool.length >= count ? pool : RHYME_FAMILIES;
+        const shuffled = [...src].sort(() => Math.random() - 0.5);
+        return shuffled.slice(0, count).map((f, idx) => ({
+          label: f.label, words: [...f.words], themeIdx: idx % BLOCK_THEMES.length
+        }));
+      },
+
+      async refreshRhymeSets(userClicked = false) {
+        const blocksNeeded = Math.max(1, Math.round(this.cfg.totalLines / 4));
+        const shared = document.getElementById('sharedRhymesToggle').checked;
+        this.cfg.sharedRhymes = shared;
+        document.getElementById('rhymeModeTag').textContent = shared ? 'ОБЩИЕ РИФМЫ' : 'РАЗНЫЕ РИФМЫ';
+
+        const btn = document.getElementById('newRhymesBtn');
+        if (userClicked && !this.ai.demoMode && this.ai.apiKey) {
+          btn.disabled = true; btn.textContent = 'Генерация ИИ...';
+          try {
+            const p1 = await this.generateRhymeBlocksAI(blocksNeeded);
+            const p2 = shared ? p1.map(b => ({ ...b, words: [...b.words] })) : await this.generateRhymeBlocksAI(blocksNeeded);
+            this.battle.p1Blocks = p1; this.battle.p2Blocks = p2;
+            this.renderRhymePreview();
+            this.toast('Сгенерированы свежие рифмы от ИИ!', 'ok');
+            btn.disabled = false; btn.textContent = '↻ Новые рифмы';
+            return;
+          } catch (e) {
+            this.toast('ИИ недоступен — взяты рифмы из базы', 'warn');
+          }
+          btn.disabled = false; btn.textContent = '↻ Новые рифмы';
+        }
+
+        const b1 = this.pickLocalBlocks(blocksNeeded);
+        const used = new Set(b1.map(x => x.label));
+        const b2 = shared ? b1.map(b => ({ ...b, words: [...b.words] })) : this.pickLocalBlocks(blocksNeeded, used);
+        this.battle.p1Blocks = b1; this.battle.p2Blocks = b2;
+        this.renderRhymePreview();
+        if (userClicked) this.toast('Рифмы обновлены!', 'ok');
+      },
+
+      async generateRhymeBlocksAI(blocksCount) {
+        const res = await this.callLLM({
+          system: 'Ты эксперт по русским точным рифмам для рэп-баттлов. Отвечай ТОЛЬКО валидным JSON-массивом без комментариев.',
+          prompt: `Придумай ${blocksCount} РАЗНЫХ наборов по 4 русских слова для рэп-баттла. Внутри каждого набора ВСЕ 4 слова должны СТРОГО рифмоваться по ударному окончанию (пример: ["цель","капель","артель","метель"]). Формат: [{"label":"-ЕЛЬ","words":["цель","капель","артель","метель"]}]`
+        });
+        const arr = this.safeJson(res.text);
+        if (!Array.isArray(arr) || arr.length < blocksCount) throw new Error('Некорректный формат рифм');
+        return arr.slice(0, blocksCount).map((b, i) => ({
+          label: String(b.label || `-БЛОК${i + 1}`).toUpperCase(),
+          words: (Array.isArray(b.words) && b.words.length >= 4 ? b.words.slice(0, 4) : RHYME_FAMILIES[i % RHYME_FAMILIES.length].words).map(w => String(w).toLowerCase()),
+          themeIdx: i % BLOCK_THEMES.length
+        }));
+      },
+
+      renderRhymePreview() {
+        const strip = document.getElementById('rhymePreviewStrip');
+        strip.innerHTML = (this.battle.p1Blocks || []).map((b, i) => {
+          const th = BLOCK_THEMES[b.themeIdx % BLOCK_THEMES.length];
+          return `
+            <div class="rhyme-block-chip">
+              <div class="rhyme-block-chip-head" style="color:${th.color}"><span>БЛОК ${i + 1}</span><span>${this.escapeHtml(b.label)}</span></div>
+              <div class="rhyme-block-words">
+                ${b.words.map(w => `<span class="rhyme-mini-pill" style="background:${th.grad}">${this.escapeHtml(w)}</span>`).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      // -----------------------------------------------------------------------
+      // БИТМЕЙКЕР
+      // -----------------------------------------------------------------------
+      onBeatChange() {
+        const val = document.getElementById('beatSelect').value;
+        document.getElementById('customBeatBox').classList.toggle('hidden', val !== 'custom');
+        if (val !== 'custom') {
+          this.beat.stop(); this.beat.setPreset(val);
+          document.getElementById('setupBpmSlider').value = this.beat.bpm;
+          document.getElementById('setupBpmVal').textContent = this.beat.bpm;
+          document.getElementById('dawBpm').textContent = `${this.beat.bpm} BPM`;
+          this.updatePreviewBtn();
+        }
+      },
+      onUploadAudio(e) {
+        const file = e.target.files?.[0]; if (!file) return;
+        this.beat.stop(); this.beat.loadCustomFile(file);
+        document.getElementById('customBeatName').textContent = `Файл: ${file.name}`;
+        this.toast(`Загружен бит: ${file.name}`, 'ok');
+      },
+      setBpm(v) {
+        this.beat.setBpm(v);
+        document.getElementById('setupBpmVal').textContent = this.beat.bpm;
+        document.getElementById('dawBpm').textContent = `${this.beat.bpm} BPM`;
+      },
+      setVolume(v) {
+        document.getElementById('setupVolVal').textContent = `${v}%`;
+        this.beat.setVolume(Number(v) / 100);
+      },
+      tapTempo() {
+        const now = performance.now();
+        this.tapTimes = this.tapTimes.filter(t => now - t < 2500);
+        this.tapTimes.push(now);
+        if (this.tapTimes.length >= 2) {
+          let sum = 0; for (let i = 1; i < this.tapTimes.length; i++) sum += this.tapTimes[i] - this.tapTimes[i - 1];
+          const bpm = Math.max(70, Math.min(160, Math.round(60000 / (sum / (this.tapTimes.length - 1)))));
+          document.getElementById('setupBpmSlider').value = bpm;
+          this.setBpm(bpm);
+        }
+      },
+      togglePreviewBeat() {
+        if (this.beat.isPlaying) this.beat.pause();
+        else {
+          if (this.beat.preset === 'custom' && !this.beat.customEl) { this.toast('Сначала загрузите аудиофайл', 'warn'); return; }
+          this.beat.start(false);
+        }
+        this.updatePreviewBtn();
+      },
+      updatePreviewBtn() { document.getElementById('previewBeatBtn').textContent = this.beat.isPlaying ? '⏸ Стоп' : '▶ Превью'; },
+
+      // -----------------------------------------------------------------------
+      // АРЕНА БАТТЛА — 4-CELL GRID + ПРЫГАЮЩИЙ ШАРИК
+      // -----------------------------------------------------------------------
+      async startBattle() {
+        this.beat.stop(); this.updatePreviewBtn();
+        this.cfg.p1Name = document.getElementById('p1NameInput').value.trim() || 'ИГРОК 1';
+        this.cfg.p2Name = this.cfg.mode === 'bot'
+          ? (this.cfg.botDiff === 'cryo' ? 'ЛЕГЕНДА AI' : this.cfg.botDiff === 'rookie' ? 'НОВИЧОК AI' : 'MC-БОТ AI')
+          : (document.getElementById('p2NameInput').value.trim() || 'ИГРОК 2');
+
+        this.battle.capturedLines = { p1: [], p2: [] };
+        this.battle.turnOrder = (this.cfg.mode === 'bot' && this.cfg.firstTurn === 'p2') ? ['p2', 'p1'] : ['p1', 'p2'];
+        this.battle.turnIdx = 0;
+        await this.beginTurn(this.battle.turnOrder[0]);
+      },
+      startNewBattleFromVerdict() { this.goHome(); },
+
+      async beginTurn(playerKey) {
+        this.battle.activeTurn = playerKey;
+        this.battle.finishedTurn = false;
+        this.battle.lastBeatIndex = -1;
+        this.trail = []; this.sparks = []; this.ripples = [];
+
+        const isBot = this.cfg.mode === 'bot' && playerKey === 'p2';
+        const blocks = playerKey === 'p1' ? this.battle.p1Blocks : this.battle.p2Blocks;
+
+        const rows = [];
+        for (let l = 0; l < this.cfg.leadInRows; l++) {
+          rows.push({ isLeadIn: true, rowIdx: rows.length, lineIdx: -1, blockIdx: -1, blockLabel: 'ОТСЧЁТ', themeIdx: 0, rhymeWord: '', botParts: null });
+        }
+        let lc = 0;
+        blocks.forEach((b, bIdx) => {
+          b.words.forEach(w => rows.push({ isLeadIn: false, rowIdx: rows.length, lineIdx: lc++, blockIdx: bIdx, blockLabel: b.label, themeIdx: b.themeIdx, rhymeWord: w, botParts: null }));
+        });
+        this.battle.activeRows = rows;
+
+        if (!isBot) {
+          this.battle.capturedLines[playerKey] = rows.filter(r => !r.isLeadIn).map(r => ({
+            rhymeWord: r.rhymeWord, blockLabel: r.blockLabel, themeIdx: r.themeIdx, text: ''
+          }));
+        }
+
+        this.showScreen('screenArena');
+        document.getElementById('dawBpm').textContent = `${this.beat.bpm} BPM`;
+        const perfEl = document.getElementById('dawPerformer');
+        perfEl.className = isBot ? 'performer-badge bot' : 'performer-badge';
+        perfEl.textContent = isBot ? `${this.cfg.p2Name} • ТОЛЬКО ТЕКСТ` : (playerKey === 'p1' ? this.cfg.p1Name : this.cfg.p2Name);
+        document.getElementById('stagePromptText').textContent = isBot ? 'ход бота (только текст)' : 'зачитай под бит';
+        document.getElementById('arenaMicBtn').classList.toggle('hidden', isBot);
+        document.getElementById('arenaMicCfgBtn').classList.toggle('hidden', isBot);
+        document.getElementById('arenaManualInputRow').classList.toggle('hidden', isBot);
+        document.getElementById('captionLeft').textContent = isBot ? 'ТЕКСТ БОТА (БЕЗ ОЗВУЧКИ)' : `МИКРОФОН (${this.micPrefs.lang})`;
+        document.getElementById('captionRight').textContent = `0 / ${this.cfg.totalLines}`;
+        document.getElementById('captionText').innerHTML = isBot
+          ? '<span class="placeholder">Бот готовит панчи под рифмы...</span>'
+          : '<span class="placeholder">Включите микрофон или вводите строчки вручную под прыгающий шарик...</span>';
+
+        this.renderGridDOM();
+        this.resizeBallCanvas();
+        this.scrollGridToRow(0, true);
+
+        if (isBot) {
+          this.battle.botScript = await this.generateBotVerse(blocks);
+          this.battle.capturedLines.p2 = this.battle.botScript.map((item, idx) => {
+            const tr = rows.find(r => r.lineIdx === idx);
+            if (tr) tr.botParts = item.parts;
+            return { rhymeWord: item.rhymeWord, blockLabel: tr?.blockLabel || '', themeIdx: tr?.themeIdx ?? 0, text: item.fullText };
+          });
+          document.getElementById('captionText').innerHTML = '<span class="placeholder">Бит пошёл! Слова бота появляются по ячейкам...</span>';
+        }
+
+        this.beat.start(true);
+        document.getElementById('arenaPlayPauseBtn').textContent = '⏸ Пауза';
+        this.startArenaLoop();
+      },
+
+      renderGridDOM() {
+        const container = document.getElementById('gridRows');
+        let html = ''; let prevBlock = -999;
+        this.battle.activeRows.forEach(r => {
+          if (!r.isLeadIn && r.blockIdx !== prevBlock) {
+            prevBlock = r.blockIdx;
+            const th = BLOCK_THEMES[r.themeIdx % BLOCK_THEMES.length];
+            html += `<div class="block-divider" style="color:${th.color}"><span>БЛОК ${r.blockIdx + 1} • ${this.escapeHtml(r.blockLabel)}</span><span class="block-divider-line"></span></div>`;
+          }
+          if (r.isLeadIn) {
+            html += `<div class="grid-row" data-row="${r.rowIdx}">${[0,1,2,3].map(c => `<div class="grid-cell countin-cell" data-row="${r.rowIdx}" data-col="${c}"><span class="cell-dot"></span></div>`).join('')}</div>`;
+          } else {
+            html += `<div class="grid-row" data-row="${r.rowIdx}">${[0,1,2].map(c => `<div class="grid-cell" data-row="${r.rowIdx}" data-col="${c}"><span class="cell-dot"></span><span class="cell-word" id="cw_${r.rowIdx}_${c}"></span></div>`).join('')}<div class="grid-cell rhyme-cell theme-${r.themeIdx % 4}" data-row="${r.rowIdx}" data-col="3">${this.escapeHtml(r.rhymeWord)}</div></div>`;
+          }
+        });
+        container.innerHTML = html;
+      },
+
+      scrollGridToRow(rowIdx, instant = false) {
+        const rowsWrap = document.getElementById('gridRows');
+        const rowEl = rowsWrap.querySelector(`.grid-row[data-row="${rowIdx}"]`);
+        if (!rowEl) return;
+        const viewportH = document.getElementById('gridViewport').clientHeight || 340;
+        const y = Math.min(Math.max(0, rowEl.offsetTop - 52), Math.max(0, rowsWrap.scrollHeight - viewportH + 12));
+        rowsWrap.style.transition = instant ? 'none' : 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+        rowsWrap.style.transform = `translate3d(0, -${y}px, 0)`;
+        rowsWrap.querySelectorAll('.grid-row').forEach(el => {
+          const ri = Number(el.dataset.row);
+          el.classList.remove('row-past', 'row-current', 'row-future');
+          el.classList.add(ri < rowIdx ? 'row-past' : ri === rowIdx ? 'row-current' : 'row-future');
+        });
+      },
+
+      resizeBallCanvas() {
+        const frame = document.querySelector('.grid-frame');
+        const canvas = document.getElementById('ballCanvas');
+        if (!frame || !canvas) return;
+        const rect = frame.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
+        canvas.style.width = `${rect.width}px`; canvas.style.height = `${rect.height}px`;
+      },
+
+      getCellCenter(rowIdx, colIdx) {
+        const frame = document.querySelector('.grid-frame');
+        const cell = document.querySelector(`.grid-cell[data-row="${rowIdx}"][data-col="${colIdx}"]`);
+        if (!frame || !cell) return null;
+        const fr = frame.getBoundingClientRect();
+        const cr = cell.getBoundingClientRect();
+        return { x: cr.left - fr.left + cr.width / 2, y: cr.top - fr.top + cr.height / 2, top: cr.top - fr.top, w: cr.width, h: cr.height };
+      },
+
+      startArenaLoop() {
+        this.stopArenaLoop();
+        const tick = () => { this.rafId = requestAnimationFrame(tick); this.updateArenaFrame(); };
+        this.rafId = requestAnimationFrame(tick);
+      },
+      stopArenaLoop() { if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; } },
+
+      updateArenaFrame() {
+        const beatFloat = this.beat.getBeatFloat();
+        const totalBeats = this.battle.activeRows.length * 4;
+        const clamped = Math.min(beatFloat, totalBeats);
+
+        const sec = this.beat.getElapsedSec();
+        document.getElementById('dawClock').textContent = `${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,'0')}:${String(Math.floor((sec%1)*100)).padStart(2,'0')}`;
+
+        const beatIdx = Math.floor(clamped);
+        const rowIdx = Math.floor(clamped / 4);
+        const colIdx = beatIdx % 4;
+        const frac = clamped - beatIdx;
+
+        if (beatFloat >= totalBeats && !this.battle.finishedTurn) {
+          this.battle.finishedTurn = true;
+          this.beat.pause(); this.stopBattleMic();
+          document.getElementById('arenaPlayPauseBtn').textContent = '▶ Старт';
+          setTimeout(() => this.onTurnComplete(), 420);
+          return;
+        }
+        if (beatIdx !== this.battle.lastBeatIndex && rowIdx < this.battle.activeRows.length) {
+          this.battle.lastBeatIndex = beatIdx;
+          this.onBeatHit(rowIdx, colIdx);
+        }
+        this.drawBallOverlay(rowIdx, colIdx, frac);
+      },
+
+      onBeatHit(rowIdx, colIdx) {
+        const row = this.battle.activeRows[rowIdx];
+        if (!row) return;
+        for (let i = 0; i < 4; i++) {
+          const led = document.getElementById(`led${i}`);
+          if (led) { led.className = 'beat-led'; if (i === colIdx) led.classList.add(colIdx === 3 && !row.isLeadIn ? 'lit-rhyme' : 'lit'); }
+        }
+        if (colIdx === 0) this.scrollGridToRow(rowIdx, false);
+
+        const totalBlocks = Math.max(1, Math.round(this.cfg.totalLines / 4));
+        if (row.isLeadIn) {
+          document.getElementById('dawBlockBadge').textContent = `ОТСЧЁТ • ${colIdx + 1}/4`;
+          document.getElementById('captionRight').textContent = `СТАРТ ЧЕРЕЗ ${this.battle.activeRows.length - this.cfg.totalLines - rowIdx} СТР.`;
+        } else {
+          document.getElementById('dawBlockBadge').textContent = `БЛОК ${row.blockIdx + 1}/${totalBlocks} • ${row.blockLabel}`;
+          document.getElementById('captionRight').textContent = `СТРОКА ${row.lineIdx + 1} / ${this.cfg.totalLines}`;
+        }
+
+        document.querySelectorAll('.grid-cell.cell-hit, .grid-cell.rhyme-flare').forEach(el => el.classList.remove('cell-hit', 'rhyme-flare'));
+        const cellEl = document.querySelector(`.grid-cell[data-row="${rowIdx}"][data-col="${colIdx}"]`);
+        if (cellEl) {
+          const isRhyme = colIdx === 3 && !row.isLeadIn;
+          cellEl.classList.add(isRhyme ? 'rhyme-flare' : 'cell-hit');
+          if (isRhyme) {
+            const c = this.getCellCenter(rowIdx, colIdx);
+            const th = BLOCK_THEMES[row.themeIdx % BLOCK_THEMES.length];
+            if (c) {
+              this.ripples.push({ x: c.x, y: c.y, r: 10, alpha: 0.95, color: th.spark });
+              for (let k = 0; k < 14; k++) {
+                const ang = (Math.PI * 2 * k) / 14 + (Math.random() - 0.5) * 0.3;
+                const spd = 1.6 + Math.random() * 2.8;
+                this.sparks.push({ x: c.x, y: c.y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd - 0.9, life: 1, color: k%2===0 ? '#fff6d6' : th.spark });
+              }
+            }
+            this.micGraceUntil = performance.now() + 380;
+            this.micLastRowIdx = row.lineIdx;
+          }
+        }
+
+        const isBot = this.cfg.mode === 'bot' && this.battle.activeTurn === 'p2';
+        if (isBot && !row.isLeadIn && row.botParts) {
+          if (colIdx < 3) {
+            const cw = document.getElementById(`cw_${rowIdx}_${colIdx}`);
+            if (cw && cw.parentElement) { cw.textContent = row.botParts[colIdx] || ''; cw.parentElement.classList.add('has-word'); }
+          }
+          const shown = row.botParts.slice(0, Math.min(3, colIdx + 1)).join(' ');
+          const suff = colIdx === 3 ? ` <span style="color:var(--cryo);text-decoration:underline">${this.escapeHtml(row.rhymeWord)}</span>` : '';
+          document.getElementById('captionText').innerHTML = `${this.escapeHtml(shown)}${suff}`;
+        }
+      },
+
+      drawBallOverlay(rowIdx, colIdx, frac) {
+        const canvas = document.getElementById('ballCanvas');
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        ctx.save(); ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+
+        const curr = this.getCellCenter(rowIdx, colIdx);
+        let nr = rowIdx, nc = colIdx + 1; if (nc > 3) { nc = 0; nr++; }
+        const next = nr < this.battle.activeRows.length ? this.getCellCenter(nr, nc) : curr;
+
+        if (curr && next) {
+          const x = curr.x + (next.x - curr.x) * frac;
+          const baseY = curr.top + (next.top - curr.top) * frac;
+          const y = baseY - 4 * (colIdx === 3 ? 42 : 34) * frac * (1 - frac) - 4;
+
+          if (this.beat.isPlaying) { this.trail.push({ x, y }); if (this.trail.length > 22) this.trail.shift(); }
+          for (let i = 1; i < this.trail.length; i++) {
+            const t = i / this.trail.length;
+            ctx.beginPath(); ctx.moveTo(this.trail[i-1].x, this.trail[i-1].y); ctx.lineTo(this.trail[i].x, this.trail[i].y);
+            ctx.strokeStyle = `rgba(56, ${Math.round(160+60*t)}, 248, ${t*0.65})`;
+            ctx.lineWidth = Math.max(1.2, t * 10); ctx.lineCap = 'round'; ctx.stroke();
+          }
+          for (let i = this.ripples.length - 1; i >= 0; i--) {
+            const rp = this.ripples[i]; rp.r += 3.2; rp.alpha -= 0.04;
+            if (rp.alpha <= 0) { this.ripples.splice(i, 1); continue; }
+            ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            ctx.strokeStyle = rp.color; ctx.globalAlpha = Math.max(0, rp.alpha); ctx.lineWidth = 2.4; ctx.stroke(); ctx.globalAlpha = 1;
+          }
+          for (let i = this.sparks.length - 1; i >= 0; i--) {
+            const sp = this.sparks[i]; sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.09; sp.life -= 0.035;
+            if (sp.life <= 0) { this.sparks.splice(i, 1); continue; }
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.3 * sp.life, 0, Math.PI * 2);
+            ctx.fillStyle = sp.color; ctx.globalAlpha = sp.life; ctx.fill(); ctx.globalAlpha = 1;
+          }
+          const glow = ctx.createRadialGradient(x, y, 2, x, y, 24);
+          glow.addColorStop(0, 'rgba(255,255,255,0.95)'); glow.addColorStop(0.4, 'rgba(56,189,248,0.62)'); glow.addColorStop(1, 'rgba(56,189,248,0)');
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 8.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      },
+
+      submitArenaQuickInput() {
+        const inp = document.getElementById('arenaQuickInput');
+        const val = inp.value.trim(); if (!val) return;
+        const currRowIdx = Math.floor(this.beat.getBeatFloat() / 4);
+        const rowObj = this.battle.activeRows[currRowIdx] || this.battle.activeRows.find(r => !r.isLeadIn);
+        const lineIdx = (rowObj && !rowObj.isLeadIn) ? rowObj.lineIdx : 0;
+        const arr = this.battle.capturedLines[this.battle.activeTurn];
+        if (arr && arr[lineIdx]) {
+          arr[lineIdx].text = val;
+          document.getElementById('captionText').textContent = val;
+          this.toast(`Сохранено в строку #${lineIdx + 1}`, 'ok');
+        }
+        inp.value = '';
+      },
+
+      toggleBattlePlay() {
+        if (this.beat.isPlaying) { this.beat.pause(); document.getElementById('arenaPlayPauseBtn').textContent = '▶ Старт'; }
+        else { if (this.battle.finishedTurn) { this.restartCurrentTurn(); return; } this.beat.start(false); document.getElementById('arenaPlayPauseBtn').textContent = '⏸ Пауза'; }
+      },
+      restartCurrentTurn() {
+        this.battle.finishedTurn = false; this.battle.lastBeatIndex = -1; this.trail = [];
+        this.scrollGridToRow(0, true); this.beat.start(true);
+        document.getElementById('arenaPlayPauseBtn').textContent = '⏸ Пауза';
+        this.startArenaLoop();
+      },
+      abortToSetup() { this.goHome(); },
+      finishTurnToReview() { this.beat.pause(); this.stopBattleMic(); this.onTurnComplete(); },
+
+      // -----------------------------------------------------------------------
+      // БОЕВОЙ МИКРОФОН (С УЧЁТОМ НАСТРОЕК ИЗ ОКНА «МИКРОФОН И РЕЧЬ»)
+      // -----------------------------------------------------------------------
+      initBattleSpeech() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return;
+        const r = new SR();
+        r.lang = this.micPrefs.lang || 'ru-RU';
+        r.continuous = this.micPrefs.continuous;
+        r.interimResults = this.micPrefs.interimResults;
+        r.onresult = (e) => {
+          let interim = ''; let finalTxt = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const tr = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finalTxt += tr + ' '; else interim += tr;
+          }
+          if (this.cfg.mode === 'bot' && this.battle.activeTurn === 'p2') return;
+          let lineIdx = -1;
+          if (performance.now() <= this.micGraceUntil && this.micLastRowIdx >= 0) lineIdx = this.micLastRowIdx;
+          else {
+            const rObj = this.battle.activeRows[Math.floor(this.beat.getBeatFloat() / 4)];
+            if (rObj && !rObj.isLeadIn) lineIdx = rObj.lineIdx;
+          }
+          if (finalTxt.trim() && lineIdx >= 0) {
+            const arr = this.battle.capturedLines[this.battle.activeTurn];
+            if (arr && arr[lineIdx]) arr[lineIdx].text = (arr[lineIdx].text + ' ' + finalTxt.trim()).trim();
+          }
+          const disp = (finalTxt + interim).trim();
+          if (disp) document.getElementById('captionText').textContent = disp;
+        };
+        r.onerror = () => this.stopBattleMic();
+        r.onend = () => { if (this.micOn) this.stopBattleMic(); };
+        this.rec = r;
+      },
+
+      toggleMic() {
+        if (!this.rec) { this.toast('Web Speech API недоступно — используйте текстовый ввод', 'warn'); return; }
+        if (this.micOn) this.stopBattleMic(); else this.startBattleMic();
+      },
+      async startBattleMic() {
+        try {
+          this.rec.lang = this.micPrefs.lang || 'ru-RU';
+          this.rec.continuous = this.micPrefs.continuous;
+          this.rec.interimResults = this.micPrefs.interimResults;
+          this.rec.start();
+          this.micOn = true;
+          const b = document.getElementById('arenaMicBtn');
+          b.classList.add('btn-active-mic'); b.textContent = '🔴 Слушаю...';
+          this.startArenaMiniVu();
+        } catch (e) {
+          this.toast('Не удалось включить микрофон. Откройте ⚙️ настройки.', 'warn');
+        }
+      },
+      stopBattleMic() {
+        this.micOn = false;
+        if (this.rec) { try { this.rec.stop(); } catch (e) {} }
+        const b = document.getElementById('arenaMicBtn');
+        if (b) { b.classList.remove('btn-active-mic'); b.textContent = '🎙️ Микрофон'; }
+        this.stopArenaMiniVu();
+      },
+      async startArenaMiniVu() {
+        if (!navigator.mediaDevices?.getUserMedia) return;
+        try {
+          const cons = {
+            audio: {
+              deviceId: this.micPrefs.deviceId ? { exact: this.micPrefs.deviceId } : undefined,
+              noiseSuppression: this.micPrefs.noiseSuppression,
+              echoCancellation: this.micPrefs.echoCancellation,
+              autoGainControl: this.micPrefs.autoGainControl
+            }
+          };
+          this.arenaVuStream = await navigator.mediaDevices.getUserMedia(cons);
+          const AC = window.AudioContext || window.webkitAudioContext;
+          this.arenaVuCtx = new AC();
+          const src = this.arenaVuCtx.createMediaStreamSource(this.arenaVuStream);
+          this.arenaVuAnalyser = this.arenaVuCtx.createAnalyser();
+          this.arenaVuAnalyser.fftSize = 256;
+          src.connect(this.arenaVuAnalyser);
+          document.getElementById('miniVuWrap').classList.remove('hidden');
+          const data = new Uint8Array(this.arenaVuAnalyser.frequencyBinCount);
+          const loop = () => {
+            if (!this.micOn) return;
+            this.arenaVuRaf = requestAnimationFrame(loop);
+            this.arenaVuAnalyser.getByteTimeDomainData(data);
+            let sum = 0; for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
+            const rms = Math.sqrt(sum / data.length);
+            const pct = Math.min(100, Math.round(rms * 240));
+            document.getElementById('miniVuFill').style.width = `${pct}%`;
+          };
+          loop();
+        } catch (e) {}
+      },
+      stopArenaMiniVu() {
+        if (this.arenaVuRaf) { cancelAnimationFrame(this.arenaVuRaf); this.arenaVuRaf = null; }
+        if (this.arenaVuStream) { this.arenaVuStream.getTracks().forEach(t => t.stop()); this.arenaVuStream = null; }
+        if (this.arenaVuCtx) { this.arenaVuCtx.close().catch(() => {}); this.arenaVuCtx = null; }
+        const w = document.getElementById('miniVuWrap'); if (w) w.classList.add('hidden');
+      },
+
+      // -----------------------------------------------------------------------
+      // ГЕНЕРАЦИЯ БОТА (СТРОГО ТЕКСТ, БЕЗ TTS!)
+      // -----------------------------------------------------------------------
+      async generateBotVerse(blocks) {
+        const allWords = blocks.flatMap(b => b.words.map(w => ({ w, label: b.label })));
+        if (!this.ai.demoMode && this.ai.apiKey) {
+          try {
+            const diffText = this.cfg.botDiff === 'cryo' ? 'Легенда: острые панчи и плотные рифмы' : this.cfg.botDiff === 'rookie' ? 'Новичок: простые бодрые рифмы' : 'MC: уверенный баттл-флоу';
+            const res = await this.callLLM({
+              system: `Ты участник русскоязычного рэп-баттла (${diffText}). Без мата. Верни СТРОГО JSON.`,
+              prompt: `Напиши куплет ровно из ${allWords.length} строчек. Последнее слово каждой строчки: ${JSON.stringify(allWords.map(x => x.w))}. Разбей начало каждой строчки на 3 коротких куска. Формат: { "lines": [ { "parts": ["к1","к2","к3"], "rhymeWord": "цель", "fullText": "к1 к2 к3 цель" } ] }`
+            });
+            const parsed = this.safeJson(res.text);
+            if (parsed && Array.isArray(parsed.lines) && parsed.lines.length >= allWords.length) {
+              return parsed.lines.slice(0, allWords.length).map((l, i) => {
+                const rw = allWords[i].w;
+                const full = String(l.fullText || `${(l.parts || []).join(' ')} ${rw}`).trim();
+                const parts = Array.isArray(l.parts) && l.parts.length >= 3 ? l.parts.slice(0, 3).map(String) : this.splitLineTo3Parts(full, rw);
+                return { parts, rhymeWord: rw, fullText: full };
+              });
+            }
+          } catch (e) { this.toast('Бот использовал встроенные куплеты', 'warn'); }
+        }
+        const out = [];
+        blocks.forEach(b => {
+          const fam = RHYME_FAMILIES.find(f => f.label === b.label);
+          const tier = fam?.bot?.[this.cfg.botDiff] || fam?.bot?.street;
+          b.words.forEach((word, i) => {
+            if (tier && tier[i]) { const p = tier[i]; out.push({ parts: [p[0], p[1], p[2]], rhymeWord: word, fullText: `${p[0]} ${p[1]} ${p[2]} ${word}` }); }
+            else {
+              const t = [['Я захожу','в квадрат и','ставлю здесь',word],['Ты греешь зал,','а я несу','холодный',word],['Под этот бит','ложится чётко','каждый',word],['Мой панч летит','в девятку словно','меткий',word]][i % 4];
+              out.push({ parts: [t[0], t[1], t[2]], rhymeWord: word, fullText: `${t[0]} ${t[1]} ${t[2]} ${word}` });
+            }
+          });
+        });
+        return out;
+      },
+      splitLineTo3Parts(full, rw) {
+        const words = full.trim().split(/\s+/);
+        if (words.length && words[words.length - 1].toLowerCase().replace(/[^а-яёa-z]/g, '') === rw.toLowerCase()) words.pop();
+        const c = Math.max(1, Math.ceil(words.length / 3));
+        return [words.slice(0, c).join(' ') || '...', words.slice(c, c * 2).join(' ') || '...', words.slice(c * 2).join(' ') || '...'];
+      },
+
+      // -----------------------------------------------------------------------
+      // ПРОВЕРКА КУПЛЕТА И ВЕРДИКТ (-100°C .. +100°C)
+      // -----------------------------------------------------------------------
+      onTurnComplete() {
+        if (this.cfg.mode === 'bot' && this.battle.activeTurn === 'p2') this.advanceTurnOrJudge();
+        else this.openReviewScreen();
+      },
+      openReviewScreen() {
+        const pk = this.battle.activeTurn;
+        document.getElementById('reviewTitle').textContent = pk === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
+        const lines = this.battle.capturedLines[pk] || [];
+        let html = '', lastBlock = '';
+        lines.forEach((l, i) => {
+          const th = BLOCK_THEMES[l.themeIdx % BLOCK_THEMES.length];
+          if (l.blockLabel !== lastBlock) { lastBlock = l.blockLabel; html += `<div class="review-block-title" style="color:${th.color}">БЛОК ${Math.floor(i/4)+1} • ${this.escapeHtml(l.blockLabel)}</div>`; }
+          html += `<div class="review-row"><span class="review-num">#${i+1}</span><input class="input review-input" type="text" data-ridx="${i}" value="${this.escapeHtml(l.text)}" placeholder="Введите строчку (рифма: ${this.escapeHtml(l.rhymeWord)})" /><span class="review-rhyme-pill" style="background:${th.grad}">${this.escapeHtml(l.rhymeWord)}</span></div>`;
+        });
+        document.getElementById('reviewList').innerHTML = html;
+        this.showScreen('screenReview');
+      },
+      redoTurnUnderBeat() { this.beginTurn(this.battle.activeTurn); },
+      confirmReview() {
+        const pk = this.battle.activeTurn;
+        document.querySelectorAll('#reviewList .review-input').forEach(inp => {
+          const idx = Number(inp.dataset.ridx);
+          if (this.battle.capturedLines[pk][idx]) this.battle.capturedLines[pk][idx].text = inp.value.trim();
+        });
+        this.advanceTurnOrJudge();
+      },
+      advanceTurnOrJudge() {
+        this.battle.turnIdx++;
+        if (this.battle.turnIdx < this.battle.turnOrder.length) this.beginTurn(this.battle.turnOrder[this.battle.turnIdx]);
+        else this.evaluateBattle();
+      },
+
+      getTempTier(t) {
+        if (t <= -75) return { label: 'Абсолютный ноль', color: '#38bdf8' };
+        if (t <= -40) return { label: 'Лютый мороз', color: '#60a5fa' };
+        if (t <= -10) return { label: 'Холодный флоу', color: '#7dd3fc' };
+        if (t <= 15)  return { label: 'Около нуля', color: '#cbd5e1' };
+        if (t <= 50)  return { label: 'Тепловато', color: '#fbbf24' };
+        return { label: 'Кипяток', color: '#ff6b6b' };
+      },
+
+      async evaluateBattle() {
+        this.showScreen('screenVerdict');
+        document.getElementById('verdictLoading').classList.remove('hidden');
+        document.getElementById('verdictBody').classList.add('hidden');
+        let verdict = null;
+        if (!this.ai.demoMode && this.ai.apiKey) {
+          try {
+            const res = await this.callLLM({
+              system: 'Ты харизматичный судья русскоязычного рэп-баттла. Отвечай ТОЛЬКО валидным JSON.',
+              prompt: `Оцени рэп-баттл по шкале -100..+100°C, где ЧЕМ ХОЛОДНЕЕ, ТЕМ ЛУЧШЕ.
+${this.cfg.p1Name}: ${JSON.stringify(this.battle.capturedLines.p1)}
+${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
+Формат JSON: { "overallComment":"...", "p1":{"totalTemp":-52,"rhymeTemp":-60,"punchTemp":-44,"mvpLine":"...","weakLine":"...","lines":[{"text":"...","rhymeWord":"...","hit":true,"temp":-60,"comment":"..."}]}, "p2":{"totalTemp":-30,"rhymeTemp":-35,"punchTemp":-25,"mvpLine":"...","weakLine":"...","lines":[{"text":"...","rhymeWord":"...","hit":true,"temp":-30,"comment":"..."}]} }`
+            });
+            verdict = this.safeJson(res.text);
+          } catch (e) { this.toast('Ошибка ИИ-судьи — использована демо-оценка', 'warn'); }
+        }
+        if (!verdict) verdict = this.heuristicJudge();
+        this.battle.lastVerdict = verdict;
+        this.saveHistory(verdict);
+        this.renderVerdict(verdict);
+      },
+
+      heuristicJudge() {
+        const punchWords = ['мороз','лёд','лед','кровь','удар','огонь','тень','панч','клинок','бит','квадрат','стиль','флоу','гроза','метель','градус','ноль','судья','победа','сталь','раунд'];
+        const score = (lines) => {
+          const out = lines.map(l => {
+            const text = (l.text || '').trim();
+            if (!text) return { text: '(пусто)', rhymeWord: l.rhymeWord, hit: false, temp: 90, comment: 'Строчка пуста — кипяток!' };
+            const clean = text.toLowerCase().replace(/[^а-яёa-z0-9\s]/g, '').trim();
+            const words = clean.split(/\s+/).filter(Boolean);
+            const last = words[words.length - 1] || '';
+            const target = l.rhymeWord.toLowerCase();
+            const exact = last === target;
+            const fuzzy = !exact && target.length >= 2 && (last.endsWith(target.slice(-2)) || text.toLowerCase().includes(target));
+            let temp = exact ? -58 : fuzzy ? -34 : 32;
+            if (words.length >= 5) temp -= 12;
+            if (words.length >= 8) temp -= 6;
+            if (words.length <= 2) temp += 20;
+            temp -= Math.min(18, punchWords.filter(pw => clean.includes(pw)).length * 7);
+            temp = Math.max(-98, Math.min(96, Math.round(temp + (Math.random() * 12 - 6))));
+            return { text, rhymeWord: l.rhymeWord, hit: exact || fuzzy, temp, comment: exact ? 'Точное попадание в рифму!' : fuzzy ? 'Созвучие засчитано' : 'Мимо целевой рифмы' };
+          });
+          const total = Math.round(out.reduce((s, x) => s + x.temp, 0) / Math.max(1, out.length));
+          const sorted = [...out].sort((a, b) => a.temp - b.temp);
+          return { totalTemp: total, rhymeTemp: Math.max(-98, Math.min(98, total - 4)), punchTemp: Math.max(-98, Math.min(98, total + 4)), mvpLine: sorted[0]?.text || '—', weakLine: sorted[sorted.length - 1]?.text || '—', lines: out };
+        };
+        const p1 = score(this.battle.capturedLines.p1);
+        const p2 = score(this.battle.capturedLines.p2);
+        return { overallComment: `В этой дуэли холоднее оказался ${p1.totalTemp <= p2.totalTemp ? this.cfg.p1Name : this.cfg.p2Name}! (Демо-судья)`, p1, p2 };
+      },
+
+      svgThermo(temp) {
+        const clamped = Math.max(-100, Math.min(100, Number(temp) || 0));
+        const tier = this.getTempTier(clamped);
+        const y = 12 + ((100 - clamped) / 200) * 96;
+        return `<svg viewBox="0 0 60 148" width="52" height="128" style="flex-shrink:0"><rect x="20" y="8" width="20" height="106" rx="10" fill="#070a12" stroke="#2c3a5c" stroke-width="2"/><rect x="24" y="${y}" width="12" height="${Math.max(4,118-y)}" rx="6" fill="${tier.color}"/><circle cx="30" cy="126" r="16" fill="#070a12" stroke="${tier.color}" stroke-width="3"/><circle cx="30" cy="126" r="9.5" fill="${tier.color}"/></svg>`;
+      },
+
+      renderVerdict(v) {
+        document.getElementById('verdictLoading').classList.add('hidden');
+        document.getElementById('verdictBody').classList.remove('hidden');
+        const p1Win = v.p1.totalTemp <= v.p2.totalTemp;
+        const bestT = Math.min(v.p1.totalTemp, v.p2.totalTemp);
+        const worstT = Math.max(v.p1.totalTemp, v.p2.totalTemp);
+        this.bgMode = bestT <= -35 ? 'cryo' : bestT >= 35 ? 'heat' : 'neutral';
+
+        document.getElementById('winnerBanner').className = bestT <= 0 ? 'panel winner-banner' : 'panel winner-banner hot';
+        document.getElementById('winnerTitle').textContent = `ПОБЕДИТЕЛЬ: ${p1Win ? this.cfg.p1Name : this.cfg.p2Name}`;
+        document.getElementById('winnerSub').textContent = `${bestT > 0 ? '+' : ''}${bestT}°C против ${worstT > 0 ? '+' : ''}${worstT}°C (чем холоднее — тем лучше!)`;
+        document.getElementById('judgeComment').textContent = v.overallComment;
+
+        const players = [{ name: this.cfg.p1Name, d: v.p1, win: p1Win }, { name: this.cfg.p2Name, d: v.p2, win: !p1Win }];
+        document.getElementById('verdictPlayersGrid').innerHTML = players.map(p => {
+          const tier = this.getTempTier(p.d.totalTemp);
+          return `<div class="panel player-verdict-card" style="border-color:${p.win ? 'rgba(56,189,248,0.5)' : 'var(--border)'}"><div class="pv-top">${this.svgThermo(p.d.totalTemp)}<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="font-family:var(--font-display);font-weight:800;font-size:15px">${this.escapeHtml(p.name)}</span>${p.win ? '<span class="badge cryo">WIN</span>' : ''}</div><div class="pv-temp" style="color:${tier.color}">${p.d.totalTemp > 0 ? '+' : ''}${p.d.totalTemp}°C</div><div class="pv-tier" style="color:${tier.color}">${tier.label}</div><div class="pv-stats"><div class="pv-stat"><small>РИФМЫ</small><strong>${p.d.rhymeTemp > 0 ? '+' : ''}${p.d.rhymeTemp}°C</strong></div><div class="pv-stat"><small>ПАНЧИ</small><strong>${p.d.punchTemp > 0 ? '+' : ''}${p.d.punchTemp}°C</strong></div></div></div></div><div class="bar-highlight mvp"><span class="hl-label" style="color:var(--cryo)">❄️ САМАЯ ХОЛОДНАЯ СТРОЧКА (MVP)</span>${this.escapeHtml(p.d.mvpLine)}</div><div class="bar-highlight weak"><span class="hl-label" style="color:#ff8a98">🔥 САМАЯ ГОРЯЧАЯ СТРОЧКА</span>${this.escapeHtml(p.d.weakLine)}</div></div>`;
+        }).join('');
+
+        document.getElementById('breakdownContainer').innerHTML = players.map(p => `<div><div style="font-family:var(--font-display);font-size:13px;font-weight:800;color:var(--cryo-soft);margin-bottom:8px;">${this.escapeHtml(p.name)}</div><div style="display:flex;flex-direction:column;gap:8px;">${(p.d.lines || []).map(l => { const tr = this.getTempTier(l.temp); return `<div class="breakdown-row"><div class="breakdown-row-left"><div class="breakdown-line-text">${this.escapeHtml(l.text)}</div><div class="breakdown-meta"><span style="color:${l.hit ? 'var(--ok)' : 'var(--coral)'};font-weight:800">${l.hit ? '✓ Рифма' : '✗ Мимо'}</span><span>• цель: <strong style="color:#fff">${this.escapeHtml(l.rhymeWord)}</strong></span><span>• ${this.escapeHtml(l.comment || '')}</span></div></div><span class="temp-pill" style="color:${tr.color};border-color:${tr.color}66">${l.temp > 0 ? '+' : ''}${l.temp}°C</span></div>`; }).join('')}</div></div>`).join('');
+      },
+
+      copyVerdict() {
+        const v = this.battle.lastVerdict; if (!v) return;
+        const winName = v.p1.totalTemp <= v.p2.totalTemp ? this.cfg.p1Name : this.cfg.p2Name;
+        this.copyText(`КРИО-БАТТЛ | Результат:\n${this.cfg.p1Name}: ${v.p1.totalTemp}°C\n${this.cfg.p2Name}: ${v.p2.totalTemp}°C\nПобедитель: ${winName}`);
+      },
+
+      copyText(txt) {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+        this.toast('Скопировано в буфер обмена!', 'ok');
+      },
+
+      // -----------------------------------------------------------------------
+      // ОКНО «ИИ И API»
+      // -----------------------------------------------------------------------
+      loadApiSettings() {
+        try {
+          const raw = localStorage.getItem('cryo_fl_api_v3');
+          if (raw) this.ai = { ...this.ai, ...JSON.parse(raw) };
+        } catch (e) {}
+      },
+      fillApiForm() {
+        document.getElementById('apiDemoCheck').checked = this.ai.demoMode;
+        document.getElementById('apiKeyInput').value = this.ai.apiKey || '';
+        document.getElementById('apiCustomModel').value = this.ai.customModel || '';
+        this.setApiProvider(this.ai.provider, false);
+        const sel = document.getElementById('apiModelSelect');
+        if (this.ai.model && [...sel.options].some(o => o.value === this.ai.model)) sel.value = this.ai.model;
+      },
+      setApiProvider(p, reset = true) {
+        this.ai.provider = p;
+        document.getElementById('provGeminiBtn').classList.toggle('active', p === 'gemini');
+        document.getElementById('provOpenaiBtn').classList.toggle('active', p === 'openai');
+        this.renderModelSelect();
+        if (reset) this.ai.model = POPULAR_MODELS[p][0];
+      },
+      renderModelSelect(list = null) {
+        const sel = document.getElementById('apiModelSelect');
+        const items = list || POPULAR_MODELS[this.ai.provider] || [];
+        sel.innerHTML = items.map(m => `<option value="${this.escapeHtml(m)}">${this.escapeHtml(m)}</option>`).join('');
+      },
+      toggleKeyEye() { const i = document.getElementById('apiKeyInput'); i.type = i.type === 'password' ? 'text' : 'password'; },
+      clearApiKey() {
+        document.getElementById('apiKeyInput').value = '';
+        this.ai.apiKey = ''; this.ai.demoMode = true;
+        document.getElementById('apiDemoCheck').checked = true;
+        try { localStorage.removeItem('cryo_fl_api_v3'); } catch (e) {}
+        this.updateAiBadge(); this.setDiagStatus('none');
+        this.toast('Ключ очищен. Включён Демо-режим.', 'info');
+      },
+      getActiveModel() { return this.ai.customModel?.trim() || this.ai.model || POPULAR_MODELS[this.ai.provider][0]; },
+      saveApiSettings() {
+        const key = document.getElementById('apiKeyInput').value.trim();
+        this.ai.apiKey = key;
+        this.ai.model = document.getElementById('apiModelSelect').value;
+        this.ai.customModel = document.getElementById('apiCustomModel').value.trim();
+        this.ai.demoMode = key ? document.getElementById('apiDemoCheck').checked : true;
+        try { localStorage.setItem('cryo_fl_api_v3', JSON.stringify(this.ai)); } catch (e) {}
+        this.updateAiBadge();
+        this.closeModal('apiModal');
+        this.toast(this.ai.demoMode ? 'Сохранено: Демо-режим' : `Подключено: ${this.getActiveModel()}`, 'ok');
+      },
+      openModelCheckFromApi() {
+        this.saveApiSettings();
+        this.openModelCheckModal();
+      },
+      updateAiBadge() {
+        const btn = document.getElementById('aiStatusBtn');
+        const dot = document.getElementById('aiHeaderDot');
+        const txt = document.getElementById('aiStatusText');
+        if (this.ai.demoMode || !this.ai.apiKey) {
+          btn.classList.remove('connected'); dot.className = 'status-dot warn'; txt.textContent = 'ДЕМО';
+        } else {
+          btn.classList.add('connected'); dot.className = 'status-dot cryo';
+          txt.textContent = `${this.ai.provider === 'gemini' ? 'Gemini' : 'OpenAI'} • ${this.getActiveModel()}`;
+        }
+      },
+
+      async fetchModels() {
+        const key = document.getElementById('apiKeyInput').value.trim();
+        if (!key) { this.toast('Сначала введите API-ключ', 'warn'); return; }
+        try {
+          if (this.ai.provider === 'gemini') {
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            const d = await r.json();
+            const list = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, '')).sort();
+            if (!list.length) throw new Error('Список пуст');
+            this.renderModelSelect(list);
+            this.toast(`Загружено моделей Gemini: ${list.length}`, 'ok');
+          } else {
+            const r = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${key}` } });
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            const d = await r.json();
+            const list = (d.data || []).map(m => m.id).filter(id => /^(gpt-|o1|o3|o4|chatgpt-)/.test(id)).sort();
+            if (!list.length) throw new Error('Список пуст');
+            this.renderModelSelect(list);
+            this.toast(`Загружено моделей OpenAI: ${list.length}`, 'ok');
+          }
+        } catch (err) {
+          this.toast(`Ошибка загрузки моделей: ${err.message}`, 'err');
+        }
+      },
+
+      // Универсальный вызов LLM с поддержкой o1/o3/o4/gpt-5 и возвратом метаданных
+      async callLLM({ system, prompt, key, model, provider, force = false }) {
+        const prov = provider || this.ai.provider;
+        const apiKey = key || this.ai.apiKey;
+        const mdl = model || this.getActiveModel();
+        if (!force && (this.ai.demoMode || !apiKey)) throw new Error('DEMO');
+
+        const t0 = performance.now();
+        if (prov === 'gemini') {
+          const cleanUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent`;
+          const r = await fetch(`${cleanUrl}?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: system ? { parts: [{ text: system }] } : undefined,
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.7 }
+            })
+          });
+          const ms = Math.round(performance.now() - t0);
+          const rawBody = await r.text();
+          if (!r.ok) { const e = new Error(`Gemini HTTP ${r.status}`); e.status = r.status; e.rawBody = rawBody; e.url = cleanUrl; e.ms = ms; throw e; }
+          const d = JSON.parse(rawBody);
+          const txt = d.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (!txt) { const e = new Error('Пустой ответ Gemini (возможно, фильтр безопасности)'); e.status = r.status; e.rawBody = rawBody; e.url = cleanUrl; e.ms = ms; throw e; }
+          const u = d.usageMetadata;
+          const tokens = u ? `in:${u.promptTokenCount ?? '?'} / out:${u.candidatesTokenCount ?? '?'} / всего:${u.totalTokenCount ?? '?'}` : '';
+          return { text: txt, status: r.status, ms, url: cleanUrl, tokens, rawBody };
+        } else {
+          const cleanUrl = 'https://api.openai.com/v1/chat/completions';
+          const isReasoning = /^(o1|o3|o4|gpt-5)/.test(mdl);
+          const msgs = [];
+          if (system) msgs.push({ role: 'system', content: system });
+          msgs.push({ role: 'user', content: prompt });
+
+          const send = (withTemp) => {
+            const body = { model: mdl, messages: msgs };
+            if (isReasoning) body.max_completion_tokens = 1200;
+            if (withTemp && !isReasoning) body.temperature = 0.7;
+            return fetch(cleanUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+              body: JSON.stringify(body)
+            });
+          };
+
+          let r = await send(true);
+          let rawBody = await r.text();
+          if (r.status === 400 && rawBody.toLowerCase().includes('temperature')) {
+            r = await send(false);
+            rawBody = await r.text();
+          }
+          const ms = Math.round(performance.now() - t0);
+          if (!r.ok) { const e = new Error(`OpenAI HTTP ${r.status}`); e.status = r.status; e.rawBody = rawBody; e.url = cleanUrl; e.ms = ms; throw e; }
+          const d = JSON.parse(rawBody);
+          const txt = d.choices?.[0]?.message?.content || '';
+          if (!txt) { const e = new Error('Пустой ответ OpenAI'); e.status = r.status; e.rawBody = rawBody; e.url = cleanUrl; e.ms = ms; throw e; }
+          const u = d.usage;
+          const tokens = u ? `in:${u.prompt_tokens ?? '?'} / out:${u.completion_tokens ?? '?'} / всего:${u.total_tokens ?? '?'}` : '';
+          return { text: txt, status: r.status, ms, url: cleanUrl, tokens, rawBody };
+        }
+      },
+
+      safeJson(raw) {
+        let s = String(raw || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+        const a = s.search(/[\{\[]/); if (a > 0) s = s.slice(a);
+        const b = Math.max(s.lastIndexOf('}'), s.lastIndexOf(']')); if (b > 0) s = s.slice(0, b + 1);
+        return JSON.parse(s);
+      },
+
+      // -----------------------------------------------------------------------
+      // НОВОЕ ОКНО 1: ДИАГНОСТИКА «ПРОВЕРКА МОДЕЛИ»
+      // -----------------------------------------------------------------------
+      openModelCheckModal() {
+        const isDemo = this.ai.demoMode || !this.ai.apiKey;
+        document.getElementById('diagProv').textContent = isDemo ? 'Демо-режим' : (this.ai.provider === 'gemini' ? 'Google Gemini' : 'OpenAI (ChatGPT)');
+        document.getElementById('diagModel').textContent = isDemo ? 'local-demo-engine' : this.getActiveModel();
+        document.getElementById('diagKey').textContent = isDemo ? 'Не требуется' : this.maskKey(this.ai.apiKey);
+        document.getElementById('diagDemoBanner').classList.toggle('hidden', !isDemo);
+        document.getElementById('diagHintBox').classList.add('hidden');
+        this.openModal('modelCheckModal');
+      },
+
+      setDiagStatus(st, labelText = null) {
+        this.diag.status = st;
+        this.diag.lastTime = this.nowTimeStr();
+        const b = document.getElementById('diagSummaryBadge');
+        if (b) {
+          const map = { none: 'Не проверялось', ok: 'Модель работает ✅', warn: 'Предупреждения ⚠️', err: 'Ошибка ❌', demo: 'Демо OK ⚡', running: 'Идёт проверка...' };
+          b.textContent = labelText || map[st] || st;
+          b.style.color = st === 'ok' ? 'var(--ok)' : (st === 'warn' || st === 'demo') ? 'var(--gold)' : st === 'err' ? 'var(--coral)' : st === 'running' ? 'var(--cryo)' : '#fff';
+        }
+        document.getElementById('diagLastTime').textContent = st !== 'none' ? `Проверка: ${this.diag.lastTime}` : '';
+        this.updateDiagHeaderDot();
+      },
+
+      updateDiagHeaderDot() {
+        const dot = document.getElementById('diagHeaderDot');
+        if (!dot) return;
+        dot.className = 'status-dot';
+        if (this.diag.status === 'ok') dot.classList.add('ok');
+        else if (this.diag.status === 'warn' || this.diag.status === 'demo') dot.classList.add('warn');
+        else if (this.diag.status === 'err') dot.classList.add('err');
+        else if (this.diag.status === 'running') dot.classList.add('cryo');
+      },
+
+      setDiagStep(n, state, badgeText, metaText, bodyHtml) {
+        const card = document.getElementById(`diagStep${n}`);
+        card.className = `diag-step ${state}`;
+        const badge = document.getElementById(`ds${n}Badge`);
+        badge.className = `badge ${state === 'running' ? 'cryo' : state}`;
+        badge.textContent = badgeText;
+        document.getElementById(`ds${n}Meta`).textContent = metaText || '';
+        document.getElementById(`ds${n}Body`).innerHTML = bodyHtml;
+      },
+
+      explainDiagError(err) {
+        const st = err.status || 0;
+        const msg = (err.message || '').toLowerCase();
+        if (st === 401 || st === 403) return 'Код 401/403: неверный API-ключ, недостаточно прав или доступ ограничен по региону.';
+        if (st === 404) return 'Код 404: выбранный ID модели не найден или отключён. Нажмите «Загрузить модели» в «ИИ и API» и выберите актуальную.';
+        if (st === 429) return 'Код 429: превышен лимит запросов (rate limit), исчерпана бесплатная квота или не подключён биллинг.';
+        if (msg.includes('failed to fetch') || msg.includes('network')) return 'Ошибка сети или CORS: проверьте интернет-соединение, VPN/прокси или блокировщики рекламы.';
+        if (msg.includes('пустой ответ')) return 'Модель вернула пустой ответ (возможно, сработал фильтр безопасности). Попробуйте упростить тестовый запрос.';
+        if (msg.includes('json')) return 'Модель ответила, но нарушила формат JSON-судьи. В реальном баттле сработает fallback на демо-судью.';
+        return `Неизвестная ошибка: ${err.message}`;
+      },
+
+      async runFullModelCheck() {
+        const runBtn = document.getElementById('diagRunBtn');
+        const logEl = document.getElementById('diagRawLog');
+        const hintEl = document.getElementById('diagHintBox');
+        hintEl.classList.add('hidden');
+        runBtn.disabled = true;
+
+        const isDemo = this.ai.demoMode || !this.ai.apiKey;
+        const logs = [];
+        const addLog = (line) => { logs.push(`[${this.nowTimeStr()}] ${line}`); logEl.textContent = logs.join('\n'); };
+
+        this.setDiagStatus('running');
+        addLog(`Старт полной проверки. Провайдер=${isDemo ? 'demo' : this.ai.provider}, модель=${isDemo ? 'local-demo-engine' : this.getActiveModel()}`);
+
+        // ---- ДЕМО САМОПРОВЕРКА ----
+        if (isDemo) {
+          this.setDiagStep(1, 'ok', 'OK', '1 мс', 'Локальный движок «КРИО-БАТТЛ» доступен без API-ключа.');
+          const fam = RHYME_FAMILIES[0];
+          this.setDiagStep(2, 'ok', 'OK', '2 мс', `Генерация рифм-блока <strong>${this.escapeHtml(fam.label)}</strong>: ${fam.words.join(' / ')}`);
+          const sample = { temp: -64, rhymeScore: 92, punchScore: 88, comment: 'Демо-судья: точная рифма и уверенный холод!' };
+          this.setDiagStep(3, 'ok', 'OK', '1 мс', `<div class="diag-json-preview">${this.escapeHtml(JSON.stringify(sample, null, 2))}</div>`);
+          addLog('Демо-самопроверка пройдена успешно.');
+          this.diag.reportText = logs.join('\n');
+          this.setDiagStatus('demo', 'Демо OK ⚡');
+          runBtn.disabled = false;
+          return;
+        }
+
+        const mdl = this.getActiveModel();
+        let hasWarn = false;
+
+        // ---- ШАГ 1: Соединение и наличие модели ----
+        this.setDiagStep(1, 'running', 'Проверка...', '', 'Запрос списка моделей и проверка валидности ключа...');
+        try {
+          const t0 = performance.now();
+          let listUrl = '', r, found = false, count = 0;
+          if (this.ai.provider === 'gemini') {
+            listUrl = 'https://generativelanguage.googleapis.com/v1beta/models';
+            r = await fetch(`${listUrl}?key=${encodeURIComponent(this.ai.apiKey)}`);
+            const ms = Math.round(performance.now() - t0);
+            if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; throw e; }
+            const d = await r.json();
+            const names = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''));
+            count = names.length; found = names.includes(mdl);
+            addLog(`Шаг 1: GET ${listUrl} -> HTTP ${r.status} (${ms} мс), моделей=${count}, найдена=${found}`);
+            if (found) this.setDiagStep(1, 'ok', 'OK', `HTTP ${r.status} • ${ms} мс`, `Ключ валиден. Модель <code>${this.escapeHtml(mdl)}</code> найдена в списке (${count} доступно).`);
+            else { hasWarn = true; this.setDiagStep(1, 'warn', 'Предупреждение', `HTTP ${r.status} • ${ms} мс`, `Ключ работает, но <code>${this.escapeHtml(mdl)}</code> не найдена в списке (${count}). Пробуем отправить прямой запрос...`); }
+          } else {
+            listUrl = 'https://api.openai.com/v1/models';
+            r = await fetch(listUrl, { headers: { Authorization: `Bearer ${this.ai.apiKey}` } });
+            const ms = Math.round(performance.now() - t0);
+            if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; throw e; }
+            const d = await r.json();
+            const names = (d.data || []).map(m => m.id);
+            count = names.length; found = names.includes(mdl);
+            addLog(`Шаг 1: GET ${listUrl} -> HTTP ${r.status} (${ms} мс), моделей=${count}, найдена=${found}`);
+            if (found) this.setDiagStep(1, 'ok', 'OK', `HTTP ${r.status} • ${ms} мс`, `Ключ валиден. Модель <code>${this.escapeHtml(mdl)}</code> найдена в списке.`);
+            else { hasWarn = true; this.setDiagStep(1, 'warn', 'Предупреждение', `HTTP ${r.status} • ${ms} мс`, `Ключ работает, но <code>${this.escapeHtml(mdl)}</code> отсутствует в списке. Пробуем прямой запрос...`); }
+          }
+        } catch (err) {
+          addLog(`Шаг 1 ОШИБКА: ${err.message}`);
+          this.setDiagStep(1, 'err', 'Ошибка', err.status ? `HTTP ${err.status}` : '', this.escapeHtml(err.message));
+          this.setDiagStep(2, 'err', 'Пропущено', '', 'Не выполнен из-за ошибки на шаге 1.');
+          this.setDiagStep(3, 'err', 'Пропущено', '', 'Не выполнен из-за ошибки на шаге 1.');
+          hintEl.textContent = this.explainDiagError(err);
+          hintEl.classList.remove('hidden');
+          this.diag.reportText = logs.join('\n');
+          this.setDiagStatus('err');
+          runBtn.disabled = false;
+          return;
+        }
+
+        // ---- ШАГ 2: Тестовый ответ модели ----
+        const testPrompt = document.getElementById('diagPromptInput').value.trim() || 'Скажи короткое слово для рифмы на русском.';
+        this.setDiagStep(2, 'running', 'Проверка...', '', 'Отправка тестового промпта модели...');
+        try {
+          const res = await this.callLLM({ system: 'Отвечай кратко на русском.', prompt: testPrompt, force: true });
+          addLog(`Шаг 2: POST ${res.url} -> HTTP ${res.status} (${res.ms} мс) ${res.tokens ? '| ' + res.tokens : ''}\nОтвет: ${res.text.slice(0, 260)}`);
+          this.setDiagStep(2, 'ok', 'OK', `HTTP ${res.status} • ${res.ms} мс`, `${this.escapeHtml(res.text)}${res.tokens ? `<div style="margin-top:5px;font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">Токены: ${this.escapeHtml(res.tokens)}</div>` : ''}`);
+        } catch (err) {
+          addLog(`Шаг 2 ОШИБКА: ${err.message} | ${String(err.rawBody || '').slice(0, 300)}`);
+          this.setDiagStep(2, 'err', 'Ошибка', err.status ? `HTTP ${err.status}` : '', this.escapeHtml(err.message));
+          this.setDiagStep(3, 'err', 'Пропущено', '', 'Не выполнен из-за ошибки на шаге 2.');
+          hintEl.textContent = this.explainDiagError(err);
+          hintEl.classList.remove('hidden');
+          this.diag.reportText = logs.join('\n');
+          this.setDiagStatus('err');
+          runBtn.disabled = false;
+          return;
+        }
+
+        // ---- ШАГ 3: Проверка JSON-судьи баттла ----
+        this.setDiagStep(3, 'running', 'Проверка...', '', 'Проверка схемы JSON судьи (2 строчки)...');
+        try {
+          const res = await this.callLLM({
+            system: 'Ты судья рэп-баттла. Верни ТОЛЬКО валидный JSON без пояснений.',
+            prompt: 'Оцени 2 строчки:\n1) В моих строках арктический лёд\n2) Мой куплет уверенно идёт в полёт\nВерни строго JSON: {"temp":-55,"rhymeScore":85,"punchScore":80,"comment":"короткий комментарий"}',
+            force: true
+          });
+          addLog(`Шаг 3: POST ${res.url} -> HTTP ${res.status} (${res.ms} мс)\nСырой JSON: ${res.text.slice(0, 300)}`);
+          const parsed = this.safeJson(res.text);
+          const validTemp = typeof parsed.temp === 'number' && parsed.temp >= -100 && parsed.temp <= 100;
+          if (!validTemp) {
+            hasWarn = true;
+            this.setDiagStep(3, 'warn', 'Предупреждение', `HTTP ${res.status} • ${res.ms} мс`, `JSON распарсен, но поле <code>temp</code> вне диапазона -100..100:<div class="diag-json-preview">${this.escapeHtml(JSON.stringify(parsed, null, 2))}</div>`);
+          } else {
+            this.setDiagStep(3, 'ok', 'OK', `HTTP ${res.status} • ${res.ms} мс`, `Схема валидна! Мини-вердикт судьи:<div class="diag-json-preview">${this.escapeHtml(JSON.stringify(parsed, null, 2))}</div>`);
+          }
+        } catch (err) {
+          hasWarn = true;
+          addLog(`Шаг 3 ПРЕДУПРЕЖДЕНИЕ (JSON): ${err.message}`);
+          this.setDiagStep(3, 'warn', 'Сбой JSON', '', `Модель ответила, но JSON не прошёл проверку: ${this.escapeHtml(err.message)}`);
+          hintEl.textContent = this.explainDiagError(new Error('json'));
+          hintEl.classList.remove('hidden');
+        }
+
+        this.diag.reportText = logs.join('\n');
+        this.setDiagStatus(hasWarn ? 'warn' : 'ok');
+        runBtn.disabled = false;
+      },
+
+      copyDiagReport() {
+        const txt = this.diag.reportText || document.getElementById('diagRawLog').textContent;
+        this.copyText(`КРИО-БАТТЛ — Отчёт проверки модели (${this.diag.lastTime || this.nowTimeStr()})\n${txt}`);
+      },
+
+      // -----------------------------------------------------------------------
+      // НОВОЕ ОКНО 2: «МИКРОФОН И РЕЧЬ» (БЛОК А + БЛОК Б)
+      // -----------------------------------------------------------------------
+      loadMicPrefs() {
+        try {
+          const raw = localStorage.getItem('cryo_fl_mic_prefs_v1');
+          if (raw) this.micPrefs = { ...this.micPrefs, ...JSON.parse(raw) };
+        } catch (e) {}
+      },
+      saveMicPrefs() {
+        this.micPrefs.noiseSuppression = document.getElementById('optNoiseSup').checked;
+        this.micPrefs.echoCancellation = document.getElementById('optEchoCancel').checked;
+        this.micPrefs.autoGainControl = document.getElementById('optAutoGain').checked;
+        this.micPrefs.lang = document.getElementById('srLangSelect').value;
+        this.micPrefs.interimResults = document.getElementById('srInterimCheck').checked;
+        this.micPrefs.continuous = document.getElementById('srContinuousCheck').checked;
+        try { localStorage.setItem('cryo_fl_mic_prefs_v1', JSON.stringify(this.micPrefs)); } catch (e) {}
+        this.updateMicHeaderDot();
+      },
+      updateMicHeaderDot() {
+        const dot = document.getElementById('micHeaderDot');
+        if (!dot) return;
+        const hasSR = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+        dot.className = 'status-dot';
+        if (this.micPrefs.verified) dot.classList.add('ok');
+        else if (hasSR) dot.classList.add('cryo');
+        else dot.classList.add('warn');
+      },
+
+      openMicModal() {
+        // Синхронизируем UI с настройками
+        document.getElementById('optNoiseSup').checked = this.micPrefs.noiseSuppression;
+        document.getElementById('optEchoCancel').checked = this.micPrefs.echoCancellation;
+        document.getElementById('optAutoGain').checked = this.micPrefs.autoGainControl;
+        document.getElementById('srLangSelect').value = this.micPrefs.lang || 'ru-RU';
+        document.getElementById('srInterimCheck').checked = this.micPrefs.interimResults;
+        document.getElementById('srContinuousCheck').checked = this.micPrefs.continuous;
+
+        this.renderMicCapabilities();
+        this.populateMicDevices();
+        this.openModal('micModal');
+      },
+
+      switchMicTab(tab) {
+        document.getElementById('micTabA').classList.toggle('active', tab === 'a');
+        document.getElementById('micTabB').classList.toggle('active', tab === 'b');
+        document.getElementById('micColA').classList.toggle('tab-hidden', tab !== 'a');
+        document.getElementById('micColB').classList.toggle('tab-hidden', tab !== 'b');
+      },
+
+      renderMicCapabilities() {
+        const hasMD = Boolean(navigator.mediaDevices);
+        const hasGUM = Boolean(navigator.mediaDevices?.getUserMedia);
+        const isSec = window.isSecureContext;
+        const hasSR = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+        const envBadge = document.getElementById('micEnvBadge');
+        envBadge.className = `badge ${hasGUM && isSec ? 'ok' : 'warn'}`;
+        envBadge.textContent = hasGUM && isSec ? 'Готово' : 'Ограничено';
+        document.getElementById('micCapsRow').innerHTML = `
+          <span class="badge ${hasMD ? 'ok' : 'err'}">mediaDevices</span>
+          <span class="badge ${hasGUM ? 'ok' : 'err'}">getUserMedia</span>
+          <span class="badge ${isSec ? 'ok' : 'warn'}">${isSec ? 'HTTPS / Local' : 'Небезопасно'}</span>
+          <span class="badge ${hasSR ? 'ok' : 'err'}">SpeechRecognition</span>
+        `;
+      },
+
+      async populateMicDevices() {
+        const sel = document.getElementById('micDeviceSelect');
+        if (!navigator.mediaDevices?.enumerateDevices) {
+          sel.innerHTML = '<option value="">enumerateDevices недоступно</option>';
+          return;
+        }
+        try {
+          const devs = await navigator.mediaDevices.enumerateDevices();
+          const mics = devs.filter(d => d.kind === 'audioinput');
+          if (!mics.length) {
+            sel.innerHTML = '<option value="">Микрофоны не найдены</option>';
+            return;
+          }
+          sel.innerHTML = mics.map((m, i) => {
+            const label = m.label || `Микрофон ${i + 1} (разрешите доступ для названия)`;
+            return `<option value="${this.escapeHtml(m.deviceId)}">${this.escapeHtml(label)}</option>`;
+          }).join('');
+          if (this.micPrefs.deviceId && mics.some(m => m.deviceId === this.micPrefs.deviceId)) {
+            sel.value = this.micPrefs.deviceId;
+          }
+        } catch (e) {
+          sel.innerHTML = '<option value="">Ошибка чтения устройств</option>';
+        }
+      },
+
+      onMicDeviceChange() {
+        this.micPrefs.deviceId = document.getElementById('micDeviceSelect').value;
+        this.saveMicPrefs();
+        if (this.testStream) { this.stopMicLevelTest(); this.startMicLevelTest(); }
+      },
+
+      async requestMicPermissionAndList() {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          this.toast('getUserMedia не поддерживается этим браузером', 'err'); return;
+        }
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+          s.getTracks().forEach(t => t.stop());
+          this.micPrefs.verified = true;
+          this.saveMicPrefs();
+          await this.populateMicDevices();
+          this.toast('Доступ разрешён — список микрофонов обновлён!', 'ok');
+        } catch (err) {
+          this.toast(`Не удалось получить доступ: ${err.name || err.message}`, 'err');
+        }
+      },
+
+      async toggleMicLevelTest() {
+        if (this.testStream) this.stopMicLevelTest();
+        else await this.startMicLevelTest();
+      },
+
+      async startMicLevelTest() {
+        if (!navigator.mediaDevices?.getUserMedia) { this.toast('Микрофон недоступен в этом контексте', 'err'); return; }
+        try {
+          const devId = document.getElementById('micDeviceSelect').value;
+          const s = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              deviceId: devId ? { exact: devId } : undefined,
+              noiseSuppression: document.getElementById('optNoiseSup').checked,
+              echoCancellation: document.getElementById('optEchoCancel').checked,
+              autoGainControl: document.getElementById('optAutoGain').checked
+            }
+          });
+          this.testStream = s;
+          this.micPrefs.verified = true;
+          this.saveMicPrefs();
+
+          const AC = window.AudioContext || window.webkitAudioContext;
+          this.testAudioCtx = new AC();
+          const src = this.testAudioCtx.createMediaStreamSource(s);
+          this.testAnalyser = this.testAudioCtx.createAnalyser();
+          this.testAnalyser.fftSize = 1024;
+          src.connect(this.testAnalyser);
+
+          const track = s.getAudioTracks()[0];
+          const sr = this.testAudioCtx.sampleRate || 48000;
+          document.getElementById('micStreamInfo').textContent = `Трек: ${track?.label || 'микрофон'} • статус: ${track?.readyState || 'live'} • ${sr} Гц`;
+          document.getElementById('micLevelBtn').textContent = '■ Остановить проверку';
+          document.getElementById('micLevelBtn').className = 'btn btn-danger btn-sm';
+
+          const canvas = document.getElementById('waveCanvas');
+          const ctx = canvas.getContext('2d');
+          const buf = new Uint8Array(this.testAnalyser.fftSize);
+          this.testPeakHold = 0;
+
+          const draw = () => {
+            if (!this.testStream) return;
+            this.testVuRaf = requestAnimationFrame(draw);
+            this.testAnalyser.getByteTimeDomainData(buf);
+            let sum = 0;
+            for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+            const rms = Math.sqrt(sum / buf.length);
+            const db = Math.max(-60, Math.min(0, rms > 0.0001 ? 20 * Math.log10(rms) : -60));
+            const pct = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+            this.testPeakHold = Math.max(pct, this.testPeakHold - 0.8);
+
+            document.getElementById('vuDbVal').textContent = `${Math.round(db)} dB`;
+            document.getElementById('vuBarFill').style.width = `${pct}%`;
+            document.getElementById('vuPeakMark').style.left = `${this.testPeakHold}%`;
+            document.getElementById('vuClipWarn').classList.toggle('hidden', db < -2);
+
+            // Осциллограмма
+            const w = canvas.width = canvas.clientWidth || 300;
+            const h = canvas.height = canvas.clientHeight || 64;
+            ctx.clearRect(0, 0, w, h);
+            ctx.beginPath();
+            ctx.strokeStyle = db >= -2 ? '#ff6b6b' : '#38bdf8';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < buf.length; i++) {
+              const x = (i / (buf.length - 1)) * w;
+              const y = ((buf[i] - 128) / 128) * (h * 0.42) + h / 2;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          };
+          draw();
+        } catch (err) {
+          this.toast(`Ошибка микрофона: ${err.name || err.message}`, 'err');
+        }
+      },
+
+      stopMicLevelTest() {
+        if (this.testVuRaf) { cancelAnimationFrame(this.testVuRaf); this.testVuRaf = null; }
+        if (this.testStream) { this.testStream.getTracks().forEach(t => t.stop()); this.testStream = null; }
+        if (this.testAudioCtx) { this.testAudioCtx.close().catch(() => {}); this.testAudioCtx = null; }
+        const btn = document.getElementById('micLevelBtn');
+        if (btn) { btn.textContent = '▶ Включить проверку уровня'; btn.className = 'btn btn-cryo btn-sm'; }
+        document.getElementById('vuDbVal').textContent = '-60 dB';
+        document.getElementById('vuBarFill').style.width = '0%';
+        document.getElementById('vuPeakMark').style.left = '0%';
+        document.getElementById('vuClipWarn').classList.add('hidden');
+        document.getElementById('micStreamInfo').textContent = 'Поток остановлен.';
+      },
+
+      async record4SecTest() {
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+          this.toast('MediaRecorder недоступен в этом браузере', 'warn'); return;
+        }
+        const btn = document.getElementById('micRec4Btn');
+        const pWrap = document.getElementById('recProgressWrap');
+        const pFill = document.getElementById('recProgressFill');
+        const player = document.getElementById('recAudioPlayer');
+        btn.disabled = true;
+
+        try {
+          const devId = document.getElementById('micDeviceSelect').value;
+          const recStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              deviceId: devId ? { exact: devId } : undefined,
+              noiseSuppression: document.getElementById('optNoiseSup').checked,
+              echoCancellation: document.getElementById('optEchoCancel').checked,
+              autoGainControl: document.getElementById('optAutoGain').checked
+            }
+          });
+          this.recChunks = [];
+          const mr = new MediaRecorder(recStream);
+          this.mediaRecorder = mr;
+          mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) this.recChunks.push(e.data); };
+          mr.onstop = () => {
+            recStream.getTracks().forEach(t => t.stop());
+            if (this.recUrl) URL.revokeObjectURL(this.recUrl);
+            const blob = new Blob(this.recChunks, { type: mr.mimeType || 'audio/webm' });
+            this.recUrl = URL.createObjectURL(blob);
+            player.src = this.recUrl;
+            player.classList.remove('hidden');
+            pWrap.classList.add('hidden'); pFill.style.width = '0%';
+            btn.disabled = false;
+            this.toast('Запись 4 сек готова — нажмите Play!', 'ok');
+          };
+
+          pWrap.classList.remove('hidden');
+          const t0 = performance.now();
+          mr.start();
+          this.recTimer = setInterval(() => {
+            const pct = Math.min(100, ((performance.now() - t0) / 4000) * 100);
+            pFill.style.width = `${pct}%`;
+            if (pct >= 100) {
+              clearInterval(this.recTimer); this.recTimer = null;
+              if (mr.state !== 'inactive') mr.stop();
+            }
+          }, 60);
+        } catch (err) {
+          btn.disabled = false; pWrap.classList.add('hidden');
+          this.toast(`Ошибка записи: ${err.message}`, 'err');
+        }
+      },
+
+      // --- Блок Б: Тестовое окно распознавания речи ---
+      srLog(msg) {
+        const el = document.getElementById('srEventLog');
+        el.textContent = `[${this.nowTimeStr()}] ${msg}\n` + el.textContent.split('\n').slice(0, 40).join('\n');
+      },
+
+      pickRandomTestRhyme() {
+        const words = ['цель', 'капель', 'артель', 'метель', 'лёд', 'полёт', 'ночь', 'огонь', 'бит', 'гранит', 'брат', 'закат'];
+        document.getElementById('srRhymeTarget').value = words[Math.floor(Math.random() * words.length)];
+      },
+
+      toggleTestQuietBeat(on) {
+        if (on) {
+          this.testBeat.setPreset(this.beat.preset === 'custom' ? 'boombap' : this.beat.preset);
+          this.testBeat.setVolume(0.18);
+          this.testBeat.start(true);
+        } else {
+          this.testBeat.stop();
+        }
+      },
+
+      startSpeechTest() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const errBox = document.getElementById('srErrorHelp');
+        errBox.classList.add('hidden');
+        if (!SR) {
+          errBox.textContent = 'Web Speech API (SpeechRecognition) не поддерживается в этом браузере. Используйте Chrome / Edge или ручной ввод текста.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        this.stopSpeechTest();
+        const sr = new SR();
+        sr.lang = document.getElementById('srLangSelect').value;
+        sr.interimResults = document.getElementById('srInterimCheck').checked;
+        sr.continuous = document.getElementById('srContinuousCheck').checked;
+        this.testSR = sr;
+        this.testSrRunning = true;
+        this.testSrStartPerf = performance.now();
+        this.testSrFirstWordMs = null;
+
+        document.getElementById('srStartBtn').disabled = true;
+        document.getElementById('srStartBtn').classList.add('btn-active-mic');
+        document.getElementById('srStopBtn').disabled = false;
+        const badge = document.getElementById('srStatusBadge');
+        badge.className = 'badge cryo'; badge.textContent = 'Слушаю...';
+
+        this.testSrDurTimer = setInterval(() => {
+          document.getElementById('stDur').textContent = `${Math.floor((performance.now() - this.testSrStartPerf) / 1000)}с`;
+        }, 400);
+
+        sr.onaudiostart = () => this.srLog('onaudiostart: аудиозахват запущен');
+        sr.onsoundstart = () => this.srLog('onsoundstart: звук обнаружен');
+        sr.onspeechstart = () => this.srLog('onspeechstart: речь началась');
+        sr.onnomatch = () => this.srLog('onnomatch: речь не распознана');
+        sr.onresult = (e) => {
+          let interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const alt = e.results[i][0];
+            const txt = alt.transcript.trim();
+            if (e.results[i].isFinal && txt) {
+              if (this.testSrFirstWordMs === null) {
+                this.testSrFirstWordMs = Math.round(performance.now() - this.testSrStartPerf);
+                document.getElementById('stLat').textContent = `${this.testSrFirstWordMs}мс`;
+              }
+              const conf = alt.confidence > 0 ? Math.round(alt.confidence * 100) : null;
+              if (conf !== null) this.testSrConfs.push(conf);
+              this.testSrWordCount += txt.split(/\s+/).filter(Boolean).length;
+              this.testSrLines.push({ time: this.nowTimeStr(), text: txt, conf });
+              this.srLog(`onresult [FINAL${conf !== null ? ` ${conf}%` : ''}]: "${txt}"`);
+              this.checkTestRhyme(txt);
+            } else {
+              interim += alt.transcript;
+            }
+          }
+          this.renderSpeechTestOutput(interim);
+        };
+        sr.onerror = (e) => {
+          const code = e.error || 'unknown';
+          this.srLog(`onerror: ${code}`);
+          errBox.textContent = SR_ERROR_RU[code] || `Ошибка распознавания: ${code}`;
+          errBox.classList.remove('hidden');
+        };
+        sr.onend = () => {
+          this.srLog('onend: сессия завершена');
+          this.stopSpeechTestUIOnly();
+        };
+
+        try {
+          sr.start();
+          this.srLog(`Старт SpeechRecognition (${sr.lang}, interim=${sr.interimResults}, continuous=${sr.continuous})`);
+        } catch (err) {
+          this.srLog(`Ошибка start(): ${err.message}`);
+          this.stopSpeechTest();
+        }
+      },
+
+      checkTestRhyme(txt) {
+        const target = document.getElementById('srRhymeTarget').value.toLowerCase();
+        const words = txt.toLowerCase().replace(/[^а-яёa-z0-9\s]/g, '').trim().split(/\s+/).filter(Boolean);
+        const last = words[words.length - 1] || '';
+        const hit = last === target || (target.length >= 2 && last.endsWith(target.slice(-2)));
+        const banner = document.getElementById('srRhymeHitBanner');
+        if (hit) {
+          banner.textContent = `❄️ Попал в рифму! («${last}» → «${target}»)`;
+          banner.classList.add('show');
+          setTimeout(() => banner.classList.remove('show'), 2600);
+        }
+      },
+
+      renderSpeechTestOutput(interim) {
+        const box = document.getElementById('srLiveBox');
+        let html = this.testSrLines.map(l => `
+          <div class="speech-line">
+            <div>${this.escapeHtml(l.text)} ${l.conf !== null ? `<span class="badge ok" style="font-size:9px;padding:1px 5px">${l.conf}%</span>` : ''}</div>
+            <span class="speech-line-time">${l.time}</span>
+          </div>
+        `).join('');
+        if (interim && interim.trim()) html += `<div class="speech-interim">${this.escapeHtml(interim.trim())}</div>`;
+        box.innerHTML = html || '<div style="font-size:12px;color:#64748b;">Слушаю...</div>';
+        box.scrollTop = box.scrollHeight;
+
+        document.getElementById('stWords').textContent = this.testSrWordCount;
+        if (this.testSrConfs.length) {
+          const avg = Math.round(this.testSrConfs.reduce((a, b) => a + b, 0) / this.testSrConfs.length);
+          document.getElementById('stConf').textContent = `${avg}%`;
+        }
+      },
+
+      stopSpeechTest() {
+        this.testSrRunning = false;
+        if (this.testSR) { try { this.testSR.stop(); } catch (e) {} this.testSR = null; }
+        this.stopSpeechTestUIOnly();
+      },
+      stopSpeechTestUIOnly() {
+        if (this.testSrDurTimer) { clearInterval(this.testSrDurTimer); this.testSrDurTimer = null; }
+        document.getElementById('srStartBtn').disabled = false;
+        document.getElementById('srStartBtn').classList.remove('btn-active-mic');
+        document.getElementById('srStopBtn').disabled = true;
+        const badge = document.getElementById('srStatusBadge');
+        if (badge) { badge.className = 'badge'; badge.textContent = 'Остановлено'; }
+      },
+      clearSpeechTest() {
+        this.testSrLines = []; this.testSrWordCount = 0; this.testSrConfs = []; this.testSrFirstWordMs = null;
+        document.getElementById('srLiveBox').innerHTML = '<div style="font-size:12px;color:#64748b;">Очищено.</div>';
+        document.getElementById('stWords').textContent = '0';
+        document.getElementById('stConf').textContent = '—';
+        document.getElementById('stDur').textContent = '0с';
+        document.getElementById('stLat').textContent = '—';
+      },
+      copySpeechTest() {
+        const txt = this.testSrLines.map(l => l.text).join('\n');
+        if (!txt) { this.toast('Нет распознанного текста', 'warn'); return; }
+        this.copyText(txt);
+      },
+
+      cleanupMicModalResources() {
+        this.stopMicLevelTest();
+        this.stopSpeechTest();
+        if (this.recTimer) { clearInterval(this.recTimer); this.recTimer = null; }
+        if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+          try { this.mediaRecorder.stop(); } catch (e) {}
+        }
+        this.testBeat.stop();
+        const tb = document.getElementById('srTestBeatCheck'); if (tb) tb.checked = false;
+      },
+
+      // -----------------------------------------------------------------------
+      // ИСТОРИЯ
+      // -----------------------------------------------------------------------
+      saveHistory(v) {
+        try {
+          const hist = JSON.parse(localStorage.getItem('cryo_fl_history_v3') || '[]');
+          const win = v.p1.totalTemp <= v.p2.totalTemp ? this.cfg.p1Name : this.cfg.p2Name;
+          hist.unshift({ date: new Date().toLocaleString('ru-RU'), p1: `${this.cfg.p1Name} (${v.p1.totalTemp}°C)`, p2: `${this.cfg.p2Name} (${v.p2.totalTemp}°C)`, win });
+          localStorage.setItem('cryo_fl_history_v3', JSON.stringify(hist.slice(0, 20)));
+        } catch (e) {}
+      },
+      openHistory() {
+        const hist = (() => { try { return JSON.parse(localStorage.getItem('cryo_fl_history_v3') || '[]'); } catch (e) { return []; } })();
+        document.getElementById('historyList').innerHTML = hist.length
+          ? hist.map(h => `<div style="padding:10px 12px;border-radius:12px;background:#090d18;border:1px solid #24304d;font-size:12px;"><div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);margin-bottom:3px;">${this.escapeHtml(h.date)}</div><div style="font-weight:700">${this.escapeHtml(h.p1)} vs ${this.escapeHtml(h.p2)}</div><div style="font-family:var(--font-mono);font-size:11px;color:var(--cryo);margin-top:3px;">Победитель: ${this.escapeHtml(h.win)}</div></div>`).join('')
+          : `<div style="text-align:center;color:var(--text-dim);font-family:var(--font-mono);font-size:12px;padding:24px 0;">История пуста</div>`;
+        this.openModal('historyModal');
+      },
+      clearHistory() {
+        try { localStorage.removeItem('cryo_fl_history_v3'); } catch (e) {}
+        this.openHistory(); this.toast('История очищена', 'info');
+      },
+
+      // -----------------------------------------------------------------------
+      // ФОНОВЫЙ CANVAS И ВИЗУАЛИЗАТОР
+      // -----------------------------------------------------------------------
+      initBgCanvas() {
+        const c = document.getElementById('bgCanvas'); const ctx = c.getContext('2d');
+        const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+        resize(); window.addEventListener('resize', resize);
+        this.bgParticles = Array.from({ length: 38 }, () => ({
+          x: Math.random() * c.width, y: Math.random() * c.height,
+          r: Math.random() * 2 + 0.5, vy: Math.random() * 0.45 + 0.14, vx: (Math.random() - 0.5) * 0.25
+        }));
+        const loop = () => {
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.fillStyle = this.bgMode === 'cryo' ? 'rgba(56,189,248,0.42)' : this.bgMode === 'heat' ? 'rgba(255,107,107,0.42)' : 'rgba(167,139,250,0.22)';
+          this.bgParticles.forEach(p => {
+            p.y += this.bgMode === 'heat' ? -p.vy * 1.4 : p.vy; p.x += p.vx;
+            if (p.y > c.height) p.y = -4; if (p.y < -4) p.y = c.height + 4;
+            if (p.x > c.width) p.x = 0; if (p.x < 0) p.x = c.width;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          });
+          requestAnimationFrame(loop);
+        };
+        loop();
+      },
+
+      initVizCanvas() {
+        const c = document.getElementById('vizCanvas'); const ctx = c.getContext('2d');
+        const resize = () => { const r = c.parentElement.getBoundingClientRect(); c.width = r.width || 600; c.height = r.height || 30; };
+        resize(); window.addEventListener('resize', resize);
+        const draw = () => {
+          requestAnimationFrame(draw); ctx.clearRect(0, 0, c.width, c.height);
+          if (!this.beat.analyser || !this.beat.isPlaying) { ctx.fillStyle = 'rgba(56,189,248,0.25)'; ctx.fillRect(0, c.height / 2 - 1, c.width, 2); return; }
+          const arr = new Uint8Array(this.beat.analyser.frequencyBinCount);
+          this.beat.analyser.getByteFrequencyData(arr);
+          const bw = (c.width / arr.length) * 1.15;
+          for (let i = 0; i < arr.length; i++) {
+            const v = arr[i] / 255; const bh = Math.max(2, v * c.height * 0.92);
+            const g = ctx.createLinearGradient(0, c.height, 0, c.height - bh);
+            g.addColorStop(0, '#38bdf8'); g.addColorStop(1, v > 0.72 ? '#ff6b6b' : '#a78bfa');
+            ctx.fillStyle = g; ctx.fillRect(i * bw, c.height - bh, Math.max(1.5, bw - 2), bh);
+          }
+        };
+        draw();
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>
