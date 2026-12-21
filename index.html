@@ -555,6 +555,28 @@
     .pv-stat { background: #090d18; border: 1px solid #232f4d; border-radius: 10px; padding: 7px 10px; font-family: var(--font-mono); }
     .pv-stat small { display: block; font-size: 9px; color: var(--text-dim); }
     .pv-stat strong { font-size: 14px; color: #fff; }
+    .pv-formula-strip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 8px 10px; border-radius: 11px;
+      background: #070a13; border: 1px solid #222e4a;
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim);
+    }
+    .pv-formula-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 7px;
+      background: rgba(148, 163, 184, 0.10); color: #e2e8f0; font-weight: 700;
+    }
+    .pv-formula-pill.cold { background: rgba(56, 189, 248, 0.14); color: var(--cryo-soft); }
+    .pv-formula-pill.warm { background: rgba(255, 107, 107, 0.14); color: #fecaca; }
+    .pv-cohesion-note {
+      font-size: 11.5px; color: #cbd5e1; line-height: 1.4;
+      padding: 7px 10px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.68); border: 1px dashed #2c3d62;
+    }
+    .verdict-badges-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px;
+      margin-bottom: 6px;
+    }
     .bar-highlight { padding: 9px 12px; border-radius: 12px; font-size: 12px; line-height: 1.4; }
     .bar-highlight.mvp { background: rgba(56, 189, 248, 0.09); border: 1px solid rgba(56, 189, 248, 0.3); }
     .bar-highlight.weak { background: rgba(255, 107, 107, 0.09); border: 1px solid rgba(255, 107, 107, 0.3); }
@@ -565,45 +587,72 @@
     .breakdown-row-left { flex: 1; min-width: 210px; }
     .breakdown-line-text { font-size: 13.5px; font-weight: 600; color: #fff; margin-bottom: 4px; }
     .breakdown-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); }
+    .bonus-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; }
+    .bonus-chip {
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 7px; border: 1px solid;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .bonus-chip.base { border-color: rgba(148, 163, 184, 0.35); background: rgba(30, 41, 59, 0.65); color: #cbd5e1; }
+    .bonus-chip.flow { border-color: rgba(167, 139, 250, 0.48); background: rgba(167, 139, 250, 0.14); color: #ddd6fe; }
+    .bonus-chip.flip { border-color: rgba(56, 189, 248, 0.52); background: rgba(56, 189, 248, 0.14); color: #bae6fd; }
+    .bonus-chip.penalty { border-color: rgba(255, 107, 107, 0.48); background: rgba(255, 107, 107, 0.12); color: #fecaca; }
+    .bonus-note-line {
+      margin-top: 4px; font-size: 11px; color: #93c5fd; line-height: 1.35;
+    }
+    .temp-pill-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
     .temp-pill { font-family: var(--font-mono); font-size: 13px; font-weight: 800; padding: 5px 10px; border-radius: 10px; background: #070a12; border: 1.5px solid; white-space: nowrap; }
-
-    /* ====================================================== */
-    /* МОДАЛЬНЫЕ ОКНА (API, ПРОВЕРКА МОДЕЛИ, МИКРОФОН, ИСТОРИЯ) */
-    /* ====================================================== */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 60;
-      background: rgba(4, 6, 12, 0.80); backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center; padding: 12px;
-      animation: fadeIn 0.16s ease-out;
-    }
-    .modal-backdrop.open { display: flex; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .modal-card {
-      width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
-      padding: 18px; display: flex; flex-direction: column; gap: 13px;
-      border-color: rgba(56, 189, 248, 0.28);
-      animation: modalPop 0.18s ease-out;
-    }
-    .modal-card.wide { max-width: 960px; }
-    .modal-card.mid { max-width: 720px; }
-    @keyframes modalPop { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #24304d; }
-    .modal-head h3 { font-family: var(--font-display); font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-
-    .key-input-wrap { position: relative; display: flex; align-items: center; }
-    .key-input-wrap .input { padding-right: 44px; font-family: var(--font-mono); }
-    .key-eye { position: absolute; right: 8px; background: transparent; border: none; color: var(--text-dim); font-size: 16px; cursor: pointer; padding: 4px 6px; }
+    .temp-pill-sub { font-family: var(--font-mono); font-size: 9px; color: var(--text-dim); white-space: nowrap; }
+    .badge.cryo { border-color: rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.12); color: #7dd3fc; }
 
     .badge {
       display: inline-flex; align-items: center; gap: 5px;
-      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
-      padding: 3px 8px; border-radius: 999px; border: 1px solid #334155;
-      background: rgba(30, 41, 59, 0.7); color: #cbd5e1; white-space: nowrap;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.72); color: #e2e8f0;
+      white-space: nowrap;
     }
-    .badge.ok { border-color: rgba(52, 211, 153, 0.5); background: rgba(52, 211, 153, 0.12); color: #6ee7b7; }
-    .badge.warn { border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.12); color: #fde68a; }
-    .badge.err { border-color: rgba(255, 107, 107, 0.5); background: rgba(255, 107, 107, 0.12); color: #fecaca; }
-    .badge.cryo { border-color: rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.12); color: #7dd3fc; }
+    .badge.ok { border-color: rgba(52, 211, 153, 0.5); background: rgba(52, 211, 153, 0.14); color: #6ee7b7; }
+    .badge.warn { border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.14); color: #fde68a; }
+    .badge.err { border-color: rgba(255, 107, 107, 0.55); background: rgba(255, 107, 107, 0.14); color: #fecaca; }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(3, 6, 14, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+      padding: 14px; overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+      padding: 18px; display: flex; flex-direction: column; gap: 13px;
+      animation: modalPop 0.18s ease-out;
+    }
+    .modal-card.mid { max-width: 680px; }
+    .modal-card.wide { max-width: 960px; }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid #222e4a;
+    }
+    .modal-head h3 {
+      font-family: var(--font-display); font-size: 16px; font-weight: 800; color: #fff;
+    }
+    .key-input-wrap { position: relative; display: flex; align-items: center; }
+    .key-input-wrap .input { padding-right: 42px; }
+    .key-eye {
+      position: absolute; right: 8px;
+      background: transparent; border: none; color: var(--text-dim);
+      cursor: pointer; font-size: 15px; padding: 4px;
+    }
+    .key-eye:hover { color: #fff; }
 
     .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
     .info-tile { background: #090d18; border: 1px solid #222e4a; border-radius: 12px; padding: 9px 11px; }
@@ -1338,14 +1387,15 @@
       <section id="verdictLoading" class="panel verdict-loading">
         <div class="spinner"></div>
         <h2 style="font-family:var(--font-display);font-size:20px;font-weight:900;">ОХЛАЖДАЕМ РЕЗУЛЬТАТЫ...</h2>
-        <p style="font-family:var(--font-mono);font-size:12px;color:var(--text-dim);max-width:420px;">
-          Крио-судья проверяет попадание в рифмованные ячейки, точность рифм и силу панчей по шкале -100°C .. +100°C
+        <p id="verdictLoadingStatus" style="font-family:var(--font-mono);font-size:12px;color:var(--text-dim);max-width:460px;">
+          Этап 1/2: слепая оценка строк без имён и порядка → Этап 2/2: проверка связок, отсылок и флипов (-100°C .. +100°C)
         </p>
       </section>
 
       <div id="verdictBody" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
         <section id="winnerBanner" class="panel winner-banner">
-          <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.16em;color:var(--cryo-soft);">ВЕРДИКТ КРИО-СУДЬИ</div>
+          <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.16em;color:var(--cryo-soft);margin-bottom:6px;">ВЕРДИКТ КРИО-СУДЬИ</div>
+          <div id="verdictBadgesRow" class="verdict-badges-row"></div>
           <div id="winnerTitle" class="winner-title">ПОБЕДИТЕЛЬ</div>
           <div id="winnerSub" class="winner-sub"></div>
           <div id="judgeComment" class="judge-comment"></div>
@@ -1357,7 +1407,7 @@
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
             <h3 style="font-family:var(--font-display);font-size:15px;font-weight:800;">Построчный разбор</h3>
             <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">
-              -100°C…-75°C Абсолютный ноль • +51°C…+100°C Кипяток
+              Итог строки = База (слепая) + Связка внутри блока + Отсылка / флип
             </span>
           </div>
           <div id="breakdownContainer" style="display:flex;flex-direction:column;gap:16px;"></div>
@@ -2558,7 +2608,7 @@
       },
 
       // -----------------------------------------------------------------------
-      // УТИЛИТЫ И НАВИГАЦИЯ
+      // УТИЛИТЫ, НАВИГАЦИЯ И МОДАЛЬНЫЕ ОКНА
       // -----------------------------------------------------------------------
       escapeHtml(str) {
         return String(str ?? '')
@@ -2570,25 +2620,72 @@
       },
 
       maskKey(key) {
-        const s = String(key || '').trim();
-        if (!s) return '—';
-        if (s.length <= 10) return '••••••••';
-        return `${s.slice(0, 4)}...${s.slice(-4)}`;
+        const k = String(key || '').trim();
+        if (!k) return '—';
+        if (k.length <= 10) return '••••' + k.slice(-2);
+        return `${k.slice(0, 4)}...${k.slice(-4)}`;
+      },
+
+      shuffleArray(arr) {
+        const copy = Array.isArray(arr) ? [...arr] : [];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
       },
 
       toast(msg, type = 'info') {
         const box = document.getElementById('toastBox');
         if (!box) return;
         const el = document.createElement('div');
-        el.className = `toast ${type || 'info'}`;
+        el.className = `toast ${type}`;
         el.textContent = String(msg || '');
         box.appendChild(el);
         setTimeout(() => {
-          el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          el.style.transition = 'opacity 0.25s, transform 0.25s';
           el.style.opacity = '0';
           el.style.transform = 'translateY(-6px)';
           setTimeout(() => el.remove(), 260);
-        }, 3200);
+        }, 3400);
+      },
+
+      copyText(text, okMsg = 'Скопировано!') {
+        const str = String(text || '');
+        if (!str) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(str)
+            .then(() => this.toast(okMsg, 'ok'))
+            .catch(() => this.fallbackCopyText(str, okMsg));
+        } else {
+          this.fallbackCopyText(str, okMsg);
+        }
+      },
+
+      fallbackCopyText(str, okMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          this.toast(okMsg, 'ok');
+        } catch (e) {
+          this.toast('Не удалось скопировать в буфер обмена', 'warn');
+        }
+      },
+
+      showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => {
+          s.classList.toggle('active', s.id === id);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       },
 
       openModal(id) {
@@ -2600,118 +2697,110 @@
 
       closeModal(id) {
         const el = document.getElementById(id);
-        if (!el) return;
-        el.classList.remove('open');
-        if (id === 'micModal') this.cleanupMicModalResources();
-      },
-
-      copyText(text, successMsg = 'Скопировано!') {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = String(text || '');
-          ta.style.position = 'fixed';
-          ta.style.left = '-9999px';
-          ta.style.top = '0';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          const ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          if (ok) {
-            this.toast(successMsg, 'ok');
-            return;
-          }
-        } catch (e) {}
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(String(text || ''))
-            .then(() => this.toast(successMsg, 'ok'))
-            .catch(() => this.toast('Не удалось скопировать', 'warn'));
-        } else {
-          this.toast('Не удалось скопировать', 'warn');
-        }
-      },
-
-      showScreen(id) {
-        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        if (id !== 'screenArena') {
-          this.stopArenaLoop();
-          this.stopBattleMic();
-        }
-        if (id !== 'screenReview' && this.lineRecorder.isRecording) {
-          this.activeLineRecIdx = -1;
-          this.lineRecorder.stop().catch(() => {});
+        if (el) el.classList.remove('open');
+        if (id === 'micModal') {
+          this.cleanupMicModalResources();
         }
       },
 
       goHome() {
         if (this.online.active) {
-          this.leaveOnlineRoom(false);
+          this.leaveOnlineRoom(true);
+          return;
         }
-        this.beat.stop();
-        this.stopArenaLoop();
-        this.stopBattleMic();
-        this.bgMode = 'neutral';
-        const prevBtn = document.getElementById('previewBeatBtn');
-        if (prevBtn) prevBtn.textContent = '▶ Превью';
-        const waitBeatBtn = document.getElementById('onlineWaitBeatBtn');
-        if (waitBeatBtn) waitBeatBtn.textContent = '▶ Послушать бит';
-        this.showScreen('screenSetup');
-        if (this.battle.needsRhymeRefresh) {
-          this.battle.needsRhymeRefresh = false;
-          this.refreshRhymeSets(false);
-          this.toast('Слова и рифмы автоматически обновлены!', 'ok');
-        }
+        this.abortToSetup();
       },
 
       abortToSetup() {
         if (this.online.active) {
           this.leaveOnlineRoom(true);
-        } else {
-          this.goHome();
+          return;
+        }
+        this.beat.stop();
+        this.stopArenaLoop();
+        this.stopBattleMic().catch(() => {});
+        if (this.lineRecorder.isRecording) {
+          this.lineRecorder.stop().catch(() => {});
+          this.activeLineRecIdx = -1;
+        }
+        const prevBtn = document.getElementById('previewBeatBtn');
+        if (prevBtn) prevBtn.textContent = '▶ Превью';
+        this.bgMode = 'neutral';
+        this.showScreen('screenSetup');
+        if (this.battle.needsRhymeRefresh) {
+          this.battle.needsRhymeRefresh = false;
+          this.refreshRhymeSets(false);
+          this.toast('Новые скрытые рифмы готовы для следующего баттла!', 'info');
         }
       },
 
+      // -----------------------------------------------------------------------
+      // НАСТРОЙКИ ЛОББИ И БИТМЕЙКЕР
+      // -----------------------------------------------------------------------
       setMode(mode) {
-        this.cfg.mode = (mode === 'pvp' || mode === 'online') ? mode : 'bot';
-        document.getElementById('modeBotBtn')?.classList.toggle('active', this.cfg.mode === 'bot');
-        document.getElementById('modePvpBtn')?.classList.toggle('active', this.cfg.mode === 'pvp');
-        document.getElementById('modeOnlineBtn')?.classList.toggle('active', this.cfg.mode === 'online');
+        this.cfg.mode = mode;
+        document.getElementById('modeBotBtn')?.classList.toggle('active', mode === 'bot');
+        document.getElementById('modePvpBtn')?.classList.toggle('active', mode === 'pvp');
+        document.getElementById('modeOnlineBtn')?.classList.toggle('active', mode === 'online');
 
-        const p1Lbl = document.getElementById('p1NameLabel');
-        if (p1Lbl) p1Lbl.textContent = this.cfg.mode === 'online' ? 'Ваш ник' : 'Игрок 1';
-
-        document.getElementById('p2NameBox')?.classList.toggle('hidden', this.cfg.mode !== 'pvp');
-        document.getElementById('firstTurnBox')?.classList.toggle('hidden', this.cfg.mode !== 'bot');
-        document.getElementById('botDiffBox')?.classList.toggle('hidden', this.cfg.mode !== 'bot');
-        document.getElementById('onlineLobbyBox')?.classList.toggle('hidden', this.cfg.mode !== 'online');
-
+        const p1Label = document.getElementById('p1NameLabel');
+        const p2Box = document.getElementById('p2NameBox');
+        const firstBox = document.getElementById('firstTurnBox');
+        const botBox = document.getElementById('botDiffBox');
+        const onlineBox = document.getElementById('onlineLobbyBox');
         const mainBtn = document.getElementById('startBattleMainBtn');
-        if (mainBtn) {
-          mainBtn.textContent = this.cfg.mode === 'online'
-            ? '⚡ СОЗДАТЬ ОНЛАЙН-КОМНАТУ →'
-            : 'НАЧАТЬ БАТТЛ →';
+
+        if (mode === 'bot') {
+          if (p1Label) p1Label.textContent = 'Игрок 1';
+          p2Box?.classList.add('hidden');
+          firstBox?.classList.remove('hidden');
+          botBox?.classList.remove('hidden');
+          onlineBox?.classList.add('hidden');
+          this.cfg.p2Name = 'КРИО-БОТ AI';
+          if (mainBtn) mainBtn.textContent = 'НАЧАТЬ БАТТЛ →';
+        } else if (mode === 'pvp') {
+          if (p1Label) p1Label.textContent = 'Игрок 1';
+          p2Box?.classList.remove('hidden');
+          firstBox?.classList.add('hidden');
+          botBox?.classList.add('hidden');
+          onlineBox?.classList.add('hidden');
+          this.cfg.firstTurn = 'p1';
+          if (mainBtn) mainBtn.textContent = 'НАЧАТЬ БАТТЛ →';
+        } else {
+          if (p1Label) p1Label.textContent = 'Ваш ник в онлайне';
+          p2Box?.classList.add('hidden');
+          firstBox?.classList.add('hidden');
+          botBox?.classList.add('hidden');
+          onlineBox?.classList.remove('hidden');
+          if (mainBtn) mainBtn.textContent = '⚡ СОЗДАТЬ КОМНАТУ →';
         }
       },
 
       setFirstTurn(who) {
-        this.cfg.firstTurn = who;
-        document.querySelectorAll('[data-first]').forEach(b => b.classList.toggle('active', b.dataset.first === who));
+        this.cfg.firstTurn = who === 'p2' ? 'p2' : 'p1';
+        document.querySelectorAll('[data-first]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.first === this.cfg.firstTurn);
+        });
       },
 
       setBotDiff(diff) {
         this.cfg.botDiff = diff;
-        document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('active', b.dataset.diff === diff));
+        document.querySelectorAll('[data-diff]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.diff === diff);
+        });
+      },
+
+      onLineCountChange() {
+        const sel = document.getElementById('linesSelect');
+        this.cfg.totalLines = Number(sel?.value || 8);
+        this.refreshRhymeSets(false);
       },
 
       setLeadInRows(n) {
         this.cfg.leadInRows = Number(n) === 2 ? 2 : 1;
-        document.querySelectorAll('[data-lead]').forEach(b => b.classList.toggle('active-coral', Number(b.dataset.lead) === this.cfg.leadInRows));
-      },
-
-      onLineCountChange() {
-        this.cfg.totalLines = Number(document.getElementById('linesSelect').value) || 8;
-        this.refreshRhymeSets(false);
+        document.querySelectorAll('[data-lead]').forEach(btn => {
+          btn.classList.toggle('active-coral', Number(btn.dataset.lead) === this.cfg.leadInRows);
+        });
       },
 
       onHarshToggle(checked) {
@@ -2720,34 +2809,44 @@
       },
 
       onBeatChange() {
-        const val = document.getElementById('beatSelect').value;
-        document.getElementById('customBeatBox').classList.toggle('hidden', val !== 'custom');
-        if (val !== 'custom') {
+        const sel = document.getElementById('beatSelect');
+        const val = sel?.value || 'boombap';
+        const customBox = document.getElementById('customBeatBox');
+        if (val === 'custom') {
+          customBox?.classList.remove('hidden');
+          this.beat.preset = 'custom';
+        } else {
+          customBox?.classList.add('hidden');
           this.beat.setPreset(val);
-          document.getElementById('setupBpmSlider').value = this.beat.bpm;
-          document.getElementById('setupBpmVal').textContent = this.beat.bpm;
+          this.setBpm(this.beat.bpm);
         }
       },
 
-      onUploadAudio(ev) {
-        const file = ev.target.files?.[0];
+      onUploadAudio(event) {
+        const file = event?.target?.files?.[0];
         if (!file) return;
         this.beat.loadCustomFile(file);
-        document.getElementById('customBeatName').textContent = `Загружен: ${file.name}`;
-        this.toast(`Аудиофайл «${file.name}» загружен`, 'ok');
+        const nameEl = document.getElementById('customBeatName');
+        if (nameEl) nameEl.textContent = `Файл: ${file.name}`;
+        this.toast(`Загружен бит: ${file.name}`, 'ok');
       },
 
-      setBpm(v) {
-        this.beat.setBpm(v);
-        document.getElementById('setupBpmVal').textContent = this.beat.bpm;
-        const daw = document.getElementById('dawBpm');
-        if (daw) daw.textContent = `${this.beat.bpm} BPM`;
+      setBpm(val) {
+        const bpm = Math.max(70, Math.min(160, Math.round(Number(val) || 92)));
+        this.beat.setBpm(bpm);
+        const sv = document.getElementById('setupBpmVal');
+        const sl = document.getElementById('setupBpmSlider');
+        const dl = document.getElementById('dawBpm');
+        if (sv) sv.textContent = String(bpm);
+        if (sl) sl.value = String(bpm);
+        if (dl) dl.textContent = `${bpm} BPM`;
       },
 
-      setVolume(v) {
-        const pct = Math.max(0, Math.min(100, Number(v) || 0));
+      setVolume(val) {
+        const pct = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
         this.beat.setVolume(pct / 100);
-        document.getElementById('setupVolVal').textContent = `${pct}%`;
+        const el = document.getElementById('setupVolVal');
+        if (el) el.textContent = `${pct}%`;
       },
 
       tapTempo() {
@@ -2756,11 +2855,13 @@
         this.tapTimes.push(now);
         if (this.tapTimes.length >= 2) {
           let sum = 0;
-          for (let i = 1; i < this.tapTimes.length; i++) sum += this.tapTimes[i] - this.tapTimes[i - 1];
+          for (let i = 1; i < this.tapTimes.length; i++) {
+            sum += this.tapTimes[i] - this.tapTimes[i - 1];
+          }
           const avgMs = sum / (this.tapTimes.length - 1);
-          const bpm = Math.max(70, Math.min(160, Math.round(60000 / avgMs)));
-          document.getElementById('setupBpmSlider').value = bpm;
-          this.setBpm(bpm);
+          if (avgMs > 250) {
+            this.setBpm(60000 / avgMs);
+          }
         }
       },
 
@@ -2768,134 +2869,123 @@
         const btn = document.getElementById('previewBeatBtn');
         if (this.beat.isPlaying) {
           this.beat.stop();
-          btn.textContent = '▶ Превью';
+          if (btn) btn.textContent = '▶ Превью';
         } else {
           this.beat.start(true);
-          btn.textContent = '■ Стоп';
+          if (btn) btn.textContent = '■ Стоп';
         }
       },
 
       // -----------------------------------------------------------------------
-      // РИФМ-БЛОКИ (СЕКРЕТНЫЕ БЕЗ СПОЙЛЕРОВ, НЕПОВТОРЯЮЩАЯСЯ КОЛОДА)
+      // ГЕНЕРАЦИЯ И СКРЫТЫЙ ПРЕВЬЮ РИФМ-БЛОКОВ
       // -----------------------------------------------------------------------
-      shuffleArray(arr) {
-        const out = [...arr];
-        for (let i = out.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [out[i], out[j]] = [out[j], out[i]];
+      pickLocalBlocks(count, excludeLabels = []) {
+        const availPool = RHYME_FAMILIES.filter(f => !excludeLabels.includes(f.label));
+        const unused = availPool.filter(f => !this.usedRhymeLabels.includes(f.label));
+        let source = unused.length >= count ? unused : availPool;
+        if (unused.length < count) {
+          this.usedRhymeLabels = [];
         }
-        return out;
-      },
-
-      sampleFamilyWords(family, allowHarsh = false) {
-        const cleanPool = this.shuffleArray(family.words || []);
-        const harshPool = (allowHarsh && Array.isArray(family.harsh) && family.harsh.length)
-          ? this.shuffleArray(family.harsh)
-          : [];
-
-        const picked = [];
-        // Умеренно подмешиваем 1 жёсткое/матерное слово (примерно в ~55% блоков с таким пулом)
-        if (harshPool.length && Math.random() < 0.55) {
-          picked.push(harshPool[0]);
-        }
-
-        for (const w of cleanPool) {
-          if (picked.length >= 4) break;
-          if (!picked.includes(w)) picked.push(w);
-        }
-        for (const w of harshPool) {
-          if (picked.length >= 4) break;
-          if (!picked.includes(w)) picked.push(w);
-        }
-
-        return this.shuffleArray(picked.slice(0, 4));
-      },
-
-      pickLocalBlocks(numBlocks, excludeLabels = []) {
-        const harsh = !!this.cfg.harshJudge;
-        const excluded = new Set(excludeLabels);
-        const recent = new Set(this.usedRhymeLabels || []);
-
-        // Сначала берём рифм-семейства, которые ещё не попадались в прошлых раундах
-        let pool = RHYME_FAMILIES.filter(f => !excluded.has(f.label) && !recent.has(f.label));
-        if (pool.length < numBlocks) {
-          // Колода почти закончилась — сбрасываем историю, но не повторяем последние 6 блоков
-          const keepRecent = new Set((this.usedRhymeLabels || []).slice(-6));
-          this.usedRhymeLabels = [...keepRecent];
-          pool = RHYME_FAMILIES.filter(f => !excluded.has(f.label) && !keepRecent.has(f.label));
-          if (pool.length < numBlocks) {
-            pool = RHYME_FAMILIES.filter(f => !excluded.has(f.label));
+        const pickedFamilies = this.shuffleArray(source).slice(0, count);
+        const result = [];
+        pickedFamilies.forEach((fam, idx) => {
+          this.usedRhymeLabels.push(fam.label);
+          let wordsPool = [...fam.words];
+          const chosen = [];
+          const useHarsh = this.cfg.harshJudge && Array.isArray(fam.harsh) && fam.harsh.length > 0 && Math.random() < 0.45;
+          if (useHarsh) {
+            const hWord = fam.harsh[Math.floor(Math.random() * fam.harsh.length)];
+            chosen.push(hWord);
           }
-        }
-
-        const chosen = this.shuffleArray(pool).slice(0, numBlocks);
-        chosen.forEach(f => {
-          if (!this.usedRhymeLabels.includes(f.label)) this.usedRhymeLabels.push(f.label);
+          const rest = this.shuffleArray(wordsPool).slice(0, 4 - chosen.length);
+          const finalWords = this.shuffleArray([...chosen, ...rest]).slice(0, 4);
+          result.push({
+            label: fam.label,
+            themeIdx: idx % BLOCK_THEMES.length,
+            words: finalWords
+          });
         });
-
-        return chosen.map((f, i) => ({
-          label: f.label,
-          words: this.sampleFamilyWords(f, harsh),
-          themeIdx: i % BLOCK_THEMES.length
-        }));
+        // Если нужно больше блоков, чем доступно в пуле (защита)
+        while (result.length < count) {
+          const fam = RHYME_FAMILIES[result.length % RHYME_FAMILIES.length];
+          result.push({
+            label: fam.label,
+            themeIdx: result.length % BLOCK_THEMES.length,
+            words: this.shuffleArray(fam.words).slice(0, 4)
+          });
+        }
+        return result;
       },
 
-      async refreshRhymeSets(useAiIfAvailable = false) {
+      async refreshRhymeSets(tryAi = false) {
+        const sharedEl = document.getElementById('sharedRhymesToggle');
+        if (sharedEl) this.cfg.sharedRhymes = sharedEl.checked;
+        const linesEl = document.getElementById('linesSelect');
+        if (linesEl) this.cfg.totalLines = Number(linesEl.value || 8);
+
         const numBlocks = Math.max(1, Math.floor((this.cfg.totalLines || 8) / 4));
-        const shared = !!document.getElementById('sharedRhymesToggle')?.checked;
-        this.cfg.sharedRhymes = shared;
-        this.cfg.harshJudge = !!document.getElementById('harshJudgeToggle')?.checked;
         const btn = document.getElementById('newRhymesBtn');
-        if (btn && useAiIfAvailable) { btn.disabled = true; btn.textContent = '⏳ Подбираем...'; }
 
-        let p1Blocks = null;
-        let p2Blocks = null;
-
-        if (useAiIfAvailable && !this.ai.demoMode && this.ai.apiKey.trim()) {
+        let aiBlocks = null;
+        if (tryAi && !this.ai.demoMode && this.ai.apiKey.trim()) {
+          if (btn) { btn.disabled = true; btn.textContent = '⏳ ИИ подбирает рифмы...'; }
           try {
             const topic = (document.getElementById('battleTopicInput')?.value || '').trim();
-            const needCount = shared ? numBlocks : numBlocks * 2;
-            const aiBlocks = await this.generateAiRhymeBlocks(needCount, topic);
-            if (aiBlocks && aiBlocks.length >= needCount) {
-              p1Blocks = aiBlocks.slice(0, numBlocks).map((b, i) => ({ ...b, themeIdx: i % BLOCK_THEMES.length }));
-              p2Blocks = shared
-                ? p1Blocks.map(b => ({ ...b, words: [...b.words] }))
-                : aiBlocks.slice(numBlocks, numBlocks * 2).map((b, i) => ({ ...b, themeIdx: i % BLOCK_THEMES.length }));
+            const needCount = this.cfg.sharedRhymes ? numBlocks : numBlocks * 2;
+            aiBlocks = await this.generateAiRhymeBlocks(needCount, topic);
+            if (aiBlocks && aiBlocks.length >= numBlocks) {
+              aiBlocks = aiBlocks.map((b, i) => ({
+                label: b.label,
+                themeIdx: i % BLOCK_THEMES.length,
+                words: b.words
+              }));
+              this.toast('ИИ сгенерировал свежие скрытые рифм-блоки!', 'ok');
+            } else {
+              aiBlocks = null;
             }
-          } catch (e) {
-            this.toast('ИИ не вернул рифмы — взяты проверенные из базы', 'warn');
+          } catch (err) {
+            this.toast(`ИИ-рифмы недоступны (${err.message}) — взяты из локальной базы`, 'warn');
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '↻ Перемешать скрытые рифмы'; }
           }
         }
 
-        if (!p1Blocks) {
-          p1Blocks = this.pickLocalBlocks(numBlocks);
-          p2Blocks = shared
-            ? p1Blocks.map(b => ({ ...b, words: [...b.words] }))
-            : this.pickLocalBlocks(numBlocks, p1Blocks.map(b => b.label));
+        if (aiBlocks) {
+          this.battle.p1Blocks = aiBlocks.slice(0, numBlocks);
+          if (this.cfg.sharedRhymes) {
+            this.battle.p2Blocks = this.battle.p1Blocks.map(b => ({ ...b, words: [...b.words] }));
+          } else if (aiBlocks.length >= numBlocks * 2) {
+            this.battle.p2Blocks = aiBlocks.slice(numBlocks, numBlocks * 2).map((b, i) => ({ ...b, themeIdx: i % BLOCK_THEMES.length }));
+          } else {
+            this.battle.p2Blocks = this.pickLocalBlocks(numBlocks, this.battle.p1Blocks.map(b => b.label));
+          }
+        } else {
+          this.battle.p1Blocks = this.pickLocalBlocks(numBlocks);
+          this.battle.p2Blocks = this.cfg.sharedRhymes
+            ? this.battle.p1Blocks.map(b => ({ ...b, words: [...b.words] }))
+            : this.pickLocalBlocks(numBlocks, this.battle.p1Blocks.map(b => b.label));
         }
 
-        this.battle.p1Blocks = p1Blocks;
-        this.battle.p2Blocks = p2Blocks;
         this.renderRhymePreview();
-        if (btn) { btn.disabled = false; btn.textContent = '↻ Перемешать скрытые рифмы'; }
-        if (useAiIfAvailable) this.toast('Скрытые рифм-блоки обновлены!', 'ok');
       },
 
       renderRhymePreview() {
         const strip = document.getElementById('rhymePreviewStrip');
         const tag = document.getElementById('rhymeModeTag');
         if (!strip) return;
-        const shared = this.cfg.sharedRhymes;
+        const numBlocks = this.battle.p1Blocks.length;
         if (tag) {
-          tag.textContent = shared ? 'ОБЩИЕ РИФМЫ • СКРЫТЫ ДО РАУНДА' : 'РАЗНЫЕ РИФМЫ • БЕЗ СПОЙЛЕРОВ';
+          tag.textContent = this.cfg.sharedRhymes
+            ? 'ОБЩИЕ РИФМЫ • СКРЫТЫ ДО РАУНДА'
+            : 'РАЗНЫЕ РИФМЫ • БЕЗ СПОЙЛЕРОВ';
         }
-        strip.innerHTML = this.battle.p1Blocks.map((b, idx) => {
-          const th = BLOCK_THEMES[idx % BLOCK_THEMES.length];
+        strip.innerHTML = Array.from({ length: numBlocks }, (_, i) => {
+          const th = BLOCK_THEMES[i % BLOCK_THEMES.length];
           return `
-            <div class="rhyme-block-chip" style="border-color:${th.color}44;">
+            <div class="rhyme-block-chip" style="border-color:${th.color}55;">
               <div class="rhyme-block-chip-head" style="color:${th.color};">
-                <span>БЛОК ${idx + 1} (4 СТРОКИ)</span>
-                <span>🔒 ЗАСЕКРЕЧЕНО</span>
+                <span>БЛОК ${i + 1} (4 строки)</span>
+                <span>🔒 СКРЫТО</span>
               </div>
               <div class="rhyme-block-words">
                 <span class="secret-pill">🔒 ???</span>
@@ -2909,32 +2999,36 @@
       },
 
       // -----------------------------------------------------------------------
-      // СТАРТ БАТТЛА И ЧЕРЕДОВАНИЕ БЛОКОВ (P1 Б1 -> P2 Б1 -> P1 Б2 -> P2 Б2)
+      // БОЕВОЙ ДВИЖОК: ЧЕРЕДОВАНИЕ БЛОКОВ И FL-STUDIO 4-CELL СЕТКА
       // -----------------------------------------------------------------------
-      async startBattle() {
-        if (this.cfg.mode === 'online') {
-          await this.createOnlineRoom();
+      startBattle() {
+        if (this.cfg.mode === 'online' && !this.online.active) {
+          this.createOnlineRoom();
           return;
         }
         this.beat.stop();
         const prevBtn = document.getElementById('previewBeatBtn');
         if (prevBtn) prevBtn.textContent = '▶ Превью';
 
-        this.cfg.p1Name = (document.getElementById('p1NameInput').value || 'ИГРОК 1').trim().toUpperCase();
+        this.cfg.p1Name = (document.getElementById('p1NameInput')?.value || 'ИГРОК 1').trim().toUpperCase();
         this.cfg.p2Name = this.cfg.mode === 'bot'
           ? 'КРИО-БОТ AI'
-          : (document.getElementById('p2NameInput').value || 'ИГРОК 2').trim().toUpperCase();
+          : (document.getElementById('p2NameInput')?.value || 'ИГРОК 2').trim().toUpperCase();
         this.cfg.blindMode = !!document.getElementById('blindModeToggle')?.checked;
         this.cfg.harshJudge = !!document.getElementById('harshJudgeToggle')?.checked;
+        this.cfg.sharedRhymes = !!document.getElementById('sharedRhymesToggle')?.checked;
 
         const numBlocks = Math.max(1, Math.floor((this.cfg.totalLines || 8) / 4));
-        if (this.battle.needsRhymeRefresh || !this.battle.p1Blocks.length || this.battle.p1Blocks.length !== numBlocks) {
+        if (this.battle.needsRhymeRefresh || this.battle.p1Blocks.length !== numBlocks) {
           this.battle.needsRhymeRefresh = false;
-          await this.refreshRhymeSets(false);
+          this.battle.p1Blocks = this.pickLocalBlocks(numBlocks);
+          this.battle.p2Blocks = this.cfg.sharedRhymes
+            ? this.battle.p1Blocks.map(b => ({ ...b, words: [...b.words] }))
+            : this.pickLocalBlocks(numBlocks, this.battle.p1Blocks.map(b => b.label));
+          this.renderRhymePreview();
         }
-        this.battle.needsRhymeRefresh = true;
 
-        // Инициализируем пустой массив всех строк для обоих участников
+        // Инициализация пустых строчек
         this.battle.capturedLines = { p1: [], p2: [] };
         ['p1', 'p2'].forEach(pk => {
           const blocks = pk === 'p1' ? this.battle.p1Blocks : this.battle.p2Blocks;
@@ -2952,7 +3046,7 @@
           });
         });
 
-        // Расписание с чередованием блоков
+        // Чередование блоков: первый → второй → первый → второй...
         const first = (this.cfg.mode === 'bot' && this.cfg.firstTurn === 'p2') ? 'p2' : 'p1';
         const second = first === 'p1' ? 'p2' : 'p1';
         this.battle.turnSchedule = [];
@@ -2962,196 +3056,327 @@
         }
         this.battle.turnIdx = 0;
         this.battle.lastVerdict = null;
+        this.bgMode = 'neutral';
 
-        const step = this.battle.turnSchedule[0];
-        await this.beginTurn(step.player, step.blockIdx);
+        const firstTurn = this.battle.turnSchedule[0];
+        this.beginTurn(firstTurn.player, firstTurn.blockIdx);
       },
 
       async beginTurn(playerKey, blockIdx) {
+        this.beat.stop();
+        this.stopArenaLoop();
+        await this.stopBattleMic();
+
         this.battle.activeTurn = playerKey;
         this.battle.activeBlockIdx = blockIdx;
         this.battle.finishedTurn = false;
-        this.battle.needsRhymeRefresh = true;
         this.battle.lastBeatIndex = -1;
         this.battle.botScript = [];
         this.lastTurnClip = null;
         this.trail = [];
         this.sparks = [];
         this.ripples = [];
+        this.micLastRowIdx = blockIdx * 4;
 
         const isBot = (this.cfg.mode === 'bot' && playerKey === 'p2');
         const blocks = playerKey === 'p1' ? this.battle.p1Blocks : this.battle.p2Blocks;
-        const totalBlocks = blocks.length;
-        const blk = blocks[blockIdx];
-        const performerName = playerKey === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
+        const blk = blocks[blockIdx] || { label: '-РИФМА', themeIdx: 0, words: ['бит', 'хит', 'щит', 'лимит'] };
+        const numBlocks = blocks.length;
+        const activeName = playerKey === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
 
-        // Строим активные строки сетки: leadInRows + 4 строки текущего блока
+        // Формируем строки раунда: обратный отсчёт + 4 строки блока
         const rows = [];
         for (let i = 0; i < this.cfg.leadInRows; i++) {
-          rows.push({ isLeadIn: true, leadIdx: i });
+          rows.push({ isLeadIn: true, lineIdx: -1, text: '', rhymeWord: '', themeIdx: blk.themeIdx, revealed: false, cells: [], rowEl: null });
         }
-        blk.words.forEach((word, wIdx) => {
+        for (let i = 0; i < 4; i++) {
+          const lineIdx = blockIdx * 4 + i;
           rows.push({
             isLeadIn: false,
-            lineIdx: blockIdx * 4 + wIdx,
-            blockIdx,
-            blockLabel: blk.label,
+            lineIdx,
+            lineInBlock: i,
+            rhymeWord: blk.words[i] || '',
             themeIdx: blk.themeIdx,
-            rhymeWord: word
+            revealed: !this.cfg.blindMode || isBot,
+            cells: [],
+            rowEl: null
           });
-        });
+        }
         this.battle.activeRows = rows;
 
-        // Обновляем HUD арены
-        this.showScreen('screenArena');
-        document.getElementById('dawBpm').textContent = `${this.beat.bpm} BPM`;
-        document.getElementById('dawClock').textContent = '0:00:00';
-        const perfEl = document.getElementById('dawPerformer');
-        perfEl.textContent = `${performerName} • БЛОК ${blockIdx + 1}/${totalBlocks}`;
-        perfEl.classList.toggle('bot', isBot);
+        // Обновляем DAW-панель
+        const dawBpm = document.getElementById('dawBpm');
+        const dawBlock = document.getElementById('dawBlockBadge');
+        const dawPerf = document.getElementById('dawPerformer');
+        const stagePrompt = document.getElementById('stagePromptText');
+        const capLeft = document.getElementById('captionLeft');
+        const capRight = document.getElementById('captionRight');
+        const capText = document.getElementById('captionText');
+        const manualRow = document.getElementById('arenaManualInputRow');
+        const micBtn = document.getElementById('arenaMicBtn');
+        const micCfgBtn = document.getElementById('arenaMicCfgBtn');
+        const hpTip = document.getElementById('arenaHeadphoneTip');
+        const finishBtn = document.getElementById('arenaFinishBtn');
+        const ppBtn = document.getElementById('arenaPlayPauseBtn');
 
-        const blockBadge = document.getElementById('dawBlockBadge');
-        blockBadge.textContent = this.cfg.blindMode && !isBot
-          ? `БЛОК ${blockIdx + 1}/${totalBlocks} • 🔒 ВСЛЕПУЮ`
-          : `БЛОК ${blockIdx + 1}/${totalBlocks} • ${blk.label}`;
-
-        document.getElementById('stagePromptText').textContent = isBot
-          ? `🤖 ${performerName} отвечает (Блок ${blockIdx + 1}/${totalBlocks}) — только текст`
-          : `🎤 ${performerName} — зачитай блок ${blockIdx + 1}/${totalBlocks} под бит`;
-
-        document.getElementById('captionLeft').textContent = isBot ? 'ИИ-БОТ (БЕЗ ОЗВУЧКИ)' : 'МИКРОФОН / ТЕКСТ';
-        document.getElementById('captionRight').textContent = `БЛОК ${blockIdx + 1}/${totalBlocks} • СТРОКА 1 / 4`;
-        document.getElementById('arenaManualInputRow').classList.toggle('hidden', isBot);
-        document.getElementById('arenaMicBtn').classList.toggle('hidden', isBot);
-        document.getElementById('arenaMicCfgBtn').classList.toggle('hidden', isBot);
-        document.getElementById('arenaHeadphoneTip').classList.toggle('hidden', isBot);
-        document.getElementById('arenaFinishBtn').textContent = isBot ? 'Пропустить к тексту бота →' : 'Стоп и расшифровать →';
-        document.getElementById('arenaPlayPauseBtn').textContent = '⏸ Пауза';
-        document.getElementById('arenaQuickInput').value = '';
-        this.updateArenaSttBadge();
-
-        this.renderGridDOM(isBot);
-        this.resizeBallCanvas();
-        this.scrollGridToRow(0, true);
+        if (dawBpm) dawBpm.textContent = `${this.beat.bpm} BPM`;
+        if (dawBlock) dawBlock.textContent = `БЛОК ${blockIdx + 1}/${numBlocks} • ${blk.label}`;
+        if (dawPerf) {
+          dawPerf.textContent = isBot ? 'КРИО-БОТ AI (ТЕКСТ)' : activeName;
+          dawPerf.classList.toggle('bot', isBot);
+        }
+        if (stagePrompt) {
+          stagePrompt.textContent = isBot ? 'бот читает (только текст)' : 'зачитай под бит';
+        }
+        if (capLeft) capLeft.textContent = isBot ? 'ХОД БОТА (БЕЗ ОЗВУЧКИ)' : 'МИКРОФОН / ТЕКСТ';
+        if (capRight) capRight.textContent = `БЛОК ${blockIdx + 1}/${numBlocks}`;
+        if (ppBtn) ppBtn.textContent = '⏸ Пауза';
 
         if (isBot) {
-          document.getElementById('captionText').innerHTML =
-            '<span style="color:var(--gold)">🤖 Бот придумывает дерзкий ответ на твои строчки...</span>';
-          this.battle.botScript = await this.generateBotBlockScript(blk, blockIdx);
-          // Сохраняем готовый текст бота в capturedLines
-          for (let i = 0; i < 4; i++) {
-            const gIdx = blockIdx * 4 + i;
-            if (this.battle.capturedLines.p2[gIdx] && this.battle.botScript[i]) {
-              this.battle.capturedLines.p2[gIdx].text = this.battle.botScript[i].fullText;
-            }
-          }
-          document.getElementById('captionText').innerHTML =
-            '<span class="placeholder">Бот выдаёт панчи по ячейкам строго в такт биту...</span>';
+          manualRow?.classList.add('hidden');
+          micBtn?.classList.add('hidden');
+          micCfgBtn?.classList.add('hidden');
+          hpTip?.classList.add('hidden');
+          if (finishBtn) finishBtn.textContent = 'Пропустить →';
+          if (capText) capText.innerHTML = '<span class="placeholder">🤖 Бот готовит ответные панчи на этот блок (строго текстом)...</span>';
         } else {
-          document.getElementById('captionText').innerHTML =
-            '<span class="placeholder">Нажмите «🎙️ Запись голоса» или вводите строчку ниже под прыгающий шарик...</span>';
+          manualRow?.classList.remove('hidden');
+          micBtn?.classList.remove('hidden');
+          micCfgBtn?.classList.remove('hidden');
+          hpTip?.classList.remove('hidden');
+          const quickInp = document.getElementById('arenaQuickInput');
+          if (quickInp) quickInp.value = '';
+          if (finishBtn) finishBtn.textContent = 'Стоп и расшифровать →';
+          if (capText) capText.innerHTML = '<span class="placeholder">Нажмите «🎙️ Запись голоса» или вводите текст строчки ниже под прыгающий шарик...</span>';
+          this.updateArenaSttBadge();
+        }
+
+        this.showScreen('screenArena');
+        this.renderGridDOM();
+        this.resizeBallCanvas();
+
+        if (isBot) {
+          const generatedLines = await this.generateBotBlockText(blockIdx, blk);
+          this.battle.botScript = generatedLines.map((fullLine, idx) => ({
+            full: fullLine,
+            cells: this.splitLineInto4Cells(fullLine, blk.words[idx] || '')
+          }));
+          // Сразу сохраняем только если пользователь пропустит позже; во время анимации раскрываем по ячейкам
+          if (!document.getElementById('screenArena').classList.contains('active')) return;
         }
 
         this.beat.start(true);
         this.startArenaLoop();
       },
 
-      renderGridDOM(isBot = false) {
-        const container = document.getElementById('gridRows');
-        const rows = this.battle.activeRows;
-        const firstReal = rows.find(r => !r.isLeadIn);
-        const th = BLOCK_THEMES[(firstReal?.themeIdx || 0) % BLOCK_THEMES.length];
-        const totalBlocks = Math.max(1, this.battle.p1Blocks.length);
-        const blind = this.cfg.blindMode && !isBot;
-        let html = '';
-
-        rows.forEach((row, idx) => {
-          if (!row.isLeadIn && idx === this.cfg.leadInRows) {
-            const labelTxt = blind
-              ? `БЛОК ${row.blockIdx + 1}/${totalBlocks} • 🔒 СКРЫТАЯ РИФМА`
-              : `БЛОК ${row.blockIdx + 1}/${totalBlocks} • ${row.blockLabel}`;
-            html += `
-              <div class="block-divider" style="color:${th.color};">
-                <span id="blockDivLabel">${this.escapeHtml(labelTxt)}</span>
-                <span class="block-divider-line"></span>
-              </div>
-            `;
-          }
-
-          if (row.isLeadIn) {
-            html += `
-              <div class="grid-row row-future" id="grow_${idx}">
-                <div class="grid-cell countin-cell" id="gc_${idx}_0"><span class="cell-dot"></span></div>
-                <div class="grid-cell countin-cell" id="gc_${idx}_1"><span class="cell-dot"></span></div>
-                <div class="grid-cell countin-cell" id="gc_${idx}_2"><span class="cell-dot"></span></div>
-                <div class="grid-cell countin-cell" id="gc_${idx}_3"><span style="font-family:var(--font-mono);font-size:10px;color:#64748b;">ОТСЧЁТ</span></div>
-              </div>
-            `;
-          } else {
-            const lockedClass = blind ? 'rhyme-locked' : '';
-            const wordText = blind ? '🔒 ???' : this.escapeHtml(row.rhymeWord);
-            html += `
-              <div class="grid-row row-future" id="grow_${idx}">
-                <div class="grid-cell" id="gc_${idx}_0"><span class="cell-dot"></span></div>
-                <div class="grid-cell" id="gc_${idx}_1"><span class="cell-dot"></span></div>
-                <div class="grid-cell" id="gc_${idx}_2"><span class="cell-dot"></span></div>
-                <div class="grid-cell rhyme-cell theme-${row.themeIdx} ${lockedClass}" id="rc_${idx}" data-revealed="${blind ? '0' : '1'}">${wordText}</div>
-              </div>
-            `;
-          }
+      splitLineInto4Cells(line, rhymeWord) {
+        const clean = String(line || '').trim();
+        if (!clean) return ['', '', '', rhymeWord || ''];
+        const words = clean.split(/\s+/).filter(Boolean);
+        if (words.length <= 1) return ['', '', '', words[0] || rhymeWord || ''];
+        const last = words.pop();
+        const c0 = [];
+        const c1 = [];
+        const c2 = [];
+        words.forEach((w, i) => {
+          const bucket = Math.floor((i / words.length) * 3);
+          if (bucket === 0) c0.push(w);
+          else if (bucket === 1) c1.push(w);
+          else c2.push(w);
         });
-
-        container.innerHTML = html;
+        return [c0.join(' '), c1.join(' '), c2.join(' '), last];
       },
 
-      unlockRowRhyme(rowIdx) {
-        const row = this.battle.activeRows[rowIdx];
-        if (!row || row.isLeadIn) return;
-        const el = document.getElementById(`rc_${rowIdx}`);
-        if (!el || el.dataset.revealed === '1') return;
-        el.dataset.revealed = '1';
-        el.classList.remove('rhyme-locked');
-        el.classList.add('rhyme-just-revealed');
-        el.textContent = row.rhymeWord;
-        const divLbl = document.getElementById('blockDivLabel');
-        const totalBlocks = Math.max(1, this.battle.p1Blocks.length);
-        if (divLbl) divLbl.textContent = `БЛОК ${row.blockIdx + 1}/${totalBlocks} • ${row.blockLabel}`;
-        const badge = document.getElementById('dawBlockBadge');
-        if (badge) badge.textContent = `БЛОК ${row.blockIdx + 1}/${totalBlocks} • ${row.blockLabel}`;
+      async generateBotBlockText(blockIdx, blk) {
+        const oppLines = (this.battle.capturedLines.p1 || []).filter(l => (l.text || '').trim());
+        if (!this.ai.demoMode && this.ai.apiKey.trim()) {
+          try {
+            const harsh = this.cfg.harshJudge;
+            const diffStyle = this.cfg.botDiff === 'rookie'
+              ? 'уровень новичка (просто, но в тему)'
+              : (this.cfg.botDiff === 'cryo'
+                ? 'легенда уличного андеграунд-баттла (острые образы, двойные смыслы, флипы)'
+                : 'крепкий баттл-MC (связный наезд и ирония)');
+            const oppCtx = oppLines.length
+              ? `Прошлые строчки соперника (${this.cfg.p1Name}) — обязательно подцепи, выверни или отшутись хотя бы от одной:\n` +
+                oppLines.slice(-4).map((l, i) => `${i + 1}. ${l.text}`).join('\n')
+              : `Это открывающий раунд против ${this.cfg.p1Name}.`;
+            const tone = harsh
+              ? 'Жёсткий уличный баттл 18+: можно дерзко оскорблять флоу/строчки соперника и умеренно материться, но НЕ пиши бессмыслицу ради рифмы!'
+              : 'Дерзкий баттл-рэп без мата.';
+            const prompt = `Напиши РОВНО 4 строчки для рэп-баттла на русском (${diffStyle}).
+${tone}
+${oppCtx}
+КРИТИЧЕСКИ ВАЖНО:
+- Каждая из 4 строк ОБЯЗАТЕЛЬНО должна заканчиваться ровно своим словом из списка:
+  1) ${blk.words[0]}
+  2) ${blk.words[1]}
+  3) ${blk.words[2]}
+  4) ${blk.words[3]}
+- Строки должны образовывать СВЯЗНЫЙ куплет со смыслом, без «воды»!
+- Верни ТОЛЬКО JSON-массив из 4 строк: ["строка 1","строка 2","строка 3","строка 4"]`;
+            const res = await this.callAiText(prompt, { maxTokens: 450, jsonMode: false, temperature: 0.85 });
+            const arr = this.extractJson(res.text);
+            if (Array.isArray(arr) && arr.length >= 4) {
+              return arr.slice(0, 4).map((s, i) => {
+                let txt = String(s || '').trim();
+                const target = (blk.words[i] || '').toLowerCase();
+                if (target && !txt.toLowerCase().replace(/[.,!?;:»"]+$/, '').endsWith(target)) {
+                  txt = `${txt} ${blk.words[i]}`;
+                }
+                return txt;
+              });
+            }
+          } catch (e) {
+            // тихо переходим на локальный текст бота
+          }
+        }
+        return this.buildLocalBotBlock(blockIdx, blk, oppLines);
       },
 
-      scrollGridToRow(rowIdx, instant = false) {
-        const vp = document.getElementById('gridViewport');
-        const wrap = document.getElementById('gridRows');
-        const rowEl = document.getElementById(`grow_${rowIdx}`);
-        if (!vp || !wrap || !rowEl) return;
-        const targetOffset = rowEl.offsetTop - vp.clientHeight * 0.36;
-        const clamped = Math.max(0, targetOffset);
-        wrap.style.transition = instant ? 'none' : 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
-        wrap.style.transform = `translate3d(0, ${-clamped}px, 0)`;
+      buildLocalBotBlock(_blockIdx, blk, oppLines) {
+        const diffKey = this.cfg.botDiff || 'street';
+        const fam = RHYME_FAMILIES.find(f => f.label === blk.label);
+        if (fam && fam.bot) {
+          const preset = fam.bot[diffKey] || fam.bot.street || fam.bot.cryo;
+          if (preset && preset.length >= 4) {
+            const wordsMatch = blk.words.every((w, i) => (preset[i]?.[3] || '').toLowerCase() === w.toLowerCase());
+            if (wordsMatch) return preset.map(row => row.join(' '));
+          }
+        }
+
+        // Извлекаем заметное слово соперника для живого флипа в первой строке
+        let flipSnippet = '';
+        if (oppLines.length) {
+          const lastOpp = oppLines[oppLines.length - 1].text || '';
+          const toks = lastOpp.split(/\s+/).map(w => w.replace(/[^а-яa-zё-]/gi, '')).filter(w => w.length >= 4);
+          if (toks.length) flipSnippet = toks[Math.floor(toks.length / 2)].toLowerCase();
+        }
+
+        const harsh = this.cfg.harshJudge;
+        const openers = flipSnippet
+          ? [
+              `Ты тут вякнул про «${flipSnippet}» — для меня это лёгкий`,
+              `Ты нёс пургу про «${flipSnippet}», но по факту это твой`,
+              `После слова «${flipSnippet}» вся арена видит твой`
+            ]
+          : (harsh
+            ? [
+                'Ты вышел на этот бит, чтобы слиться — поймай мой',
+                'Твои потуги смешат весь зал, тебе не светит',
+                'У тебя в голове сквозняк, лови под рёбра жёсткий'
+              ]
+            : [
+                'Я выхожу на этот квадрат, забираю в руки',
+                'Твой флоу заметно проседает, впереди мой чёткий',
+                'Слушай внимательно этот такт — сейчас решает'
+              ]);
+        const mids1 = harsh
+          ? [
+              'Ты обтекаешь от каждого панча, твой уровень — полный',
+              'Я перережу твою болтовню, оставлю на микро лишь',
+              'Пока ты мнёшься ради рифмы, в строках бьёт мой'
+            ]
+          : [
+              'В моих строках плотный смысл, а не просто пустой',
+              'Я держу ледяной темп, закрывая каждый твой',
+              'Без лишних пауз и воды я дожимаю этот'
+            ];
+        const mids2 = harsh
+          ? [
+              'Признайся честно сам себе: на фоне меня ты просто',
+              'Даже диктофон не выдержал бы эту дичь и выдал',
+              'Я разбираю твои наброски в пыль, оставляя один'
+            ]
+          : [
+              'Пока ты ищешь оправдания, бит уже диктует свой',
+              'Ты пытался задеть меня, но сам попал в очередной',
+              'Две связки подряд — и ты теряешь собственный'
+            ];
+        const closers = harsh
+          ? [
+              'Закрой свой рот и уйди в тень — ты уже обосран в',
+              'За этот раунд тебя закатали в лёд — финальный мой',
+              'Финальный гвоздь в твой куплет, арена ставит тебе'
+            ]
+          : [
+              'Четвёртой строкой ставлю точку — это абсолютный',
+              'Холодный расчёт закрывает раунд, перед тобой мой',
+              'Я забираю этот блок всухую — вот и весь'
+            ];
+
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        return [
+          `${pick(openers)} ${blk.words[0]}`,
+          `${pick(mids1)} ${blk.words[1]}`,
+          `${pick(mids2)} ${blk.words[2]}`,
+          `${pick(closers)} ${blk.words[3]}`
+        ];
+      },
+
+      renderGridDOM() {
+        const container = document.getElementById('gridRows');
+        if (!container) return;
+        container.innerHTML = '';
+        container.style.transform = 'translateY(0px)';
+
+        const th = BLOCK_THEMES[(this.battle.activeRows.find(r => !r.isLeadIn)?.themeIdx || 0) % BLOCK_THEMES.length];
+        const blkInfo = this.battle.capturedLines[this.battle.activeTurn]?.[this.battle.activeBlockIdx * 4];
+        const dividerText = `БЛОК ${this.battle.activeBlockIdx + 1} • ${this.cfg.blindMode && this.battle.activeTurn !== 'p2' ? 'ВСЛЕПУЮ' : (blkInfo?.blockLabel || '')}`;
+
+        let addedDivider = false;
+        this.battle.activeRows.forEach((rowObj, rIdx) => {
+          if (!rowObj.isLeadIn && !addedDivider) {
+            addedDivider = true;
+            const div = document.createElement('div');
+            div.className = 'block-divider';
+            div.style.color = th.color;
+            div.innerHTML = `<span>${this.escapeHtml(dividerText)}</span><span class="block-divider-line"></span>`;
+            container.appendChild(div);
+          }
+
+          const rowEl = document.createElement('div');
+          rowEl.className = `grid-row ${rIdx === 0 ? 'row-current' : 'row-future'}`;
+          rowObj.rowEl = rowEl;
+          rowObj.cells = [];
+
+          for (let c = 0; c < 4; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'grid-cell';
+            if (rowObj.isLeadIn) {
+              cell.classList.add('countin-cell');
+              cell.innerHTML = `<span class="cell-dot"></span>`;
+            } else if (c === 3) {
+              cell.classList.add('rhyme-cell', `theme-${rowObj.themeIdx % BLOCK_THEMES.length}`);
+              if (rowObj.revealed) {
+                cell.textContent = rowObj.rhymeWord;
+              } else {
+                cell.classList.add('rhyme-locked');
+                cell.textContent = '🔒 ???';
+              }
+            } else {
+              cell.innerHTML = `<span class="cell-dot"></span>`;
+            }
+            rowEl.appendChild(cell);
+            rowObj.cells.push(cell);
+          }
+          container.appendChild(rowEl);
+        });
       },
 
       resizeBallCanvas() {
         const canvas = document.getElementById('ballCanvas');
         const frame = document.querySelector('.grid-frame');
         if (!canvas || !frame) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = frame.clientWidth;
-        const h = frame.clientHeight;
-        if (w <= 0 || h <= 0) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = frame.clientWidth || 600;
+        const h = frame.clientHeight || 360;
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
+        canvas.style.width = `${w}px`;
+        canvas.style.height = `${h}px`;
         const ctx = canvas.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      },
-
-      startArenaLoop() {
-        this.stopArenaLoop();
-        const tick = () => {
-          this.rafId = requestAnimationFrame(tick);
-          this.updateArenaFrame();
-        };
-        this.rafId = requestAnimationFrame(tick);
+        if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       },
 
       stopArenaLoop() {
@@ -3161,255 +3386,254 @@
         }
       },
 
-      getCellAnchor(rowIdx, colIdx) {
-        const frame = document.querySelector('.grid-frame');
-        if (!frame) return null;
-        const cellId = colIdx === 3
-          ? (this.battle.activeRows[rowIdx]?.isLeadIn ? `gc_${rowIdx}_3` : `rc_${rowIdx}`)
-          : `gc_${rowIdx}_${colIdx}`;
-        const cell = document.getElementById(cellId);
-        if (!cell) return null;
-        const fr = frame.getBoundingClientRect();
-        const cr = cell.getBoundingClientRect();
+      getCellCenterInFrame(rowIdx, colIdx, frameRect) {
+        const rows = this.battle.activeRows;
+        const r = Math.max(0, Math.min(rows.length - 1, rowIdx));
+        const c = Math.max(0, Math.min(3, colIdx));
+        const el = rows[r]?.cells?.[c];
+        if (!el) return null;
+        const rect = el.getBoundingClientRect();
         return {
-          x: cr.left - fr.left + cr.width / 2,
-          y: cr.top - fr.top + 8,
-          cy: cr.top - fr.top + cr.height / 2,
-          w: cr.width,
-          h: cr.height
+          x: rect.left - frameRect.left + rect.width / 2,
+          y: rect.top - frameRect.top + rect.height / 2
         };
       },
 
-      updateArenaFrame() {
-        const rows = this.battle.activeRows;
-        if (!rows.length) return;
-
-        // Обновляем DAW-часы
-        const sec = this.beat.getElapsedSec();
-        const mins = Math.floor(sec / 60);
-        const secs = Math.floor(sec % 60);
-        const cs = Math.floor((sec * 100) % 100);
-        document.getElementById('dawClock').textContent =
-          `${mins}:${String(secs).padStart(2, '0')}:${String(cs).padStart(2, '0')}`;
-
-        const totalBeats = rows.length * 4;
-        const beatFloat = this.beat.getBeatFloat();
-
-        // Конец текущего блока (4 строки)
-        if (beatFloat >= totalBeats && !this.battle.finishedTurn) {
-          this.battle.finishedTurn = true;
-          this.finishTurnToReview();
-          return;
-        }
-
-        const clampedBeat = Math.max(0, Math.min(totalBeats - 0.0001, beatFloat));
-        const beatIndex = Math.floor(clampedBeat);
-        const frac = clampedBeat - beatIndex;
-        const rowIdx = Math.floor(beatIndex / 4);
-        const colIdx = beatIndex % 4;
-
-        // Обработка перехода на новый удар
-        if (beatIndex !== this.battle.lastBeatIndex) {
-          this.onBeatStep(beatIndex, rowIdx, colIdx);
-          this.battle.lastBeatIndex = beatIndex;
-        }
-
-        // Отрисовка шарика, кометного следа и искр на ballCanvas
-        this.renderBallCanvas(rowIdx, colIdx, frac, beatIndex, totalBeats);
-      },
-
-      onBeatStep(beatIndex, rowIdx, colIdx) {
-        const rows = this.battle.activeRows;
-        const row = rows[rowIdx];
+      startArenaLoop() {
+        this.stopArenaLoop();
+        const canvas = document.getElementById('ballCanvas');
+        const frame = document.querySelector('.grid-frame');
+        const viewport = document.getElementById('gridViewport');
+        const rowsWrap = document.getElementById('gridRows');
+        if (!canvas || !frame || !viewport || !rowsWrap) return;
+        const ctx = canvas.getContext('2d');
+        const totalBeats = this.battle.activeRows.length * 4;
         const isBot = (this.cfg.mode === 'bot' && this.battle.activeTurn === 'p2');
+        let currentScrollY = 0;
 
-        // LED-индикаторы 1-2-3-4
-        for (let i = 0; i < 4; i++) {
-          const led = document.getElementById(`led${i}`);
-          if (!led) continue;
-          led.classList.remove('lit', 'lit-rhyme');
-          if (i === colIdx) led.classList.add(colIdx === 3 ? 'lit-rhyme' : 'lit');
-        }
-
-        // Состояния строк (past / current / future)
-        rows.forEach((r, idx) => {
-          const el = document.getElementById(`grow_${idx}`);
-          if (!el) return;
-          el.classList.toggle('row-past', idx < rowIdx);
-          el.classList.toggle('row-current', idx === rowIdx);
-          el.classList.toggle('row-future', idx > rowIdx);
-        });
-
-        if (colIdx === 0) {
-          this.scrollGridToRow(rowIdx, false);
-          if (row && !row.isLeadIn) {
-            const lineNum = (row.lineIdx % 4) + 1;
-            const totalBlocks = Math.max(1, this.battle.p1Blocks.length);
-            document.getElementById('captionRight').textContent =
-              `БЛОК ${row.blockIdx + 1}/${totalBlocks} • СТРОКА ${lineNum} / 4`;
-            this.micLastRowIdx = row.lineIdx;
-            this.micGraceUntil = performance.now() + 700;
+        const tick = () => {
+          this.rafId = requestAnimationFrame(tick);
+          if (!document.getElementById('screenArena').classList.contains('active')) {
+            this.stopArenaLoop();
+            return;
           }
-        }
 
-        // Режим «Вслепую»: открываем целевое слово за 2 удара до начала строки
-        if (this.cfg.blindMode && !isBot) {
-          if (colIdx >= 2 && rows[rowIdx + 1] && !rows[rowIdx + 1].isLeadIn) {
-            this.unlockRowRhyme(rowIdx + 1);
+          const elapsed = this.beat.getElapsedSec();
+          const mins = Math.floor(elapsed / 60);
+          const secs = Math.floor(elapsed % 60);
+          const hs = Math.floor((elapsed % 1) * 100);
+          const clockEl = document.getElementById('dawClock');
+          if (clockEl) {
+            clockEl.textContent = `${mins}:${String(secs).padStart(2, '0')}:${String(hs).padStart(2, '0')}`;
           }
-          if (row && !row.isLeadIn) {
-            this.unlockRowRhyme(rowIdx);
+
+          const beatFloat = this.beat.getBeatFloat();
+          if (beatFloat >= totalBeats) {
+            this.finishTurnToReview();
+            return;
           }
-        }
 
-        // Подсветка ячейки удара
-        document.querySelectorAll('.grid-cell.cell-hit').forEach(el => el.classList.remove('cell-hit'));
-        document.querySelectorAll('.grid-cell.rhyme-flare').forEach(el => el.classList.remove('rhyme-flare'));
+          const beatIdx = Math.max(0, Math.floor(beatFloat));
+          const frac = beatFloat - beatIdx;
+          const currRowIdx = Math.min(this.battle.activeRows.length - 1, Math.floor(beatIdx / 4));
+          const colIdx = beatIdx % 4;
+          const currRow = this.battle.activeRows[currRowIdx];
 
-        if (colIdx === 3 && row && !row.isLeadIn) {
-          const rEl = document.getElementById(`rc_${rowIdx}`);
-          if (rEl) rEl.classList.add('rhyme-flare');
-          const anchor = this.getCellAnchor(rowIdx, 3);
-          const th = BLOCK_THEMES[(row.themeIdx || 0) % BLOCK_THEMES.length];
-          if (anchor) this.spawnRhymeSparks(anchor.x, anchor.cy, th.spark);
-        } else {
-          const cEl = document.getElementById(`gc_${rowIdx}_${colIdx}`);
-          if (cEl) cEl.classList.add('cell-hit');
-        }
+          // Автопрокрутка сетки к текущей строке
+          if (currRow?.rowEl) {
+            const targetCenter = (viewport.clientHeight || 340) * 0.42;
+            const rowCenter = currRow.rowEl.offsetTop + currRow.rowEl.offsetHeight / 2;
+            const desiredScroll = Math.min(0, targetCenter - rowCenter);
+            currentScrollY += (desiredScroll - currentScrollY) * 0.14;
+            rowsWrap.style.transform = `translateY(${currentScrollY.toFixed(1)}px)`;
+          }
 
-        // Раскрытие слов бота по ячейкам (строго текст, без озвучки)
-        if (isBot && row && !row.isLeadIn) {
-          const localIdx = row.lineIdx % 4;
-          const scriptRow = this.battle.botScript[localIdx];
-          if (scriptRow && colIdx < 3) {
-            const cell = document.getElementById(`gc_${rowIdx}_${colIdx}`);
-            const chunk = scriptRow.cells[colIdx] || '';
-            if (cell && chunk) {
-              cell.classList.add('has-word');
-              cell.innerHTML = `<span class="cell-word">${this.escapeHtml(chunk)}</span>`;
+          // Снятие замка со скрытой рифмы за 2 удара до начала строки
+          this.battle.activeRows.forEach((rObj, rI) => {
+            if (!rObj.isLeadIn && !rObj.revealed && beatFloat >= rI * 4 - 2) {
+              rObj.revealed = true;
+              const rc = rObj.cells[3];
+              if (rc) {
+                rc.classList.remove('rhyme-locked');
+                rc.classList.add('rhyme-just-revealed');
+                rc.textContent = rObj.rhymeWord;
+              }
+            }
+            if (rObj.rowEl) {
+              rObj.rowEl.classList.toggle('row-past', rI < currRowIdx);
+              rObj.rowEl.classList.toggle('row-current', rI === currRowIdx);
+              rObj.rowEl.classList.toggle('row-future', rI > currRowIdx);
+            }
+          });
+
+          // Событие нового удара (beat)
+          if (beatIdx !== this.battle.lastBeatIndex) {
+            this.battle.lastBeatIndex = beatIdx;
+
+            // Обновляем LED-индикаторы 1-2-3-4
+            for (let l = 0; l < 4; l++) {
+              const led = document.getElementById(`led${l}`);
+              if (!led) continue;
+              led.classList.remove('lit', 'lit-rhyme');
+              if (l === colIdx) led.classList.add(colIdx === 3 ? 'lit-rhyme' : 'lit');
+            }
+
+            // Подсветка ячейки
+            document.querySelectorAll('.grid-cell.cell-hit').forEach(el => el.classList.remove('cell-hit'));
+            document.querySelectorAll('.grid-cell.rhyme-flare').forEach(el => el.classList.remove('rhyme-flare'));
+            const activeCell = currRow?.cells?.[colIdx];
+            if (activeCell) {
+              activeCell.classList.add('cell-hit');
+              if (colIdx === 3 && !currRow.isLeadIn) {
+                activeCell.classList.add('rhyme-flare');
+              }
+            }
+
+            const capRight = document.getElementById('captionRight');
+            if (capRight) {
+              capRight.textContent = currRow?.isLeadIn
+                ? `ОТСЧЁТ • ${beatIdx + 1} / ${this.cfg.leadInRows * 4}`
+                : `СТРОКА ${(currRow?.lineInBlock || 0) + 1} / 4`;
+            }
+
+            // Запоминаем активную строку для захвата Web Speech
+            if (currRow && !currRow.isLeadIn) {
+              if (this.micLastRowIdx !== currRow.lineIdx) {
+                this.micGraceUntil = performance.now() + 900;
+                this.micLastRowIdx = currRow.lineIdx;
+              }
+            }
+
+            // Постепенный вывод слов бота прямо в ячейках (строго текстом, без озвучки!)
+            if (isBot && currRow && !currRow.isLeadIn) {
+              const bItem = this.battle.botScript[currRow.lineInBlock];
+              if (bItem) {
+                const cellTxt = bItem.cells[colIdx] || '';
+                if (activeCell && colIdx < 3 && cellTxt) {
+                  activeCell.classList.add('has-word');
+                  activeCell.innerHTML = `<span class="cell-word">${this.escapeHtml(cellTxt)}</span>`;
+                }
+                const cap = document.getElementById('captionText');
+                if (cap) {
+                  cap.textContent = bItem.cells.slice(0, colIdx + 1).filter(Boolean).join(' ');
+                }
+                const arr = this.battle.capturedLines.p2;
+                if (arr && arr[currRow.lineIdx] && colIdx === 3) {
+                  arr[currRow.lineIdx].text = bItem.full;
+                }
+              }
+            }
+
+            // Искры и волна на 4-й рифмованной ячейке
+            if (colIdx === 3 && currRow && !currRow.isLeadIn) {
+              const fr = frame.getBoundingClientRect();
+              const pt = this.getCellCenterInFrame(currRowIdx, 3, fr);
+              if (pt) {
+                const th = BLOCK_THEMES[(currRow.themeIdx || 0) % BLOCK_THEMES.length];
+                this.ripples.push({ x: pt.x, y: pt.y, r: 8, a: 0.9, color: th.spark });
+                for (let s = 0; s < 14; s++) {
+                  const ang = (Math.PI * 2 * s) / 14 + Math.random() * 0.25;
+                  const spd = 1.6 + Math.random() * 3.4;
+                  this.sparks.push({ x: pt.x, y: pt.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.8, life: 1, color: th.spark });
+                }
+              }
             }
           }
-          if (scriptRow) {
-            const partial = scriptRow.cells.slice(0, colIdx + 1).filter(Boolean).join(' ');
-            document.getElementById('captionText').innerHTML =
-              `<span style="color:#fde68a">🤖 ${this.escapeHtml(partial)}</span>`;
+
+          // Отрисовка параболического шарика, кометного следа и частиц
+          const w = frame.clientWidth || 600;
+          const h = frame.clientHeight || 360;
+          ctx.clearRect(0, 0, w, h);
+
+          const fr = frame.getBoundingClientRect();
+          const pA = this.getCellCenterInFrame(currRowIdx, colIdx, fr);
+          const nextBeat = Math.min(totalBeats - 1, beatIdx + 1);
+          const nextRowIdx = Math.floor(nextBeat / 4);
+          const nextColIdx = nextBeat % 4;
+          const pB = this.getCellCenterInFrame(nextRowIdx, nextColIdx, fr) || pA;
+
+          if (pA && pB) {
+            const x = pA.x + (pB.x - pA.x) * frac;
+            const baseY = pA.y + (pB.y - pA.y) * frac;
+            const arcH = nextColIdx === 0 ? 58 : 42;
+            const y = baseY - Math.sin(frac * Math.PI) * arcH;
+
+            this.trail.push({ x, y });
+            if (this.trail.length > 18) this.trail.shift();
+
+            // Кометный след
+            for (let i = 1; i < this.trail.length; i++) {
+              const t0 = this.trail[i - 1];
+              const t1 = this.trail[i];
+              const ratio = i / this.trail.length;
+              ctx.beginPath();
+              ctx.moveTo(t0.x, t0.y);
+              ctx.lineTo(t1.x, t1.y);
+              ctx.strokeStyle = `rgba(251, 191, 36, ${ratio * 0.55})`;
+              ctx.lineWidth = ratio * 9;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+            }
+
+            // Сам шарик
+            const rad = 11.5;
+            const grad = ctx.createRadialGradient(x - 3.5, y - 3.5, 2, x, y, rad);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.45, '#fde68a');
+            grad.addColorStop(1, '#f97316');
+            ctx.save();
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 18;
+            ctx.beginPath();
+            ctx.arc(x, y, rad, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.restore();
           }
-        }
-      },
 
-      spawnRhymeSparks(x, y, color) {
-        this.ripples.push({ x, y, r: 8, maxR: 56, alpha: 0.9, color });
-        for (let i = 0; i < 16; i++) {
-          const ang = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.35;
-          const spd = 1.8 + Math.random() * 4.2;
-          this.sparks.push({
-            x, y,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 1.2,
-            r: 2 + Math.random() * 2.5,
-            alpha: 1,
-            color
+          // Кольцевые волны
+          this.ripples = this.ripples.filter(rp => {
+            rp.r += 2.6;
+            rp.a -= 0.032;
+            if (rp.a <= 0) return false;
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            ctx.strokeStyle = rp.color;
+            ctx.globalAlpha = Math.max(0, rp.a);
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            return true;
           });
-        }
-      },
 
-      renderBallCanvas(rowIdx, colIdx, frac, beatIndex, totalBeats) {
-        const canvas = document.getElementById('ballCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        const frame = document.querySelector('.grid-frame');
-        const w = frame.clientWidth;
-        const h = frame.clientHeight;
-        ctx.clearRect(0, 0, w, h);
+          // Искры
+          this.sparks = this.sparks.filter(sp => {
+            sp.x += sp.vx;
+            sp.y += sp.vy;
+            sp.vy += 0.14;
+            sp.life -= 0.04;
+            if (sp.life <= 0) return false;
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, 2.5 * sp.life, 0, Math.PI * 2);
+            ctx.fillStyle = sp.color;
+            ctx.globalAlpha = Math.max(0, sp.life);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            return true;
+          });
+        };
 
-        // Волны и искры
-        for (let i = this.ripples.length - 1; i >= 0; i--) {
-          const rp = this.ripples[i];
-          rp.r += 2.4;
-          rp.alpha -= 0.045;
-          if (rp.alpha <= 0) { this.ripples.splice(i, 1); continue; }
-          ctx.beginPath();
-          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-          ctx.strokeStyle = rp.color;
-          ctx.globalAlpha = rp.alpha;
-          ctx.lineWidth = 2.2;
-          ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-
-        for (let i = this.sparks.length - 1; i >= 0; i--) {
-          const sp = this.sparks[i];
-          sp.x += sp.vx;
-          sp.y += sp.vy;
-          sp.vy += 0.14;
-          sp.alpha -= 0.035;
-          if (sp.alpha <= 0) { this.sparks.splice(i, 1); continue; }
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-          ctx.fillStyle = sp.color;
-          ctx.globalAlpha = sp.alpha;
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-
-        // Позиция шарика (парабола от текущей ячейки к следующей)
-        const curr = this.getCellAnchor(rowIdx, colIdx);
-        if (!curr) return;
-        const nextBeat = Math.min(totalBeats - 1, beatIndex + 1);
-        const nextRow = Math.floor(nextBeat / 4);
-        const nextCol = nextBeat % 4;
-        const next = this.getCellAnchor(nextRow, nextCol) || curr;
-
-        const isLineWrap = nextRow > rowIdx;
-        const bx = curr.x + (next.x - curr.x) * frac;
-        const arcHeight = isLineWrap ? 54 : 38;
-        const by = curr.y + (next.y - curr.y) * frac - Math.sin(Math.PI * frac) * arcHeight;
-
-        this.trail.push({ x: bx, y: by });
-        if (this.trail.length > 16) this.trail.shift();
-
-        // Кометный след
-        for (let i = 1; i < this.trail.length; i++) {
-          const t0 = this.trail[i - 1];
-          const t1 = this.trail[i];
-          const k = i / this.trail.length;
-          ctx.beginPath();
-          ctx.moveTo(t0.x, t0.y);
-          ctx.lineTo(t1.x, t1.y);
-          ctx.strokeStyle = `rgba(251, 191, 36, ${k * 0.65})`;
-          ctx.lineWidth = Math.max(1.5, k * 9);
-          ctx.lineCap = 'round';
-          ctx.stroke();
-        }
-
-        // Свечение и сам шарик
-        const glow = ctx.createRadialGradient(bx, by, 2, bx, by, 22);
-        glow.addColorStop(0, 'rgba(255, 247, 200, 0.95)');
-        glow.addColorStop(0.45, 'rgba(251, 191, 36, 0.65)');
-        glow.addColorStop(1, 'rgba(255, 107, 107, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(bx, by, 22, 0, Math.PI * 2);
-        ctx.fill();
-
-        const ballGrad = ctx.createRadialGradient(bx - 3, by - 3, 1.5, bx, by, 10);
-        ballGrad.addColorStop(0, '#ffffff');
-        ballGrad.addColorStop(0.4, '#fde68a');
-        ballGrad.addColorStop(1, '#f97316');
-        ctx.fillStyle = ballGrad;
-        ctx.beginPath();
-        ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
-        ctx.fill();
+        tick();
       },
 
       toggleBattlePlay() {
         const btn = document.getElementById('arenaPlayPauseBtn');
         if (this.beat.isPlaying) {
           this.beat.pause();
-          btn.textContent = '▶ Продолжить';
+          if (btn) btn.textContent = '▶ Продолжить';
         } else {
           this.beat.start(false);
-          btn.textContent = '⏸ Пауза';
+          if (btn) btn.textContent = '⏸ Пауза';
         }
       },
 
@@ -3419,350 +3643,273 @@
 
       submitArenaQuickInput() {
         const inp = document.getElementById('arenaQuickInput');
-        const txt = (inp.value || '').trim();
-        if (!txt) return;
+        const text = (inp?.value || '').trim();
+        if (!text) return;
+        inp.value = '';
         const currRowIdx = Math.floor(this.beat.getBeatFloat() / 4);
-        const rowObj = this.battle.activeRows[currRowIdx] || this.battle.activeRows.find(r => !r.isLeadIn);
-        const gIdx = (rowObj && !rowObj.isLeadIn) ? rowObj.lineIdx : (this.battle.activeBlockIdx * 4);
+        const rowObj = this.battle.activeRows[currRowIdx];
+        const start = this.battle.activeBlockIdx * 4;
+        let gIdx = (rowObj && !rowObj.isLeadIn) ? rowObj.lineIdx : start;
         const arr = this.battle.capturedLines[this.battle.activeTurn];
-        if (arr && arr[gIdx]) {
-          arr[gIdx].text = txt;
-          document.getElementById('captionText').textContent = txt;
-          inp.value = '';
-          this.toast(`Сохранено в строку #${(gIdx % 4) + 1}`, 'ok');
+        if (!arr) return;
+        // Если текущая строка уже заполнена, сохраняем в первую пустую строку этого блока
+        if (arr[gIdx]?.text) {
+          for (let i = start; i < start + 4; i++) {
+            if (arr[i] && !arr[i].text) { gIdx = i; break; }
+          }
+        }
+        if (arr[gIdx]) {
+          arr[gIdx].text = text;
+          const cap = document.getElementById('captionText');
+          if (cap) cap.textContent = text;
+          this.toast(`Сохранено в строку ${(gIdx - start) + 1}`, 'ok');
         }
       },
 
       // -----------------------------------------------------------------------
-      // ЗАВЕРШЕНИЕ ХОДА -> ПРОВЕРКА БЛОКА ИЛИ РЕКАП БОТА
+      // ЭКРАН ПРОВЕРКИ И РАСШИФРОВКИ БЛОКА
       // -----------------------------------------------------------------------
       async finishTurnToReview() {
-        this.beat.stop();
+        if (this.battle.finishedTurn) return;
+        this.battle.finishedTurn = true;
         this.stopArenaLoop();
+        this.beat.stop();
+
         const clip = await this.stopBattleMic();
-        this.lastTurnClip = clip;
+        if (clip) this.lastTurnClip = clip;
 
         const pk = this.battle.activeTurn;
         const bIdx = this.battle.activeBlockIdx;
         const isBot = (this.cfg.mode === 'bot' && pk === 'p2');
-        const totalBlocks = Math.max(1, this.battle.p1Blocks.length);
-        const isLastTurn = (this.battle.turnIdx >= this.battle.turnSchedule.length - 1);
-        const performerName = pk === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
+        const start = bIdx * 4;
+        const numBlocks = Math.max(1, Math.floor((this.cfg.totalLines || 8) / 4));
+        const isLastTurn = this.battle.turnIdx + 1 >= this.battle.turnSchedule.length;
 
-        this.showScreen('screenReview');
+        // Если пользователь пропустил анимацию бота — дозаполняем оставшиеся строки его блока
+        if (isBot && this.battle.botScript.length >= 4) {
+          for (let i = 0; i < 4; i++) {
+            if (this.battle.capturedLines.p2[start + i] && !this.battle.capturedLines.p2[start + i].text) {
+              this.battle.capturedLines.p2[start + i].text = this.battle.botScript[i].full;
+            }
+          }
+        }
 
+        if (this.online.active) {
+          this.updateOnlineActiveStatus('reviewing');
+        }
+
+        const pName = pk === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
         document.getElementById('reviewSubTag').textContent = isBot
-          ? `🤖 ОТВЕТ БОТА — БЛОК ${bIdx + 1}/${totalBlocks} (ТОЛЬКО ТЕКСТ)`
-          : `🎤 ПРОВЕРКА БЛОКА ${bIdx + 1}/${totalBlocks}`;
-        document.getElementById('reviewTitle').textContent = performerName;
+          ? `ХОД БОТА • БЛОК ${bIdx + 1}/${numBlocks} (БЕЗ ОЗВУЧКИ)`
+          : `ПРОВЕРКА БЛОКА ${bIdx + 1}/${numBlocks}`;
+        document.getElementById('reviewTitle').textContent = pName;
         document.getElementById('reviewDesc').textContent = isBot
-          ? 'Прочитай выпады бота и жми кнопку дальше — ответь ему в следующем блоке!'
+          ? 'Прочитайте панчи бота ниже и нажмите кнопку, чтобы ответить своим следующим блоком!'
           : 'Прослушайте запись, перераспознайте блок нейросетью, перезапишите любую строку или исправьте текст вручную.';
 
-        document.getElementById('reviewRedoBtn').classList.toggle('hidden', isBot);
+        const redoBtn = document.getElementById('reviewRedoBtn');
         const confirmBtn = document.getElementById('reviewConfirmBtn');
-        if (this.online.active) {
-          confirmBtn.textContent = isLastTurn
-            ? '📤 Отправить и к Крио-судье ❄️ →'
-            : '📤 Отправить блок сопернику →';
-          this.updateOnlineActiveStatus('reviewing');
-        } else if (isLastTurn) {
-          confirmBtn.textContent = 'К вердикту Крио-судьи ❄️ →';
-        } else {
-          const nextStep = this.battle.turnSchedule[this.battle.turnIdx + 1];
-          const nextName = nextStep.player === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
-          confirmBtn.textContent = `Дальше: ${nextName} (Блок ${nextStep.blockIdx + 1}) →`;
+        if (redoBtn) redoBtn.classList.toggle('hidden', isBot);
+        if (confirmBtn) {
+          if (this.online.active) {
+            confirmBtn.textContent = isLastTurn ? 'Отправить и узнать вердикт →' : 'Отправить блок сопернику →';
+          } else if (isLastTurn) {
+            confirmBtn.textContent = 'Узнать вердикт (-100°C..+100°C) →';
+          } else {
+            confirmBtn.textContent = isBot ? 'Ответить своим блоком →' : 'Дальше →';
+          }
         }
 
         const audioBox = document.getElementById('reviewAudioBox');
-        const playerEl = document.getElementById('reviewAudioPlayer');
-        const warnEl = document.getElementById('reviewSilenceWarn');
-        warnEl.classList.add('hidden');
-
-        if (!isBot && clip) {
-          audioBox.classList.remove('hidden');
-          playerEl.src = clip.url;
-          this.renderReviewRows();
-          if (clip.isSilent) {
-            warnEl.classList.remove('hidden');
-            document.getElementById('reviewSttStatus').textContent = '⚠️ Записана тишина — проверьте микрофон';
+        const audioPlayer = document.getElementById('reviewAudioPlayer');
+        const silenceWarn = document.getElementById('reviewSilenceWarn');
+        silenceWarn?.classList.add('hidden');
+        if (!isBot && this.lastTurnClip) {
+          audioBox?.classList.remove('hidden');
+          if (audioPlayer) audioPlayer.src = this.lastTurnClip.url;
+          if (this.lastTurnClip.isSilent) {
+            silenceWarn?.classList.remove('hidden');
+            document.getElementById('reviewSttStatus').textContent = '⚠️ Обнаружена тишина в записи';
           } else {
-            await this.retranscribeCurrentTurn(false);
+            document.getElementById('reviewSttStatus').textContent =
+              `🎙️ Записано ${this.lastTurnClip.durationSec.toFixed(1)}с (${this.lastTurnClip.sizeKb} КБ)`;
           }
         } else {
-          audioBox.classList.add('hidden');
-          this.renderReviewRows();
+          audioBox?.classList.add('hidden');
+        }
+
+        this.renderReviewRows();
+        this.showScreen('screenReview');
+
+        if (!isBot && this.lastTurnClip && !this.lastTurnClip.isSilent) {
+          await this.retranscribeCurrentTurn(false);
         }
       },
 
       renderReviewRows() {
-        const list = document.getElementById('reviewList');
+        const listEl = document.getElementById('reviewList');
+        if (!listEl) return;
         const pk = this.battle.activeTurn;
         const bIdx = this.battle.activeBlockIdx;
-        const isBot = (this.cfg.mode === 'bot' && pk === 'p2');
-        const allLines = this.battle.capturedLines[pk] || [];
         const start = bIdx * 4;
-        const blockLines = allLines.slice(start, start + 4);
-        if (!blockLines.length) { list.innerHTML = ''; return; }
+        const isBot = (this.cfg.mode === 'bot' && pk === 'p2');
+        const blockLines = (this.battle.capturedLines[pk] || []).slice(start, start + 4);
+        const th = BLOCK_THEMES[(blockLines[0]?.themeIdx || 0) % BLOCK_THEMES.length];
 
-        const th = BLOCK_THEMES[(blockLines[0].themeIdx || 0) % BLOCK_THEMES.length];
-        let html = `<div class="review-block-title" style="color:${th.color};">БЛОК ${bIdx + 1} • РИФМА ${this.escapeHtml(blockLines[0].blockLabel)}</div>`;
-
-        blockLines.forEach((line, localIdx) => {
-          const globalIdx = start + localIdx;
-          if (isBot) {
-            html += `
-              <div class="bot-recap-row">
-                <span class="review-num">#${localIdx + 1}</span>
-                <div class="bot-recap-text">${this.escapeHtml(line.text || '—')}</div>
-                <span class="review-rhyme-pill" style="background:${th.grad};">${this.escapeHtml(line.rhymeWord)}</span>
-              </div>
-            `;
-          } else {
-            const isRec = this.activeLineRecIdx === globalIdx;
-            html += `
+        listEl.innerHTML = `<div class="review-block-title" style="color:${th.color};">БЛОК ${bIdx + 1} • ${this.escapeHtml(blockLines[0]?.blockLabel || '')}</div>` +
+          blockLines.map((ln, idx) => {
+            const globalIdx = start + idx;
+            if (isBot) {
+              return `
+                <div class="bot-recap-row">
+                  <span class="review-num">${idx + 1}.</span>
+                  <div class="bot-recap-text">${this.escapeHtml(ln.text || '(пусто)')}</div>
+                  <span class="review-rhyme-pill" style="background:${th.grad};">${this.escapeHtml(ln.rhymeWord)}</span>
+                </div>
+              `;
+            }
+            const isRec = this.lineRecorder.isRecording && this.activeLineRecIdx === globalIdx;
+            return `
               <div class="review-row">
-                <span class="review-num">#${localIdx + 1}</span>
-                <input class="input review-input" type="text"
-                  value="${this.escapeHtml(line.text)}"
-                  placeholder="Введите или надиктуйте строчку на рифму «${this.escapeHtml(line.rhymeWord)}»..."
-                  oninput="app.updateCapturedLine(${globalIdx}, this.value)" />
+                <span class="review-num">${idx + 1}.</span>
+                <input class="input review-input" type="text" value="${this.escapeHtml(ln.text)}"
+                  placeholder="Введите строчку на рифму «${this.escapeHtml(ln.rhymeWord)}»..."
+                  oninput="app.battle.capturedLines['${pk}'][${globalIdx}].text = this.value" />
                 <div class="review-row-actions">
-                  <button class="btn btn-sm ${isRec ? 'btn-active-mic' : ''}" onclick="app.toggleRecordSingleLine(${globalIdx})" title="Перезаписать строку голосом">
+                  <span class="review-rhyme-pill" style="background:${th.grad};">${this.escapeHtml(ln.rhymeWord)}</span>
+                  <button class="btn btn-sm ${isRec ? 'btn-active-mic' : ''}" onclick="app.toggleRecordSingleLine(${globalIdx})" title="Перезаписать эту строку">
                     ${isRec ? '■' : '🎙️'}
                   </button>
-                  <span class="review-rhyme-pill" style="background:${th.grad};">${this.escapeHtml(line.rhymeWord)}</span>
                 </div>
               </div>
             `;
+          }).join('');
+      },
+
+      splitTranscriptIntoBlockLines(transcript, rhymeWords) {
+        const clean = String(transcript || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!clean) return ['', '', '', ''];
+        const words = clean.split(' ').filter(Boolean);
+        const norm = (w) => String(w || '').toLowerCase().replace(/[^а-яa-zё-]/gi, '').replace(/ё/g, 'е');
+        const result = ['', '', '', ''];
+        let cursor = 0;
+
+        for (let lineIdx = 0; lineIdx < 3; lineIdx++) {
+          const target = norm(rhymeWords[lineIdx]);
+          let matchPos = -1;
+          if (target) {
+            for (let i = cursor; i < words.length; i++) {
+              const nw = norm(words[i]);
+              if (nw === target || (target.length >= 3 && nw.endsWith(target))) {
+                matchPos = i;
+                break;
+              }
+            }
           }
-        });
-
-        list.innerHTML = html;
-      },
-
-      updateCapturedLine(globalIdx, value) {
-        const arr = this.battle.capturedLines[this.battle.activeTurn];
-        if (arr && arr[globalIdx]) arr[globalIdx].text = value;
-      },
-
-      redoTurnUnderBeat() {
-        this.beginTurn(this.battle.activeTurn, this.battle.activeBlockIdx);
-      },
-
-      async confirmReview() {
-        if (this.lineRecorder.isRecording) {
-          this.activeLineRecIdx = -1;
-          await this.lineRecorder.stop().catch(() => {});
+          if (matchPos !== -1) {
+            result[lineIdx] = words.slice(cursor, matchPos + 1).join(' ');
+            cursor = matchPos + 1;
+          }
         }
-        if (this.online.active) {
-          await this.submitOnlineBlock();
-          return;
+        // Если рифмы нашлись не все — равномерно распределяем оставшиеся слова
+        const emptyCount = result.filter(r => !r).length;
+        if (emptyCount === 1 && !result[3]) {
+          result[3] = words.slice(cursor).join(' ');
+        } else if (cursor < words.length && emptyCount > 0) {
+          const remaining = words.slice(cursor);
+          const perLine = Math.ceil(remaining.length / emptyCount);
+          let pos = 0;
+          for (let i = 0; i < 4; i++) {
+            if (!result[i]) {
+              result[i] = remaining.slice(pos, pos + perLine).join(' ');
+              pos += perLine;
+            }
+          }
         }
-        this.battle.turnIdx++;
-        if (this.battle.turnIdx < this.battle.turnSchedule.length) {
-          const next = this.battle.turnSchedule[this.battle.turnIdx];
-          await this.beginTurn(next.player, next.blockIdx);
-        } else {
-          await this.evaluateBattle();
-        }
+        return result;
       },
 
       async retranscribeCurrentTurn(force = false) {
         if (!this.lastTurnClip) return;
         const statusEl = document.getElementById('reviewSttStatus');
-        const btn = document.getElementById('reviewRetranscribeBtn');
         const warnEl = document.getElementById('reviewSilenceWarn');
+        const btn = document.getElementById('reviewRetranscribeBtn');
         if (this.lastTurnClip.isSilent && !force) {
-          warnEl.classList.remove('hidden');
-          statusEl.textContent = '⚠️ Записана тишина — нажмите «Отправить всё равно» или перечитайте блок.';
+          warnEl?.classList.remove('hidden');
           return;
         }
-        warnEl.classList.add('hidden');
+        warnEl?.classList.add('hidden');
+        if (btn) btn.disabled = true;
+        if (statusEl) statusEl.textContent = `⏳ Нейросеть расшифровывает куплет (${this.getEffectiveSttEngine()})...`;
 
-        const pk = this.battle.activeTurn;
-        const bIdx = this.battle.activeBlockIdx;
-        const start = bIdx * 4;
-        const blockLines = (this.battle.capturedLines[pk] || []).slice(start, start + 4);
-        const rhymeWords = blockLines.map(l => l.rhymeWord);
-
-        btn.disabled = true;
-        statusEl.textContent = '⏳ Нейросеть расшифровывает твой блок...';
         try {
+          const pk = this.battle.activeTurn;
+          const start = this.battle.activeBlockIdx * 4;
+          const blockLines = (this.battle.capturedLines[pk] || []).slice(start, start + 4);
+          const rhymeWords = blockLines.map(l => l.rhymeWord);
+
           const res = await this.transcribeAudio(this.lastTurnClip, { rhymeWords });
-          const split = this.splitTranscriptIntoLines(res.text || '', rhymeWords);
-          split.forEach((txt, i) => {
-            if (txt && this.battle.capturedLines[pk][start + i]) {
-              this.battle.capturedLines[pk][start + i].text = txt;
-            }
-          });
-          this.renderReviewRows();
-          statusEl.textContent = `✅ Расшифровано (${res.engine}, ${res.ms} мс) — проверь и поправь при необходимости`;
-          this.toast('Куплет расшифрован нейросетью!', 'ok');
+          if (res.text) {
+            const split = this.splitTranscriptIntoBlockLines(res.text, rhymeWords);
+            split.forEach((txt, i) => {
+              if (this.battle.capturedLines[pk]?.[start + i] && txt) {
+                this.battle.capturedLines[pk][start + i].text = txt;
+              }
+            });
+            this.renderReviewRows();
+            if (statusEl) statusEl.textContent = `✅ Расшифровано (${res.engine}, ${res.ms} мс)`;
+            this.toast('Куплет расшифрован нейросетью!', 'ok');
+          } else {
+            if (statusEl) statusEl.textContent = '⚠️ Нейросеть вернула пустой текст — проверьте запись выше';
+          }
         } catch (err) {
-          statusEl.textContent = `❌ Ошибка STT: ${err.message}`;
+          if (statusEl) statusEl.textContent = `❌ Ошибка STT: ${err.message}`;
           this.toast(`Ошибка расшифровки: ${err.message}`, 'err');
         } finally {
-          btn.disabled = false;
+          if (btn) btn.disabled = false;
         }
       },
 
-      splitTranscriptIntoLines(rawText, rhymeWords) {
-        const clean = (rawText || '').replace(/\r/g, '').trim();
-        if (!clean) return rhymeWords.map(() => '');
-        const byNewline = clean.split('\n').map(s => s.trim()).filter(Boolean);
-        if (byNewline.length === rhymeWords.length) return byNewline;
-
-        // Попытка разбить поток слов по найденным целевым рифмам
-        const tokens = clean.split(/\s+/);
-        const out = [];
-        let cursor = 0;
-        for (let i = 0; i < rhymeWords.length; i++) {
-          const target = rhymeWords[i].toLowerCase().replace(/ё/g, 'е');
-          let foundIdx = -1;
-          for (let j = cursor; j < tokens.length; j++) {
-            const norm = tokens[j].toLowerCase().replace(/[^а-яa-zё]/gi, '').replace(/ё/g, 'е');
-            if (norm === target || (target.length >= 4 && norm.endsWith(target.slice(-3)))) {
-              foundIdx = j;
-              break;
-            }
-          }
-          if (foundIdx !== -1 && i < rhymeWords.length - 1) {
-            out.push(tokens.slice(cursor, foundIdx + 1).join(' '));
-            cursor = foundIdx + 1;
-          } else if (i === rhymeWords.length - 1) {
-            out.push(tokens.slice(cursor).join(' '));
-            cursor = tokens.length;
-          } else {
-            out.push('');
+      redoTurnUnderBeat() {
+        const pk = this.battle.activeTurn;
+        const start = this.battle.activeBlockIdx * 4;
+        for (let i = 0; i < 4; i++) {
+          if (this.battle.capturedLines[pk]?.[start + i]) {
+            this.battle.capturedLines[pk][start + i].text = '';
           }
         }
-        const filled = out.filter(Boolean).length;
-        if (filled >= Math.ceil(rhymeWords.length / 2)) return out;
-
-        // Запасное равномерное деление по словам
-        const chunk = Math.max(1, Math.ceil(tokens.length / rhymeWords.length));
-        return rhymeWords.map((_, i) => tokens.slice(i * chunk, (i + 1) * chunk).join(' '));
+        this.beginTurn(pk, this.battle.activeBlockIdx);
       },
 
-      // -----------------------------------------------------------------------
-      // АГРЕССИВНЫЙ ЖИВОЙ ИИ-БОТ (СТРОГО ТЕКСТ, БЕЗ ОЗВУЧКИ, С ФЛИПАМИ!)
-      // -----------------------------------------------------------------------
-      splitLineInto4Cells(lineText, rhymeWord) {
-        const clean = (lineText || '').trim().replace(/\s+/g, ' ');
-        const words = clean.split(' ').filter(Boolean);
-        if (words.length <= 1) return ['...', '...', '...', rhymeWord];
-        const lastRaw = words[words.length - 1];
-        const normLast = lastRaw.toLowerCase().replace(/[^а-яa-zё]/gi, '').replace(/ё/g, 'е');
-        const normTarget = rhymeWord.toLowerCase().replace(/ё/g, 'е');
-        const body = (normLast === normTarget || normLast.endsWith(normTarget.slice(-3)))
-          ? words.slice(0, -1)
-          : words;
-        const c1 = Math.max(1, Math.ceil(body.length / 3));
-        const c2 = Math.max(1, Math.ceil((body.length - c1) / 2));
-        return [
-          body.slice(0, c1).join(' ') || '...',
-          body.slice(c1, c1 + c2).join(' ') || '...',
-          body.slice(c1 + c2).join(' ') || '...',
-          rhymeWord
-        ];
-      },
-
-      async generateBotBlockScript(blk, blockIdx) {
-        const oppLines = (this.battle.capturedLines.p1 || [])
-          .filter(l => l.text && l.text.trim())
-          .slice(-4)
-          .map(l => `- «${l.text.trim()}» (рифма: ${l.rhymeWord})`);
-        const topic = (document.getElementById('battleTopicInput')?.value || '').trim();
-        const harsh = this.cfg.harshJudge;
-
-        if (!this.ai.demoMode && this.ai.apiKey.trim()) {
-          try {
-            const diffMap = {
-              rookie: 'начинающий дерзкий уличный рэпер, простые но колкие строчки',
-              street: 'злой андеграунд баттл-MC, жёсткие панчи, сарказм, флипы фраз соперника',
-              cryo: 'легенда баттл-рэпа, беспощадные двойные смыслы, унижение оппонента, ледяная точность'
-            };
-            const toneRule = harsh
-              ? 'Стиль: жёсткий уличный баттл-рэп 18+. Будь дерзким, колким, можешь стебать и грубо оскорблять соперника, допуская крепкие баттловые словечки (без ксенофобии/угроз жизни). НИКАКОЙ воды и бессмысленных фраз!'
-              : 'Стиль: жёсткий, но цензурный баттл-рэп. Острые панчи, сарказм, без воды.';
-            const prompt = `Ты — ${diffMap[this.cfg.botDiff] || diffMap.street}. Идёт рэп-баттл, Блок ${blockIdx + 1}.
-${toneRule}
-${topic ? `Тема баттла: ${topic}.` : ''}
-${oppLines.length ? `Вот что только что зачитал оппонент (${this.cfg.p1Name}) — ОБЯЗАТЕЛЬНО зацепись за его строчки или застеби его слабость:\n${oppLines.join('\n')}` : `Ты открываешь баттл против ${this.cfg.p1Name} — сразу задай жёсткое давление.`}
-
-Напиши ровно 4 короткие, ритмичные, ОСМЫСЛЕННЫЕ баттловые строчки (по 6–10 слов), каждая должна логично и органично заканчиваться строго на указанное слово:
-1) ... ${blk.words[0]}
-2) ... ${blk.words[1]}
-3) ... ${blk.words[2]}
-4) ... ${blk.words[3]}
-
-Верни ТОЛЬКО валидный JSON-массив из 4 строк без Markdown: ["строка 1", "строка 2", "строка 3", "строка 4"]`;
-
-            const res = await this.callAiText(prompt, { maxTokens: 520, jsonMode: false });
-            const arr = this.extractJson(res.text);
-            if (Array.isArray(arr) && arr.length >= 4) {
-              return blk.words.map((w, i) => {
-                const fullText = String(arr[i] || '').trim();
-                return { fullText, cells: this.splitLineInto4Cells(fullText, w) };
-              });
-            }
-          } catch (e) {
-            this.toast('ИИ-бот переключился на локальные панчи', 'warn');
-          }
+      async confirmReview() {
+        const player = document.getElementById('reviewAudioPlayer');
+        if (player) { try { player.pause(); } catch (e) {} }
+        if (this.lineRecorder.isRecording) {
+          await this.lineRecorder.stop().catch(() => {});
+          this.activeLineRecIdx = -1;
         }
+        if (this.online.active) {
+          await this.submitOnlineBlock();
+          return;
+        }
+        this.advanceTurnOrJudge();
+      },
 
-        // Локальный живой бот (если демо или ошибка API)
-        const fam = RHYME_FAMILIES.find(f => f.label === blk.label);
-        const oppSnippet = oppLines.length
-          ? (this.battle.capturedLines.p1.filter(l => l.text.trim()).slice(-1)[0]?.text || '').trim().split(' ').slice(0, 3).join(' ')
-          : '';
-
-        const bank = (fam && fam.bot)
-          ? (fam.bot[this.cfg.botDiff] || fam.bot.cryo || fam.bot.street || fam.bot.rookie || [])
-          : [];
-
-        const harshTemplates = this.shuffleArray([
-          (w, idx) => [idx === 0 && oppSnippet ? `«${oppSnippet}» — позор,` : 'Ты вышел позориться,', 'твой текст полная херня,', 'лови в лоб', w],
-          (w) => ['Я размажу твой', 'пустой базар об пол,', 'тебе светит', w],
-          (w) => ['Зал ржёт над тобой,', 'ты слился всухую,', 'забирай свой', w],
-          (w) => ['Крио-поток тебя', 'уничтожил на месте,', 'ты словил', w],
-          (w) => ['Ты несёшь какую-то', 'лютую дичь в микро,', 'тут решает', w],
-          (w) => ['От моих панчей ты', 'потеешь как в бане,', 'тебя сносит', w],
-          (w) => ['С такими строчками', 'иди читай в стенку,', 'это тебе', w],
-          (w) => ['Твой флоу сдох ещё', 'на первом такте,', 'почувствуй наш', w],
-          (w) => ['Я выношу тебя', 'одной левой на бите,', 'лови жёсткий', w],
-          (w) => ['Твой куплет — вода,', 'ни одного укуса,', 'накрывает', w]
-        ]);
-        const cleanTemplates = this.shuffleArray([
-          (w, idx) => [idx === 0 && oppSnippet ? `«${oppSnippet}» — слабо,` : 'Ты не тянешь темп,', 'учись читать с душой,', 'держи мой', w],
-          (w) => ['Твой куплет — вода,', 'ни одного панча,', 'в ответ летит', w],
-          (w) => ['Толпа на моей стороне,', 'ты проиграл раунд,', 'это твой', w],
-          (w) => ['Мороз на микрофоне,', 'я закрываю бит,', 'ставлю точку:', w],
-          (w) => ['Слышишь этот бас?', 'Я забираю сцену,', 'впереди лишь', w],
-          (w) => ['Мой стиль холоднее,', 'чем арктический ветер,', 'держи в рифму', w],
-          (w) => ['Ты искал идею,', 'но потерял ритм,', 'а я даю', w],
-          (w) => ['Точный панч в цель,', 'ни грамма лишних слов,', 'здесь правит', w]
-        ]);
-        const tpl = harsh ? harshTemplates : cleanTemplates;
-
-        return blk.words.map((w, i) => {
-          // Если у семейства есть заготовленная строка именно под это слово — берём её
-          const exactLine = bank.find(row => Array.isArray(row) && String(row[3] || '').toLowerCase() === w.toLowerCase());
-          if (exactLine) {
-            const cells = [...exactLine];
-            if (i === 0 && oppSnippet && oppSnippet.length > 3) {
-              cells[0] = harsh ? `«${oppSnippet}»? Ты чё нёс,` : `«${oppSnippet}»? Слабый заход,`;
-            }
-            return { fullText: cells.join(' '), cells };
-          }
-          const cells = tpl[i % tpl.length](w, i);
-          return { fullText: cells.join(' '), cells };
-        });
+      advanceTurnOrJudge() {
+        this.battle.turnIdx++;
+        if (this.battle.turnIdx < this.battle.turnSchedule.length) {
+          const next = this.battle.turnSchedule[this.battle.turnIdx];
+          this.beginTurn(next.player, next.blockIdx);
+        } else {
+          this.evaluateBattle();
+        }
       },
 
       // -----------------------------------------------------------------------
-      // ОЦЕНКА БАТТЛА: ЖЁСТКИЙ УЛИЧНЫЙ СУДЬЯ (70% СМЫСЛ И ПАНЧИ / 30% РИФМА)
+      // ОЦЕНКА БАТТЛА: 3-ЭТАПНЫЙ ЧЕСТНЫЙ СУДЬЯ
+      // 1) Слепая оценка каждой строки отдельно (перемешаны, без имён и бота)
+      // 2) Бонус/штраф за связку строк и отсылки/флипы на прошлые строки оппонента
+      // 3) Строго математический расчёт итоговых температур в JS
       // -----------------------------------------------------------------------
       getTempTier(t) {
         if (t <= -75) return { name: 'АБСОЛЮТНЫЙ НОЛЬ ❄️', color: '#38bdf8' };
@@ -3773,19 +3920,401 @@ ${oppLines.length ? `Вот что только что зачитал оппон
         return { name: 'КИПЯТОК / ПОЛНЫЙ СЛИВ 🔥', color: '#ff6b6b' };
       },
 
+      fmtSignedTemp(v) {
+        const n = Math.round(Number(v) || 0);
+        return `${n > 0 ? '+' : ''}${n}°C`;
+      },
+
+      setVerdictLoadingStatus(msg) {
+        const el = document.getElementById('verdictLoadingStatus');
+        if (el) el.textContent = msg;
+      },
+
+      getBattleMarginInfo(diff) {
+        const d = Math.abs(Math.round(Number(diff) || 0));
+        if (d === 0) return { label: '🤝 НИЧЬЯ', cls: 'warn' };
+        if (d <= 8) return { label: `⚡ ПЛОТНЫЙ БАТТЛ (Δ ${d}°C)`, cls: 'cryo' };
+        if (d <= 22) return { label: `⚔️ УВЕРЕННАЯ ПОБЕДА (Δ ${d}°C)`, cls: 'ok' };
+        return { label: `❄️ ЖЁСТКИЙ РАЗНОС (Δ ${d}°C)`, cls: 'err' };
+      },
+
+      getTurnPositionForBlock(playerKey, blockIdx) {
+        const sched = Array.isArray(this.battle.turnSchedule) ? this.battle.turnSchedule : [];
+        const pos = sched.findIndex(t => t.player === playerKey && t.blockIdx === blockIdx);
+        return pos === -1 ? blockIdx * 2 + (playerKey === 'p2' ? 1 : 0) : pos;
+      },
+
+      getAllowedFlipRefsMap() {
+        // Определяем для каждой строки список ID строк оппонента, которые уже ПРОЗВУЧАЛИ до этого блока
+        const allowed = {};
+        ['p1', 'p2'].forEach(pk => {
+          const opp = pk === 'p1' ? 'p2' : 'p1';
+          const myLines = this.battle.capturedLines[pk] || [];
+          const oppLines = this.battle.capturedLines[opp] || [];
+          myLines.forEach((ln, idx) => {
+            const myId = `${pk.toUpperCase()}-${idx + 1}`;
+            const myPos = this.getTurnPositionForBlock(pk, ln.blockIdx ?? Math.floor(idx / 4));
+            const refs = [];
+            oppLines.forEach((oLn, oIdx) => {
+              if (!(oLn.text || '').trim()) return;
+              const oPos = this.getTurnPositionForBlock(opp, oLn.blockIdx ?? Math.floor(oIdx / 4));
+              if (oPos < myPos) {
+                refs.push(`${opp.toUpperCase()}-${oIdx + 1}`);
+              }
+            });
+            allowed[myId] = refs;
+          });
+        });
+        return allowed;
+      },
+
+      scoreSingleLineHeuristic(lineObj, harsh) {
+        const raw = (lineObj?.text || '').trim();
+        const target = String(lineObj?.rhymeWord || '');
+        if (!raw) {
+          return {
+            baseTemp: 95,
+            rhymeScore: 0,
+            craftScore: 0,
+            note: harsh ? 'Молчал в тряпочку — пустой пропуск и кипяток.' : 'Пропущенная строчка.'
+          };
+        }
+
+        const fillerLex = /^(ну|типа|короче|типо|эээ|ааа|просто|вот|как|бы|значит|ладно|это|что|для|под|над|при|без|про|или)$/i;
+        // Расширенный словарь сильных баттловых, уличных и образных слов (чтобы атмосферные строки бота тоже ценились честно)
+        const imageryLex = /(разъеб|обосс|слил|позор|слаб|клоун|мусор|лёд|лед|мороз|крио|нокаут|уничт|размаж|сдох|заткн|вынес|панч|флоу|бит|удар|страх|дрож|вода|херн|чушь|базар|сцен|микро|ноль|дно|труп|обтек|прочь|враг|бой|сталь|огонь|уйди|молч|ржёт|ржет|стыд|картон|закап|карьер|могил|пепел|призрак|пропаст|тишин|легенд|кровь|кост|прах|клинок|шрам|взрыв|гроб|шторм|раздав|всухую|дерзк|гнил|урод|морда|школьн|кружок|жалк|пресн|туп|дичь|сожр|утоп|разорв|приговор|подвал|бездна|тень)/gi;
+
+        const words = raw.split(/\s+/).filter(Boolean);
+        const cleanedWords = words.map(w => w.toLowerCase().replace(/[^а-яa-zё-]/gi, '').replace(/ё/g, 'е')).filter(Boolean);
+        const meaningful = cleanedWords.filter(w => w.length >= 3 && !fillerLex.test(w));
+        const uniqueMeaningful = new Set(meaningful).size;
+
+        const normLine = raw.toLowerCase().replace(/ё/g, 'е');
+        const normTarget = target.toLowerCase().replace(/ё/g, 'е');
+        const tail = normTarget.slice(-Math.min(3, normTarget.length));
+        const lastWord = cleanedWords[cleanedWords.length - 1] || '';
+
+        // Проверка точности рифмы (30% веса в базе строки)
+        const exactRhyme = !!normTarget && (lastWord === normTarget || lastWord.endsWith(normTarget) || normLine.replace(/[.,!?;:«»"()]+$/, '').endsWith(normTarget));
+        const nearRhyme = !exactRhyme && !!tail && (lastWord.endsWith(tail) || normLine.includes(normTarget));
+        const rhymeScore = exactRhyme ? 90 : (nearRhyme ? 62 : 20);
+
+        // Оценка смысла, образности и плотности без знания автора (70% веса в базе)
+        // Нейтральная средняя строка стартует рядом с 0°C, а не с крайностей ±65°C
+        let craftScore = 26;
+        if (meaningful.length >= 5) craftScore += 18;
+        else if (meaningful.length >= 3) craftScore += 10;
+        else if (meaningful.length === 2) craftScore += 1;
+        else craftScore -= 20;
+
+        if (meaningful.length >= 4) {
+          const lexRatio = uniqueMeaningful / meaningful.length;
+          if (lexRatio >= 0.85) craftScore += 10;
+          else if (lexRatio <= 0.55) craftScore -= 14;
+        }
+
+        const uniqueHits = new Set((raw.match(imageryLex) || []).map(x => x.toLowerCase().slice(0, 4))).size;
+        craftScore += Math.min(28, uniqueHits * 8);
+
+        if (/[!?—–«»]/.test(raw)) craftScore += 4;
+        if (words.length >= 16) craftScore -= 10;
+
+        const isNonsense = meaningful.length < 3 || (uniqueMeaningful < 3 && words.length > 3);
+        if (isNonsense) craftScore = Math.min(craftScore, 18);
+
+        craftScore = Math.max(0, Math.min(100, Math.round(craftScore)));
+        const weighted = craftScore * 0.72 + rhymeScore * 0.28;
+        const baseTemp = Math.max(-88, Math.min(92, Math.round(100 - weighted * 2)));
+
+        let note = '';
+        if (isNonsense && exactRhyme) {
+          note = harsh
+            ? 'Прилепил рифму к пустоте — за одну рифму без смысла холод не дают.'
+            : 'Слово-рифма на месте, но смысловой нагрузки почти нет.';
+        } else if (baseTemp <= -55) {
+          note = harsh
+            ? 'Сильный образ и жёсткий укус — строка реально морозит сама по себе.'
+            : 'Яркая, образная строка с отличным попаданием в рифму.';
+        } else if (baseTemp <= -20) {
+          note = harsh
+            ? 'Нормальный рабочий панч, держит уровень без воды.'
+            : 'Крепкая осмысленная строка с удачной подачей.';
+        } else if (baseTemp <= 15) {
+          note = harsh
+            ? 'Ровно, проходная строка — без позора, но и не разрыв.'
+            : 'Средняя строка: есть смысл, но не хватает остроты или образа.';
+        } else {
+          note = harsh
+            ? 'Слабый набросок — натянуто, пресно или мимо рифмы.'
+            : 'Слабоватая строка, не хватает выразительности и точности рифмы.';
+        }
+
+        return { baseTemp, rhymeScore, craftScore, note };
+      },
+
+      extractWordStems(text, excludeWord = '') {
+        const stop = new Set(['меня', 'тебя', 'тебе', 'тобой', 'свой', 'твоя', 'твою', 'твоей', 'твой', 'твои', 'этот', 'этой', 'этим', 'здесь', 'просто', 'похоже', 'факту', 'даже', 'очень', 'чтобы', 'когда', 'будет', 'только', 'более', 'через', 'после', 'всего', 'один', 'одна', 'твоих', 'своих', 'твоего', 'нашем', 'меня', 'моих', 'меня', 'если', 'тоже', 'меня', 'твоим', 'ничего', 'никто', 'перед']);
+        const excl = String(excludeWord || '').toLowerCase().replace(/[^а-яa-zё]/gi, '').replace(/ё/g, 'е').slice(0, 5);
+        return (String(text || '').toLowerCase().replace(/ё/g, 'е').match(/[а-яa-z]{4,}/gi) || [])
+          .filter(w => !stop.has(w))
+          .map(w => w.slice(0, Math.min(5, w.length)))
+          .filter(s => s && (!excl || !s.startsWith(excl.slice(0, 4))));
+      },
+
+      computeHeuristicContextBonuses(blindByPlayer) {
+        const allowedRefs = this.getAllowedFlipRefsMap();
+        const connectors = /(^(а |и |но |да |так |потому|похоже|ведь|зато|чтоб|или|сразу|по факту|выходит|значит|теперь|от этого|тут же|именно))/i;
+        const lineBonuses = {};
+        const cohesion = { p1: { bonus: 0, note: '' }, p2: { bonus: 0, note: '' } };
+
+        const textById = {};
+        ['p1', 'p2'].forEach(pk => {
+          (this.battle.capturedLines[pk] || []).forEach((l, idx) => {
+            textById[`${pk.toUpperCase()}-${idx + 1}`] = l.text || '';
+          });
+        });
+
+        ['p1', 'p2'].forEach(pk => {
+          const lines = this.battle.capturedLines[pk] || [];
+          const blind = blindByPlayer[pk] || [];
+          let connectedCount = 0;
+          let filledCount = 0;
+          let flipCount = 0;
+
+          // Группируем по блокам (4 строки)
+          for (let i = 0; i < lines.length; i++) {
+            const id = `${pk.toUpperCase()}-${i + 1}`;
+            const txt = (lines[i].text || '').trim();
+            if (!txt) continue;
+            filledCount++;
+
+            const localInBlock = i % 4;
+            const myBase = blind[i]?.baseTemp ?? 0;
+            let flowDelta = 0;
+            let flipDelta = 0;
+            let refLine = '';
+            const reasons = [];
+
+            // 1) Связка внутри блока (продолжение мысли, семантическая перекличка, добивка в 4-й строке)
+            if (localInBlock > 0) {
+              const prevTxt = (lines[i - 1]?.text || '').trim();
+              if (prevTxt) {
+                const hasConnector = connectors.test(txt);
+                const myStems = new Set(this.extractWordStems(txt, lines[i].rhymeWord));
+                const prevStems = this.extractWordStems(prevTxt, lines[i - 1].rhymeWord);
+                const sharedStem = prevStems.some(s => myStems.has(s));
+                if (hasConnector && sharedStem) {
+                  flowDelta = -9;
+                  connectedCount++;
+                  reasons.push('Плотное развитие мысли из прошлой строки');
+                } else if (hasConnector || sharedStem) {
+                  flowDelta = -5;
+                  connectedCount++;
+                  reasons.push(hasConnector ? 'Связка с предыдущей строкой' : 'Продолжение мотива внутри блока');
+                }
+              }
+            }
+            // Финальный панч блока получает дополнительный холод за кульминацию, если строка сама по себе острая
+            if (localInBlock === 3 && myBase <= -20) {
+              flowDelta = Math.max(-14, flowDelta - 5);
+              reasons.push('Добивка блока (кульминация)');
+            }
+
+            // 2) Отсылка / флип к уже зачитанным строкам соперника
+            const myAllowed = allowedRefs[id] || [];
+            if (myAllowed.length) {
+              const myStems = new Set(this.extractWordStems(txt, lines[i].rhymeWord));
+              let bestMatchRef = '';
+              let bestHits = 0;
+              const hasQuote = /«[^»]{3,}»|"[^"]{3,}"/.test(txt);
+              myAllowed.forEach(oppId => {
+                const oppTxt = textById[oppId] || '';
+                const oppIdx = Number(oppId.split('-')[1]) - 1;
+                const oppKey = oppId.startsWith('P1') ? 'p1' : 'p2';
+                const oppRhyme = this.battle.capturedLines[oppKey]?.[oppIdx]?.rhymeWord || '';
+                const oppStems = this.extractWordStems(oppTxt, oppRhyme);
+                const hits = oppStems.filter(s => myStems.has(s)).length;
+                if (hits > bestHits) {
+                  bestHits = hits;
+                  bestMatchRef = oppId;
+                }
+              });
+
+              if (hasQuote) {
+                flipDelta = -14;
+                refLine = bestMatchRef || myAllowed[myAllowed.length - 1];
+                flipCount++;
+                reasons.push(`Прямая цитата/флип строки оппонента (${refLine})`);
+              } else if (bestHits >= 1) {
+                flipDelta = Math.max(-16, -7 - (bestHits - 1) * 4);
+                refLine = bestMatchRef;
+                flipCount++;
+                reasons.push(`Отсылка к словам оппонента (${refLine})`);
+              }
+            }
+
+            lineBonuses[id] = {
+              flowDelta,
+              flipDelta,
+              refLine,
+              bonusNote: reasons.join(' • ')
+            };
+          }
+
+          if (filledCount === 0) {
+            cohesion[pk] = { bonus: 8, note: 'Куплет не зачитан' };
+          } else if (connectedCount >= Math.max(2, Math.floor(filledCount * 0.45))) {
+            cohesion[pk] = {
+              bonus: -6,
+              note: `Цельный блок: ${connectedCount} связок${flipCount ? ` и ${flipCount} отсылок к сопернику` : ''}`
+            };
+          } else if (flipCount > 0) {
+            cohesion[pk] = { bonus: -4, note: `Хороший диалог с оппонентом (${flipCount} флипов/отсылок)` };
+          } else if (connectedCount === 0 && filledCount >= 4) {
+            cohesion[pk] = { bonus: 4, note: 'Строки звучат разрозненно — не хватает общей сюжетной линии' };
+          } else {
+            cohesion[pk] = { bonus: -2, note: 'Умеренная связность внутри блока' };
+          }
+        });
+
+        return { lineBonuses, cohesion };
+      },
+
+      assembleFinalVerdict({ blindByPlayer, contextData, comments, modeLabel }) {
+        const allowedRefs = this.getAllowedFlipRefsMap();
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
+
+        const buildPlayer = (pk) => {
+          const origLines = this.battle.capturedLines[pk] || [];
+          const blindLines = blindByPlayer[pk] || [];
+          const bonusMap = contextData?.lineBonuses || {};
+          const rawCoh = contextData?.cohesion?.[pk] || {};
+          const cohesionBonus = clamp(rawCoh.bonus ?? 0, -15, 10);
+          const cohesionNote = String(rawCoh.note || '').trim();
+
+          const lines = origLines.map((o, idx) => {
+            const id = `${pk.toUpperCase()}-${idx + 1}`;
+            const isEmpty = !(o.text || '').trim();
+            const b = blindLines[idx] || this.scoreSingleLineHeuristic(o, this.cfg.harshJudge);
+            const baseTemp = isEmpty ? 95 : clamp(b.baseTemp, -90, 95);
+            const rhymeScore = isEmpty ? 0 : clamp(b.rhymeScore, 0, 100);
+            const craftScore = isEmpty ? 0 : clamp(b.craftScore, 0, 100);
+
+            const adj = (!isEmpty && bonusMap[id]) ? bonusMap[id] : {};
+            const flowDelta = isEmpty ? 0 : clamp(adj.flowDelta ?? 0, -18, 12);
+
+            // Защита от «флипов из будущего»: бонус за отсылку засчитывается только если у оппонента уже были строки до этого блока
+            const allowedForLine = allowedRefs[id] || [];
+            let flipDelta = isEmpty ? 0 : clamp(adj.flipDelta ?? 0, -25, 0);
+            let refLine = String(adj.refLine || '').trim().toUpperCase();
+            if (!allowedForLine.length) {
+              flipDelta = 0;
+              refLine = '';
+            } else if (refLine && !allowedForLine.includes(refLine)) {
+              // Если модель указала кривой ID — оставляем бонус только если он реально уместен, иначе сбрасываем ссылку
+              refLine = '';
+            }
+
+            const finalTemp = isEmpty ? 95 : clamp(baseTemp + flowDelta + flipDelta, -100, 100);
+            return {
+              id,
+              text: o.text || '(пропуск)',
+              rhymeWord: o.rhymeWord,
+              blockLabel: o.blockLabel,
+              baseTemp,
+              flowDelta,
+              flipDelta,
+              refLine,
+              bonusNote: isEmpty ? '' : String(adj.bonusNote || '').trim(),
+              temp: finalTemp,
+              rhymePt: rhymeScore,
+              punchPt: craftScore,
+              note: String(b.note || 'Оценено вслепую')
+            };
+          });
+
+          const count = Math.max(1, lines.length);
+          const baseAvg = Math.round(lines.reduce((s, l) => s + l.baseTemp, 0) / count);
+          const lineBonusAvg = Math.round(lines.reduce((s, l) => s + (l.temp - l.baseTemp), 0) / count);
+          const linesFinalAvg = lines.reduce((s, l) => s + l.temp, 0) / count;
+          const totalTemp = clamp(linesFinalAvg + cohesionBonus, -100, 100);
+          const synergyTotal = totalTemp - baseAvg;
+
+          const avgRhyme = Math.round(lines.reduce((s, l) => s + l.rhymePt, 0) / count);
+          const avgPunchRaw = lines.reduce((s, l) => s + l.punchPt, 0) / count;
+          // Небольшая корректировка рейтинга панчей/смысла за связку и отсылки
+          const avgPunch = clamp(avgPunchRaw + (-synergyTotal * 0.45), 0, 100);
+
+          const sorted = [...lines].sort((a, b) => a.temp - b.temp);
+          return {
+            temp: totalTemp,
+            baseAvg,
+            lineBonusAvg,
+            cohesionBonus,
+            cohesionNote,
+            synergyTotal,
+            rhymeScore: avgRhyme,
+            punchScore: avgPunch,
+            mvpLine: sorted[0]?.text || '—',
+            weakLine: sorted[sorted.length - 1]?.text || '—',
+            lines
+          };
+        };
+
+        const p1 = buildPlayer('p1');
+        const p2 = buildPlayer('p2');
+        const winner = p1.temp < p2.temp ? 'p1' : (p2.temp < p1.temp ? 'p2' : 'draw');
+        const diff = Math.abs(p1.temp - p2.temp);
+        const margin = this.getBattleMarginInfo(diff);
+        const winName = winner === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
+        const loseName = winner === 'p1' ? this.cfg.p2Name : this.cfg.p1Name;
+        const harsh = this.cfg.harshJudge;
+
+        let judgeComment = String(comments?.[winner] || '').trim();
+        if (!judgeComment) {
+          if (winner === 'draw') {
+            judgeComment = harsh
+              ? `НИЧЬЯ! По слепой оценке и связкам оба встали вровень (${this.fmtSignedTemp(p1.temp)} vs ${this.fmtSignedTemp(p2.temp)}) — никто не добил соперника до конца. Го реванш!`
+              : `Равный баттл: после независимой оценки строк и бонусов за связку оба показали ${this.fmtSignedTemp(p1.temp)}.`;
+          } else if (diff <= 8) {
+            judgeComment = harsh
+              ? `ПЛОТНАЯ РУБКА! ${winName} забрал на тоненького (разрыв всего ${diff}°C): у ${loseName} тоже залетали холодные строки, но связки и панчи ${winName} чуть перевесили!`
+              : `${winName} выиграл с минимальным перевесом (${diff}°C): оба участника показали достойные строки, но концовка и связность оказались чуть сильнее у ${winName}.`;
+          } else if (harsh) {
+            judgeComment = diff >= 25
+              ? `${winName} реально РАЗЪЕБАЛ ${loseName} (разрыв ${diff}°C)! Даже без скидок по слепой оценке и связкам ${loseName} был унесён этим ледяным потоком.`
+              : `${winName} уверенно забрал баттл (отрыв ${diff}°C): его связки и панчи били холоднее, хоть у ${loseName} и были живые моменты.`;
+          } else {
+            judgeComment = `${winName} победил с преимуществом ${diff}°C — сочетание более сильных отдельных строк и лучших связок дало заслуженный холод.`;
+          }
+        }
+
+        return {
+          modeLabel,
+          marginLabel: margin.label,
+          marginCls: margin.cls,
+          diff,
+          winner,
+          judgeComment,
+          p1,
+          p2
+        };
+      },
+
       async evaluateBattle() {
         this.beat.stop();
         this.battle.needsRhymeRefresh = true;
         this.showScreen('screenVerdict');
         document.getElementById('verdictLoading').classList.remove('hidden');
         document.getElementById('verdictBody').classList.add('hidden');
+        this.setVerdictLoadingStatus('Этап 1/2: перемешиваем и оцениваем все строки вслепую...');
 
         let verdict = null;
         if (!this.ai.demoMode && this.ai.apiKey.trim()) {
           try {
             verdict = await this.evaluateWithAi();
           } catch (err) {
-            this.toast(`ИИ-судья недоступен (${err.message}) — включён локальный судья`, 'warn');
+            this.toast(`ИИ-судья недоступен (${err.message}) — включён локальный 3-этапный судья`, 'warn');
           }
         }
         if (!verdict) verdict = this.heuristicJudge();
@@ -3796,195 +4325,197 @@ ${oppLines.length ? `Вот что только что зачитал оппон
       },
 
       async evaluateWithAi() {
-        const p1Lines = this.battle.capturedLines.p1.map((l, i) => `${i + 1}. [рифма: ${l.rhymeWord}] ${l.text || '(пропуск / тишина)'}`).join('\n');
-        const p2Lines = this.battle.capturedLines.p2.map((l, i) => `${i + 1}. [рифма: ${l.rhymeWord}] ${l.text || '(пропуск / тишина)'}`).join('\n');
         const harsh = this.cfg.harshJudge;
+        const toneRule = harsh
+          ? 'Стиль комментариев: честный, хлёсткий уличный баттл-судья 18+ (допускается крепкий мат и сленг там, где это реально по делу, но НЕ подгоняй оценки под крик!).'
+          : 'Стиль комментариев: строгий, честный судья баттл-рэпа без мата.';
 
-        const judgeStyle = harsh
-          ? `Ты — максимально жёсткий, бескомпромиссный судья уличного андеграунд рэп-баттла (18+, допускается смачный русский мат и баттловый сленг вроде «разъебал», «обоссан этим ледяным потоком», «слился всухую», «нёс лютую хуйню ради рифмы»). Пиши живо, зло, эмоционально, как реальный судья у микрофона!`
-          : `Ты — строгий, честный судья андеграунд рэп-баттла (без мата, но жёстко по фактам).`;
+        // ==================== ЭТАП 1: СЛЕПАЯ ОЦЕНКА СТРОК ====================
+        const blindEntries = [];
+        const idMeta = {};
+        const blindByPlayer = {
+          p1: new Array((this.battle.capturedLines.p1 || []).length),
+          p2: new Array((this.battle.capturedLines.p2 || []).length)
+        };
 
-        const prompt = `${judgeStyle}
+        ['p1', 'p2'].forEach(pk => {
+          (this.battle.capturedLines[pk] || []).forEach((ln, idx) => {
+            if (!(ln.text || '').trim()) {
+              blindByPlayer[pk][idx] = this.scoreSingleLineHeuristic(ln, harsh);
+            } else {
+              blindEntries.push({ pk, idx, text: ln.text.trim(), rhymeWord: ln.rhymeWord });
+            }
+          });
+        });
 
-КРИТЕРИИ ОЦЕНКИ (СТРОГО СОБЛЮДАТЬ):
-1. Шкала температур от -100°C (божественный ледяной разнос) до +100°C (позорный кипяток / пустой слив). ЧЕМ ХОЛОДНЕЕ (меньше число), ТЕМ ЛУЧШЕ!
-2. ВЕС ОЦЕНКИ: 70% — СМЫСЛ, ЛОГИКА, ПАНЧЛАЙНЫ, ФЛИПЫ И РЕАЛЬНЫЙ НАЕЗД НА ОППОНЕНТА; только 30% — попадание в заданную рифму.
-3. БЕЗЖАЛОСТНО ШТРАФУЙ (+40°C .. +95°C) за бессмыслицу, «воду», набор случайных слов и халтуру, когда участник несёт чушь и просто приклеивает в конец нужное рифмованное слово! Рифма без смысла и панча — это МУСОР.
-4. За пустую/пропущенную строчку ставь +95°C.
+        // Перемешиваем строки и присваиваем нейтральные коды S1..SN, чтобы ИИ не видел ни автора, ни порядка, ни бота
+        const shuffled = this.shuffleArray(blindEntries);
+        const blindPayload = shuffled.map((item, i) => {
+          const sid = `S${i + 1}`;
+          idMeta[sid] = item;
+          return { id: sid, rhyme: item.rhymeWord, text: item.text };
+        });
 
-Участник 1 — ${this.cfg.p1Name}:
-${p1Lines}
+        this.setVerdictLoadingStatus('Этап 1/2: слепая оценка строк (без имён и без деления на игрока/бота)...');
 
-Участник 2 — ${this.cfg.p2Name}:
-${p2Lines}
+        if (blindPayload.length > 0) {
+          const stage1Prompt = `Ты — объективный, беспристрастный судья рэп-баттла (Этап 1: СЛЕПАЯ ОЦЕНКА СТРОК).
+${toneRule}
 
-Верни СТРОГО валидный JSON без пояснений и без markdown-обёртки:
+ВАЖНЫЕ ПРАВИЛА ПРОТИВ ПРЕДВЗЯТОСТИ:
+1. Ниже — строки разных участников, СЛУЧАЙНО перемешанные без имён и порядка. Не пытайся угадать победителя или кто человек/бот!
+2. Оцени КАЖДУЮ строку строго абстрагированно по абсолютной шкале baseTemp (от -90 до +95; ЧЕМ ХОЛОДНЕЕ/НИЖЕ ЧИСЛО — ТЕМ ЛУЧШЕ):
+   - -90..-65: редкий шедевр — яркий оригинальный образ, мощный панч/двойной смысл + естественная рифма.
+   - -64..-30: крепкая сильная строка — живой образ, удачная ирония или хлёсткий удар.
+   - -29..+12: средняя / обычная баттловая строка (НЕ ставь всем -50 или +50!).
+   - +13..+45: слабо — клише, корявая натяжка ради рифмы, нелепый/неловкий образ.
+   - +46..+95: вода ради рифмы, полная бессмыслица или мусор.
+3. Вес оценки строки: 70% — смысл, образность, остроумие, качество формулировки; 30% — точность и естественность рифмы в конце.
+4. НЕ завышай оценки за голую грубость/оскорбления без остроты и НЕ занижай мрачные/литературные/необычные строки, если в них есть сильный образ!
+
+Список строк (JSON):
+${JSON.stringify(blindPayload, null, 2)}
+
+Верни СТРОГО валидный JSON-объект без markdown:
 {
-  "winner": "p1" | "p2" | "draw",
-  "judgeComment": "Жёсткий уличный вердикт 2-4 предложения о том, кто кого и за счёт чего вынес",
-  "p1": {
-    "temp": -42,
-    "rhymeScore": 78,
-    "punchScore": 84,
-    "mvpLine": "лучшая строчка",
-    "weakLine": "слабейшая строчка",
-    "lines": [{ "text": "...", "rhymeWord": "...", "temp": -50, "note": "короткий жёсткий коммент" }]
+  "scores": [
+    { "id": "S1", "baseTemp": -18, "rhymeScore": 85, "craftScore": 62, "note": "короткий честный разбор именно этой строки (5-12 слов)" }
+  ]
+}`;
+
+          const maxTok1 = Math.min(4096, Math.max(1200, blindPayload.length * 190));
+          const res1 = await this.callAiText(stage1Prompt, { maxTokens: maxTok1, jsonMode: true, temperature: 0.25 });
+          const parsed1 = this.extractJson(res1.text);
+          const scoresArr = Array.isArray(parsed1) ? parsed1 : (Array.isArray(parsed1?.scores) ? parsed1.scores : null);
+          if (!scoresArr || !scoresArr.length) {
+            throw new Error('Этап 1 (слепая оценка) вернул некорректный JSON');
+          }
+
+          scoresArr.forEach(sc => {
+            const sid = String(sc?.id || '').trim().toUpperCase();
+            const meta = idMeta[sid];
+            if (!meta) return;
+            blindByPlayer[meta.pk][meta.idx] = {
+              baseTemp: Number(sc.baseTemp),
+              rhymeScore: Number(sc.rhymeScore ?? 60),
+              craftScore: Number(sc.craftScore ?? 50),
+              note: String(sc.note || 'Слепая оценка')
+            };
+          });
+        }
+
+        // Если вдруг модель пропустила какую-то строку — честно досчитываем локально
+        ['p1', 'p2'].forEach(pk => {
+          (this.battle.capturedLines[pk] || []).forEach((ln, idx) => {
+            if (!blindByPlayer[pk][idx]) {
+              blindByPlayer[pk][idx] = this.scoreSingleLineHeuristic(ln, harsh);
+            }
+          });
+        });
+
+        // ==================== ЭТАП 2: СВЯЗКИ, ОТСЫЛКИ И ФЛИПЫ ====================
+        this.setVerdictLoadingStatus('Этап 2/2: ищем связки между строками, развитие блока и отсылки на оппонента...');
+        let contextData = null;
+        let comments = null;
+
+        try {
+          const allowedRefs = this.getAllowedFlipRefsMap();
+          const formatLines = (pk) => (this.battle.capturedLines[pk] || []).map((l, idx) => {
+            const id = `${pk.toUpperCase()}-${idx + 1}`;
+            const bTemp = Math.round(blindByPlayer[pk][idx]?.baseTemp ?? 0);
+            const refs = allowedRefs[id]?.length ? ` [можно отсылать к: ${allowedRefs[id].join(', ')}]` : ' [открывающий блок — отсылок на соперника быть не может]';
+            return `${id} (Блок ${(l.blockIdx ?? Math.floor(idx / 4)) + 1}, база ${this.fmtSignedTemp(bTemp)}, рифма: ${l.rhymeWord}): ${l.text || '(пропуск)'}${refs}`;
+          }).join('\n');
+
+          const stage2Prompt = `Ты — аналитик и судья рэп-баттла (Этап 2: СВЯЗКИ, ОТСЫЛКИ И ФЛИПЫ).
+${toneRule}
+
+Базовые температуры строк УЖЕ выставлены вслепую и ЗАФИКСИРОВАНЫ. Твоя задача — ТОЛЬКО честно начислить поправки (доп. холод = отрицательное число, штраф = положительное число):
+1. flowDelta (от -18 до +12):
+   - Отрицательное (-4..-18), если строка логично развивает мысль прошлых строк своего блока, образует сетап->панчлайн или красиво добивает блок.
+   - Положительное (+3..+10), если строка резко обрывает смысл в никуда или уныло повторяет саму себя.
+   - Ставь 0, если строка просто нормальная сама по себе.
+2. flipDelta (от -25 до 0):
+   - СТРОГО только если строка реально отвечает, цитирует, обыгрывает или флипает конкретную строку оппонента ИЗ СПИСКА [можно отсылать к: ...]!
+   - Обязательно укажи ID в "refLine" (например "P1-2"). Если прямой отсылки нет — ставь 0 и "".
+3. cohesion (по каждому участнику, bonus от -15 до +10):
+   - Цельность куплета, ритм повествования, развитие образа от первой строки к последней.
+4. НЕ накручивай бонусы специально под одного участника — если у обоих есть связки или хорошие контраргументы, отмечай ОБА!
+5. Подготовь 3 коротких варианта итогового вердикта (p1 — если победил ${this.cfg.p1Name}, p2 — если победил ${this.cfg.p2Name}, draw — если ничья), опираясь на реальное качество строк и связок (без выдумывания фейковых градусов — точный счёт подставит код!).
+
+Хронология блоков: ${(this.battle.turnSchedule || []).map(t => `${t.player === 'p1' ? this.cfg.p1Name : this.cfg.p2Name} (Блок ${t.blockIdx + 1})`).join(' → ')}
+
+Участник 1 — ${this.cfg.p1Name} (P1):
+${formatLines('p1')}
+
+Участник 2 — ${this.cfg.p2Name} (P2):
+${formatLines('p2')}
+
+Верни СТРОГО валидный JSON-объект без markdown:
+{
+  "lineBonuses": [
+    { "id": "P1-4", "flowDelta": -8, "flipDelta": 0, "refLine": "", "bonusNote": "Добивает цепочку про ..." }
+  ],
+  "cohesion": {
+    "p1": { "bonus": -5, "note": "коротко о цельности куплета P1" },
+    "p2": { "bonus": -3, "note": "коротко о цельности куплета P2" }
   },
-  "p2": {
-    "temp": 18,
-    "rhymeScore": 65,
-    "punchScore": 30,
-    "mvpLine": "лучшая строчка",
-    "weakLine": "слабейшая строчка",
-    "lines": [{ "text": "...", "rhymeWord": "...", "temp": 25, "note": "короткий жёсткий коммент" }]
+  "comments": {
+    "p1": "Жёсткий живой вердикт (2-3 предложения) на случай победы ${this.cfg.p1Name}",
+    "p2": "Жёсткий живой вердикт (2-3 предложения) на случай победы ${this.cfg.p2Name}",
+    "draw": "Вердикт (2 предложения) на случай ничьей"
   }
 }`;
 
-        const res = await this.callAiText(prompt, { maxTokens: 2200, jsonMode: true });
-        const parsed = this.extractJson(res.text);
-        if (!parsed || !parsed.p1 || !parsed.p2) throw new Error('Некорректный JSON от судьи');
+          const res2 = await this.callAiText(stage2Prompt, { maxTokens: 1600, jsonMode: true, temperature: 0.35 });
+          const parsed2 = this.extractJson(res2.text);
+          if (!parsed2 || typeof parsed2 !== 'object') throw new Error('Некорректный JSON на Этапе 2');
 
-        const clampTemp = (v) => Math.max(-100, Math.min(100, Math.round(Number(v) || 0)));
-        const clamp100 = (v) => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+          const bonusMap = {};
+          if (Array.isArray(parsed2.lineBonuses)) {
+            parsed2.lineBonuses.forEach(item => {
+              const id = String(item?.id || '').trim().toUpperCase();
+              if (!id) return;
+              bonusMap[id] = {
+                flowDelta: Number(item.flowDelta || 0),
+                flipDelta: Number(item.flipDelta || 0),
+                refLine: String(item.refLine || '').trim().toUpperCase(),
+                bonusNote: String(item.bonusNote || '').trim()
+              };
+            });
+          }
+          contextData = {
+            lineBonuses: bonusMap,
+            cohesion: parsed2.cohesion || { p1: { bonus: 0, note: '' }, p2: { bonus: 0, note: '' } }
+          };
+          comments = parsed2.comments || null;
+        } catch (err2) {
+          this.toast('Этап 2 (ИИ-связки) недоступен — связки и отсылки досчитаны локально', 'warn');
+          contextData = this.computeHeuristicContextBonuses(blindByPlayer);
+        }
 
-        ['p1', 'p2'].forEach(pk => {
-          const orig = this.battle.capturedLines[pk];
-          const srcLines = Array.isArray(parsed[pk].lines) ? parsed[pk].lines : [];
-          parsed[pk].temp = clampTemp(parsed[pk].temp);
-          parsed[pk].rhymeScore = clamp100(parsed[pk].rhymeScore);
-          parsed[pk].punchScore = clamp100(parsed[pk].punchScore);
-          parsed[pk].lines = orig.map((o, idx) => ({
-            text: o.text || '(пропуск)',
-            rhymeWord: o.rhymeWord,
-            blockLabel: o.blockLabel,
-            temp: clampTemp(srcLines[idx]?.temp ?? parsed[pk].temp),
-            note: String(srcLines[idx]?.note || 'Оценено ИИ-судьёй')
-          }));
-          parsed[pk].mvpLine = String(parsed[pk].mvpLine || parsed[pk].lines[0]?.text || '—');
-          parsed[pk].weakLine = String(parsed[pk].weakLine || parsed[pk].lines[0]?.text || '—');
+        // ==================== ЭТАП 3: СТРОГИЙ МАТЕМАТИЧЕСКИЙ РАСЧЁТ ====================
+        return this.assembleFinalVerdict({
+          blindByPlayer,
+          contextData,
+          comments,
+          modeLabel: '⚖️ 3-ЭТАПНЫЙ ИИ-СУДЬЯ (СЛЕПАЯ + СВЯЗКИ)'
         });
-
-        parsed.winner = parsed.p1.temp < parsed.p2.temp ? 'p1' : (parsed.p2.temp < parsed.p1.temp ? 'p2' : 'draw');
-        return parsed;
       },
 
       heuristicJudge() {
         const harsh = this.cfg.harshJudge;
-        const punchLex = /(разъеб|слил|позор|слаб|клоун|мусор|лёд|лед|мороз|крио|нокаут|уничт|размаж|сдох|заткн|вынес|панч|флоу|бит|удар|страх|дрож|вода|херн|чушь|базар|сцен|микро|ноль|дно|труп|обтек|прочь|враг|бой|сталь|огонь|уйди|молч|ржёт|ржет|стыд|картон)/i;
-        const fillerLex = /^(ну|типа|короче|типо|эээ|ааа|просто|вот|как бы|значит|ладно)$/i;
-
-        const scorePlayer = (pk) => {
-          const lines = this.battle.capturedLines[pk].map(l => {
-            const raw = (l.text || '').trim();
-            if (!raw) {
-              return {
-                text: '(пропуск)',
-                rhymeWord: l.rhymeWord,
-                blockLabel: l.blockLabel,
-                temp: 96,
-                rhymePt: 0,
-                punchPt: 0,
-                note: harsh ? 'Молчал в тряпочку — лютый слив и кипяток.' : 'Пропущенная строчка.'
-              };
-            }
-
-            const words = raw.split(/\s+/).filter(Boolean);
-            const meaningful = words.filter(w => w.length >= 3 && !fillerLex.test(w));
-            const uniqueCount = new Set(meaningful.map(w => w.toLowerCase())).size;
-
-            const normLine = raw.toLowerCase().replace(/ё/g, 'е');
-            const normTarget = l.rhymeWord.toLowerCase().replace(/ё/g, 'е');
-            const tail = normTarget.slice(-Math.min(3, normTarget.length));
-            const lastWord = (words[words.length - 1] || '').toLowerCase().replace(/[^а-яa-zё]/gi, '').replace(/ё/g, 'е');
-
-            // 30% рифма
-            const exactRhyme = lastWord === normTarget || normLine.endsWith(normTarget);
-            const nearRhyme = !exactRhyme && (lastWord.endsWith(tail) || normLine.includes(normTarget));
-            const rhymePt = exactRhyme ? 92 : (nearRhyme ? 66 : 22);
-
-            // 70% смысл, связность и панч (штрафуем «воду» и голую прилепленную рифму!)
-            let punchPt = 18;
-            if (meaningful.length >= 4) punchPt += 26;
-            else if (meaningful.length >= 2) punchPt += 12;
-            else punchPt -= 10; // тупо 1-2 слова + рифма
-
-            if (uniqueCount >= 5) punchPt += 16;
-            else if (uniqueCount <= 2) punchPt -= 12;
-
-            const punchHits = (raw.match(new RegExp(punchLex.source, 'gi')) || []).length;
-            punchPt += Math.min(34, punchHits * 15);
-            if (/[!?—–«»]/.test(raw)) punchPt += 6;
-            if (words.length >= 16) punchPt -= 10; // слишком размазано
-
-            // Анти-халтура: если слово-рифма есть, а смысла мало — жёстко режем
-            const isNonsense = meaningful.length < 3 || (uniqueCount < 3 && words.length > 3);
-            if (isNonsense) punchPt = Math.min(punchPt, 20);
-
-            punchPt = Math.max(0, Math.min(100, Math.round(punchPt)));
-            const weighted = punchPt * 0.70 + rhymePt * 0.30; // 0..100
-            const temp = Math.max(-100, Math.min(100, Math.round(100 - weighted * 2)));
-
-            let note = '';
-            if (isNonsense && exactRhyme) {
-              note = harsh
-                ? 'Прилепил рифму к пустой херне — судья за такое не щадит!'
-                : 'Слово-рифма на месте, но в строчке почти нет смысла и панча.';
-            } else if (temp <= -60) {
-              note = harsh
-                ? 'ЛЁД! Разъебал и по смыслу, и по рифме — оппонент обтекает.'
-                : 'Сильный, осмысленный панч с точным попаданием в рифму.';
-            } else if (temp <= -15) {
-              note = harsh
-                ? 'Нормальный укус, холодит, но можно было ещё жёстче.'
-                : 'Хорошая связная строчка с рабочим панчем.';
-            } else if (temp <= 35) {
-              note = harsh
-                ? 'Вялый базар, еле тёпленько — зал зевает.'
-                : 'Средняя строчка, не хватает остроты и панчлайна.';
-            } else {
-              note = harsh
-                ? 'Лютый порожняк и кипяток, вообще мимо кассы.'
-                : 'Слабая строчка без панча и чёткой рифмовки.';
-            }
-
-            return { text: raw, rhymeWord: l.rhymeWord, blockLabel: l.blockLabel, temp, rhymePt, punchPt, note };
-          });
-
-          const avgTemp = Math.round(lines.reduce((s, x) => s + x.temp, 0) / Math.max(1, lines.length));
-          const avgRhyme = Math.round(lines.reduce((s, x) => s + x.rhymePt, 0) / Math.max(1, lines.length));
-          const avgPunch = Math.round(lines.reduce((s, x) => s + x.punchPt, 0) / Math.max(1, lines.length));
-          const sorted = [...lines].sort((a, b) => a.temp - b.temp);
-          return {
-            temp: avgTemp,
-            rhymeScore: avgRhyme,
-            punchScore: avgPunch,
-            mvpLine: sorted[0]?.text || '—',
-            weakLine: sorted[sorted.length - 1]?.text || '—',
-            lines
-          };
+        const blindByPlayer = {
+          p1: (this.battle.capturedLines.p1 || []).map(l => this.scoreSingleLineHeuristic(l, harsh)),
+          p2: (this.battle.capturedLines.p2 || []).map(l => this.scoreSingleLineHeuristic(l, harsh))
         };
-
-        const p1 = scorePlayer('p1');
-        const p2 = scorePlayer('p2');
-        const winner = p1.temp < p2.temp ? 'p1' : (p2.temp < p1.temp ? 'p2' : 'draw');
-        const winName = winner === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
-        const loseName = winner === 'p1' ? this.cfg.p2Name : this.cfg.p1Name;
-        const diff = Math.abs(p1.temp - p2.temp);
-
-        let judgeComment = '';
-        if (winner === 'draw') {
-          judgeComment = harsh
-            ? `НИЧЬЯ! Оба рубились на равных (${p1.temp}°C vs ${p2.temp}°C) — никто не смог окончательно заморозить соперника. Тащите реванш!`
-            : `Равный баттл: оба участника показали одинаковую температуру (${p1.temp}°C). Реванш расставит всё по местам.`;
-        } else if (harsh) {
-          judgeComment = diff >= 25
-            ? `${winName} просто РАЗЪЕБАЛ ${loseName} в одну калитку! ${loseName} был буквально обоссан этим ледяным потоком панчей (разрыв ${diff}°C). В этом баттле решает смысл, а не пустое приклеивание рифм!`
-            : `${winName} забрал этот баттл по делу — его панчи били холоднее и злее, пока ${loseName} местами лил воду (отрыв ${diff}°C). Заслуженный лёд!`;
-        } else {
-          judgeComment = `${winName} победил благодаря более сильным и осмысленным панчлайнам (преимущество ${diff}°C). У ${loseName} проседала глубина текста.`;
-        }
-
-        return { winner, judgeComment, p1, p2 };
+        const contextData = this.computeHeuristicContextBonuses(blindByPlayer);
+        return this.assembleFinalVerdict({
+          blindByPlayer,
+          contextData,
+          comments: null,
+          modeLabel: '⚖️ ЛОКАЛЬНЫЙ 3-ЭТАПНЫЙ СУДЬЯ (ДЕМО)'
+        });
       },
 
       renderVerdict(v) {
@@ -4018,12 +4549,23 @@ ${p2Lines}
         banner.classList.toggle('hot', avgBest > 25);
         this.bgMode = avgBest <= 0 ? 'cold' : 'hot';
 
+        const badgesRow = document.getElementById('verdictBadgesRow');
+        if (badgesRow) {
+          const marginInfo = v.marginLabel
+            ? { label: v.marginLabel, cls: v.marginCls || 'cryo' }
+            : this.getBattleMarginInfo(Math.abs(v.p1.temp - v.p2.temp));
+          badgesRow.innerHTML = `
+            <span class="badge cryo">${this.escapeHtml(v.modeLabel || '⚖️ 3-ЭТАПНАЯ ОЦЕНКА')}</span>
+            <span class="badge ${marginInfo.cls}">${this.escapeHtml(marginInfo.label)}</span>
+          `;
+        }
+
         const winTitle = v.winner === 'draw'
           ? 'НИЧЬЯ НА АРЕНЕ!'
           : `ПОБЕДИТЕЛЬ: ${v.winner === 'p1' ? this.cfg.p1Name : this.cfg.p2Name}`;
         document.getElementById('winnerTitle').textContent = winTitle;
         document.getElementById('winnerSub').textContent =
-          `${this.cfg.p1Name}: ${v.p1.temp > 0 ? '+' : ''}${v.p1.temp}°C  VS  ${this.cfg.p2Name}: ${v.p2.temp > 0 ? '+' : ''}${v.p2.temp}°C`;
+          `${this.cfg.p1Name}: ${this.fmtSignedTemp(v.p1.temp)}  VS  ${this.cfg.p2Name}: ${this.fmtSignedTemp(v.p2.temp)}`;
         document.getElementById('judgeComment').textContent = v.judgeComment;
 
         const grid = document.getElementById('verdictPlayersGrid');
@@ -4032,6 +4574,9 @@ ${p2Lines}
           const name = pk === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
           const tier = this.getTempTier(d.temp);
           const isWin = v.winner === pk;
+          const hasFormula = typeof d.baseAvg === 'number';
+          const synVal = typeof d.synergyTotal === 'number' ? d.synergyTotal : 0;
+          const synCls = synVal < 0 ? 'cold' : (synVal > 0 ? 'warm' : '');
           return `
             <div class="panel player-verdict-card" style="${isWin ? `border-color:${tier.color}88;` : ''}">
               <div class="pv-top">
@@ -4040,7 +4585,7 @@ ${p2Lines}
                   <div style="font-family:var(--font-display);font-size:14px;font-weight:800;">
                     ${this.escapeHtml(name)} ${isWin ? '🏆' : ''}
                   </div>
-                  <div class="pv-temp" style="color:${tier.color};">${d.temp > 0 ? '+' : ''}${d.temp}°C</div>
+                  <div class="pv-temp" style="color:${tier.color};">${this.fmtSignedTemp(d.temp)}</div>
                   <div class="pv-tier" style="color:${tier.color};">${tier.name}</div>
                   <div class="pv-stats">
                     <div class="pv-stat"><small>ПАНЧИ / СМЫСЛ (70%)</small><strong>${d.punchScore}/100</strong></div>
@@ -4048,6 +4593,16 @@ ${p2Lines}
                   </div>
                 </div>
               </div>
+              ${hasFormula ? `
+                <div class="pv-formula-strip">
+                  <span class="pv-formula-pill">База строк: ${this.fmtSignedTemp(d.baseAvg)}</span>
+                  <span>+</span>
+                  <span class="pv-formula-pill ${synCls}">Связки/Отсылки: ${this.fmtSignedTemp(synVal)}</span>
+                  <span>=</span>
+                  <strong style="color:${tier.color};">${this.fmtSignedTemp(d.temp)}</strong>
+                </div>
+                ${d.cohesionNote ? `<div class="pv-cohesion-note">🔗 Цельность куплета: ${this.escapeHtml(d.cohesionNote)}</div>` : ''}
+              ` : ''}
               <div class="bar-highlight mvp">
                 <span class="hl-label" style="color:var(--cryo);">❄️ ЛУЧШАЯ СТРОЧКА (MVP)</span>
                 ${this.escapeHtml(d.mvpLine)}
@@ -4067,10 +4622,14 @@ ${p2Lines}
           return `
             <div style="display:flex;flex-direction:column;gap:8px;">
               <div style="font-family:var(--font-display);font-size:13px;font-weight:800;color:var(--cryo-soft);">
-                ${this.escapeHtml(name)} (${d.temp > 0 ? '+' : ''}${d.temp}°C)
+                ${this.escapeHtml(name)} (${this.fmtSignedTemp(d.temp)})
               </div>
               ${d.lines.map((ln, idx) => {
                 const tr = this.getTempTier(ln.temp);
+                const hasStageData = typeof ln.baseTemp === 'number';
+                const flowD = Number(ln.flowDelta) || 0;
+                const flipD = Number(ln.flipDelta) || 0;
+                const totalDelta = flowD + flipD;
                 return `
                   <div class="breakdown-row">
                     <div class="breakdown-row-left">
@@ -4080,9 +4639,20 @@ ${p2Lines}
                         <span>•</span>
                         <span>${this.escapeHtml(ln.note)}</span>
                       </div>
+                      ${hasStageData ? `
+                        <div class="bonus-chips">
+                          <span class="bonus-chip base">База: ${this.fmtSignedTemp(ln.baseTemp)}</span>
+                          ${flowD !== 0 ? `<span class="bonus-chip ${flowD < 0 ? 'flow' : 'penalty'}">🔗 Связка: ${this.fmtSignedTemp(flowD)}</span>` : ''}
+                          ${flipD !== 0 ? `<span class="bonus-chip flip">🎯 Флип${ln.refLine ? ` → ${this.escapeHtml(ln.refLine)}` : ''}: ${this.fmtSignedTemp(flipD)}</span>` : ''}
+                        </div>
+                        ${ln.bonusNote ? `<div class="bonus-note-line">${this.escapeHtml(ln.bonusNote)}</div>` : ''}
+                      ` : ''}
                     </div>
-                    <div class="temp-pill" style="color:${tr.color};border-color:${tr.color};">
-                      ${ln.temp > 0 ? '+' : ''}${ln.temp}°C
+                    <div class="temp-pill-wrap">
+                      <div class="temp-pill" style="color:${tr.color};border-color:${tr.color};">
+                        ${this.fmtSignedTemp(ln.temp)}
+                      </div>
+                      ${(hasStageData && totalDelta !== 0) ? `<span class="temp-pill-sub">${this.fmtSignedTemp(ln.baseTemp)} (${this.fmtSignedTemp(totalDelta)})</span>` : ''}
                     </div>
                   </div>
                 `;
@@ -4130,7 +4700,13 @@ ${p2Lines}
       copyVerdict() {
         const v = this.battle.lastVerdict;
         if (!v) return;
-        const txt = `❄️ КРИО-БАТТЛ — ИТОГИ\n${this.cfg.p1Name}: ${v.p1.temp}°C vs ${this.cfg.p2Name}: ${v.p2.temp}°C\nВердикт: ${v.judgeComment}`;
+        const p1Extra = typeof v.p1.baseAvg === 'number'
+          ? ` (база ${this.fmtSignedTemp(v.p1.baseAvg)}, связки/отсылки ${this.fmtSignedTemp(v.p1.synergyTotal)})`
+          : '';
+        const p2Extra = typeof v.p2.baseAvg === 'number'
+          ? ` (база ${this.fmtSignedTemp(v.p2.baseAvg)}, связки/отсылки ${this.fmtSignedTemp(v.p2.synergyTotal)})`
+          : '';
+        const txt = `❄️ КРИО-БАТТЛ — ИТОГИ\n${this.cfg.p1Name}: ${this.fmtSignedTemp(v.p1.temp)}${p1Extra}\n${this.cfg.p2Name}: ${this.fmtSignedTemp(v.p2.temp)}${p2Extra}\nВердикт: ${v.judgeComment}`;
         this.copyText(txt, 'Результат скопирован!');
       },
 
@@ -5229,7 +5805,7 @@ ${p2Lines}
         }
       },
 
-      async callAiText(prompt, { maxTokens = 800, jsonMode = false } = {}) {
+      async callAiText(prompt, { maxTokens = 800, jsonMode = false, temperature = 0.85 } = {}) {
         const key = (this.ai.apiKey || '').trim();
         const model = this.getActiveModelId();
         if (!key) throw new Error('API-ключ не задан');
@@ -5241,7 +5817,7 @@ ${p2Lines}
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             generationConfig: {
               maxOutputTokens: maxTokens,
-              temperature: 0.85
+              temperature
             }
           };
           if (jsonMode) body.generationConfig.responseMimeType = 'application/json';
@@ -5282,7 +5858,7 @@ ${p2Lines}
             body.max_completion_tokens = Math.max(maxTokens, 800);
           } else {
             body.max_tokens = maxTokens;
-            body.temperature = 0.85;
+            body.temperature = temperature;
             if (jsonMode) body.response_format = { type: 'json_object' };
           }
           const r = await fetch('https://api.openai.com/v1/chat/completions', {
