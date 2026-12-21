@@ -655,6 +655,28 @@
     .stat-mini small { display: block; font-size: 8.5px; color: var(--text-dim); }
     .stat-mini strong { font-size: 12px; color: #f8fafc; }
 
+    /* Выбор движка распознавания речи (3 карточки) */
+    .stt-engine-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 680px) { .stt-engine-grid { grid-template-columns: repeat(3, 1fr); } }
+    .stt-card {
+      background: #090d18; border: 1.5px solid #24304d; border-radius: 13px;
+      padding: 10px 12px; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 4px; transition: all 0.15s;
+    }
+    .stt-card:hover { border-color: rgba(56, 189, 248, 0.5); }
+    .stt-card.active { border-color: var(--cryo); background: rgba(56, 189, 248, 0.11); box-shadow: 0 0 18px rgba(56, 189, 248, 0.16); }
+    .stt-card-title { font-family: var(--font-display); font-size: 11px; font-weight: 800; color: #fff; display: flex; justify-content: space-between; gap: 6px; }
+    .stt-card-sub { font-size: 10.5px; color: var(--text-dim); line-height: 1.35; }
+    .stt-progress-wrap { display: flex; flex-direction: column; gap: 5px; background: #060911; border: 1px solid #222e4a; border-radius: 10px; padding: 8px 10px; }
+    .stt-progress-bar { height: 7px; border-radius: 99px; background: #172038; overflow: hidden; }
+    .stt-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cryo), var(--violet)); transition: width 0.15s ease; }
+
+    .review-audio-box {
+      padding: 13px 16px; display: flex; flex-direction: column; gap: 9px;
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+    .review-row-actions { display: flex; align-items: center; gap: 6px; }
+
     /* Toast */
     #toastBox { position: fixed; top: 14px; right: 14px; z-index: 90; display: flex; flex-direction: column; gap: 8px; max-width: min(350px, calc(100vw - 28px)); pointer-events: none; }
     .toast { padding: 10px 14px; border-radius: 12px; background: #131c33; border: 1px solid var(--border-strong); color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); animation: toastIn 0.22s ease-out; }
@@ -816,10 +838,16 @@
           <div>
             <label class="field-label" for="linesSelect">Количество блоков рифм</label>
             <select id="linesSelect" class="select select-mono" onchange="app.onLineCountChange()">
+              <option value="4">1 блок = 4 строки (1 рифма)</option>
               <option value="8" selected>2 блока = 8 строк (2 рифмы)</option>
               <option value="12">3 блока = 12 строк (3 рифмы)</option>
               <option value="16">4 блока = 16 строк (4 рифмы)</option>
             </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="battleTopicInput">Тема баттла (опционально)</label>
+            <input id="battleTopicInput" class="input" type="text" maxlength="48" placeholder="Например: уличный фристайл, космос, зима..." />
           </div>
 
           <div>
@@ -930,7 +958,10 @@
       <!-- Живые субтитры + мини VU-метр + ручной ввод -->
       <div class="panel caption-bar">
         <div class="caption-meta">
-          <span id="captionLeft">МИКРОФОН / ТЕКСТ</span>
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <span id="captionLeft">МИКРОФОН / ТЕКСТ</span>
+            <span id="arenaSttBadge" class="badge cryo" style="font-size:9.5px;padding:2px 7px;">🧠 AI STT</span>
+          </div>
           <div style="display:flex;align-items:center;gap:10px;">
             <span id="miniVuWrap" class="mini-vu-wrap hidden">
               <span style="font-size:9px">MIC</span>
@@ -938,6 +969,9 @@
             </span>
             <span id="captionRight">СТРОКА 1 / 8</span>
           </div>
+        </div>
+        <div id="arenaHeadphoneTip" style="font-family:var(--font-mono);font-size:10px;color:var(--cryo-soft);">
+          🎧 Совет: читай в наушниках, чтобы бит не попадал в микрофон
         </div>
         <div id="captionText" class="caption-text">
           <span class="placeholder">Читайте в микрофон или вводите строчку ниже под прыгающий шарик...</span>
@@ -956,11 +990,11 @@
         <div class="arena-controls-left">
           <button id="arenaPlayPauseBtn" class="btn btn-primary" onclick="app.toggleBattlePlay()">⏸ Пауза</button>
           <button class="btn" onclick="app.restartCurrentTurn()">↻ С начала</button>
-          <button id="arenaMicBtn" class="btn" onclick="app.toggleMic()">🎙️ Микрофон</button>
-          <button id="arenaMicCfgBtn" class="btn btn-sm" onclick="app.openMicModal()" title="Настройки микрофона и тест речи">⚙️</button>
+          <button id="arenaMicBtn" class="btn" onclick="app.toggleMic()">🎙️ Запись голоса</button>
+          <button id="arenaMicCfgBtn" class="btn btn-sm" onclick="app.openMicModal()" title="Настройки микрофона и нейросети STT">⚙️</button>
         </div>
         <div class="arena-controls-right">
-          <button class="btn btn-cryo" onclick="app.finishTurnToReview()">Перейти к проверке →</button>
+          <button id="arenaFinishBtn" class="btn btn-cryo" onclick="app.finishTurnToReview()">Стоп и расшифровать →</button>
         </div>
       </div>
     </main>
@@ -972,7 +1006,7 @@
           <div style="font-family:var(--font-mono);font-size:11px;color:var(--cryo-soft);margin-bottom:3px;">ПРОВЕРКА КУПЛЕТА</div>
           <h2 id="reviewTitle" style="font-family:var(--font-display);font-size:19px;font-weight:900;">ИГРОК 1</h2>
           <p style="font-size:12px;color:var(--text-dim);margin-top:3px;">
-            Исправьте опечатки распознавания речи или впишите строчки вручную перед отправкой судье.
+            Прослушайте запись, перераспознайте куплет нейросетью, перезапишите любую строку или исправьте текст вручную.
           </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -980,6 +1014,25 @@
           <button class="btn btn-primary" onclick="app.confirmReview()">Отправить судье →</button>
         </div>
       </section>
+
+      <!-- Панель аудио-записи и нейросетевой расшифровки куплета -->
+      <section id="reviewAudioBox" class="panel review-audio-box hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div id="reviewSttStatus" style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--cryo-soft);">
+            🎙️ Запись куплета готова
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button id="reviewRetranscribeBtn" class="btn btn-sm btn-cryo" onclick="app.retranscribeCurrentTurn(false)">🔄 Перераспознать куплет</button>
+            <button class="btn btn-sm" onclick="app.openMicModal()">⚙️ Движок STT</button>
+          </div>
+        </div>
+        <audio id="reviewAudioPlayer" controls style="width:100%;height:36px;"></audio>
+        <div id="reviewSilenceWarn" class="callout warn hidden" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <span>⚠️ Записана тишина — проверь выбранный микрофон, уровень ввода или кнопку Mute.</span>
+          <button class="btn btn-sm" onclick="app.retranscribeCurrentTurn(true)">Отправить всё равно</button>
+        </div>
+      </section>
+
       <section class="panel" style="padding:16px;">
         <div id="reviewList" class="review-list"></div>
       </section>
@@ -1162,8 +1215,66 @@
   <div id="micModal" class="modal-backdrop" onclick="if(event.target===this)app.closeModal('micModal')">
     <div class="panel modal-card wide">
       <div class="modal-head">
-        <h3>🎙️ Микрофон и речь</h3>
+        <h3>🎙️ Микрофон и нейросеть речи (AI STT)</h3>
         <button class="btn btn-sm" onclick="app.closeModal('micModal')">✕</button>
+      </div>
+
+      <!-- Выбор движка распознавания речи (3 режима) -->
+      <div class="stt-engine-grid">
+        <button id="sttCardApi" class="stt-card active" onclick="app.setSttEngine('api')">
+          <div class="stt-card-title"><span>🧠 Нейросеть по API</span><span class="badge cryo">РЕКОМ.</span></div>
+          <span class="stt-card-sub">Gemini Audio или OpenAI Whisper (16kHz WAV, работает на всех браузерах)</span>
+        </button>
+        <button id="sttCardLocal" class="stt-card" onclick="app.setSttEngine('whisper_local')">
+          <div class="stt-card-title"><span>💻 Локальный Whisper</span><span class="badge ok">БЕСПЛАТНО</span></div>
+          <span class="stt-card-sub">Нейросеть прямо в браузере без API-ключа (~40 МБ, кешируется)</span>
+        </button>
+        <button id="sttCardWeb" class="stt-card" onclick="app.setSttEngine('webspeech')">
+          <div class="stt-card-title"><span>🌐 Web Speech API</span><span class="badge warn">ЗАПАСНОЙ</span></div>
+          <span class="stt-card-sub">Встроенный движок браузера (в части браузеров может не работать)</span>
+        </button>
+      </div>
+
+      <!-- Настройки выбранного движка STT -->
+      <div id="sttEngineSettings" class="panel" style="padding:11px 13px;border-radius:13px;background:#0a0f1d;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div id="sttApiOpts" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1;">
+          <div style="min-width:190px;flex:1;">
+            <label class="field-label" for="sttOpenaiModel">Модель STT OpenAI</label>
+            <select id="sttOpenaiModel" class="select select-mono" onchange="app.saveMicPrefs()">
+              <option value="gpt-4o-mini-transcribe">gpt-4o-mini-transcribe</option>
+              <option value="whisper-1">whisper-1</option>
+              <option value="gpt-4o-transcribe">gpt-4o-transcribe</option>
+            </select>
+          </div>
+          <div style="min-width:190px;flex:1;">
+            <label class="field-label" for="sttGeminiModel">Аудио-модель Gemini (пусто = текущая)</label>
+            <input id="sttGeminiModel" class="input select-mono" type="text" placeholder="gemini-2.5-flash" onchange="app.saveMicPrefs()" />
+          </div>
+        </div>
+
+        <div id="sttLocalOpts" class="hidden" style="display:flex;flex-direction:column;gap:8px;width:100%;">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;">
+            <div style="min-width:210px;flex:1;">
+              <label class="field-label" for="sttLocalModel">Локальная модель Whisper</label>
+              <select id="sttLocalModel" class="select select-mono" onchange="app.saveMicPrefs()">
+                <option value="Xenova/whisper-tiny">Xenova/whisper-tiny (~40 МБ, быстрая)</option>
+                <option value="Xenova/whisper-base">Xenova/whisper-base (~75 МБ, точнее)</option>
+              </select>
+            </div>
+            <button id="whisperPreloadBtn" class="btn btn-cryo btn-sm" onclick="app.preloadLocalWhisper()">⬇️ Загрузить / прогреть модель</button>
+          </div>
+          <div id="whisperProgressWrap" class="stt-progress-wrap hidden">
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--cryo-soft);">
+              <span id="whisperProgressText">Загрузка модели...</span>
+              <span id="whisperProgressPct">0%</span>
+            </div>
+            <div class="stt-progress-bar"><div id="whisperProgressFill" class="stt-progress-fill"></div></div>
+          </div>
+        </div>
+
+        <div id="sttWebOpts" class="hidden" style="font-size:11.5px;color:var(--text-dim);">
+          Использует встроенный <code>SpeechRecognition</code> браузера (слушает системный микрофон по умолчанию).
+        </div>
       </div>
 
       <!-- Мобильные вкладки -->
@@ -1221,20 +1332,7 @@
             </div>
           </div>
 
-          <div class="row-2">
-            <button id="micLevelBtn" class="btn btn-cryo btn-sm" onclick="app.toggleMicLevelTest()">▶ Включить проверку уровня</button>
-            <button id="micRec4Btn" class="btn btn-sm" onclick="app.record4SecTest()">● Записать 4 сек</button>
-          </div>
-
-          <div id="recProgressWrap" class="hidden" style="display:flex;flex-direction:column;gap:5px;">
-            <div class="rec-progress"><div id="recProgressFill" class="rec-progress-fill"></div></div>
-            <div style="font-family:var(--font-mono);font-size:10px;color:var(--coral);">Запись тестового фрагмента...</div>
-          </div>
-          <audio id="recAudioPlayer" controls class="hidden" style="width:100%;height:34px;"></audio>
-
-          <div class="callout">
-            <strong>Примечание:</strong> встроенное распознавание речи браузера (<code>Web Speech API</code>) использует системный микрофон по умолчанию и не принимает <code>deviceId</code> напрямую, тогда как VU-метр, осциллограмма и запись 4 сек проверяют именно выбранное выше устройство. Если индикатор прыгает, а текст не идёт — проверьте микрофон по умолчанию в настройках браузера/ОС.
-          </div>
+          <button id="micLevelBtn" class="btn btn-cryo btn-sm" onclick="app.toggleMicLevelTest()">▶ Включить проверку уровня</button>
         </div>
 
         <!-- БЛОК Б: ТЕСТОВОЕ ОКНО ДЛЯ РАСПОЗНАВАНИЯ РЕЧИ -->
@@ -1246,7 +1344,7 @@
 
           <div class="row-2">
             <div>
-              <label class="field-label" for="srLangSelect">Язык распознавания</label>
+              <label class="field-label" for="srLangSelect">Язык</label>
               <select id="srLangSelect" class="select select-mono" onchange="app.saveMicPrefs()">
                 <option value="ru-RU">ru-RU (Русский)</option>
                 <option value="en-US">en-US (English)</option>
@@ -1255,62 +1353,53 @@
               </select>
             </div>
             <div>
-              <label class="field-label" for="srRhymeTarget">Проверка рифмы на лету</label>
+              <label class="field-label" for="srRhymeTarget">Проверка рифмы</label>
               <div style="display:flex;gap:5px;">
                 <select id="srRhymeTarget" class="select select-mono">
                   <option value="цель">цель</option>
-                  <option value="бит">бит</option>
-                  <option value="ночь">ночь</option>
-                  <option value="лёд">лёд</option>
+                  <option value="капель">капель</option>
+                  <option value="артель">артель</option>
                   <option value="метель">метель</option>
-                  <option value="огонь">огонь</option>
+                  <option value="лёд">лёд</option>
+                  <option value="бит">бит</option>
                 </select>
                 <button class="btn btn-sm" onclick="app.pickRandomTestRhyme()" title="Случайное слово">🎲</button>
               </div>
             </div>
           </div>
 
-          <div class="row-2">
-            <label class="switch-row" style="padding:7px 9px;font-size:11px;">
-              <span>interimResults</span>
-              <input id="srInterimCheck" type="checkbox" checked onchange="app.saveMicPrefs()" />
-            </label>
-            <label class="switch-row" style="padding:7px 9px;font-size:11px;">
-              <span>continuous</span>
-              <input id="srContinuousCheck" type="checkbox" checked onchange="app.saveMicPrefs()" />
-            </label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button id="srStartBtn" class="btn btn-ok" style="flex:1;min-width:170px;" onclick="app.toggleSpeechTestRecord()">🎙️ Записать и распознать</button>
+            <button id="srRetranscribeBtn" class="btn btn-sm" onclick="app.retranscribeTestClip(false)" disabled>🔄 Перераспознать</button>
+            <button class="btn btn-sm" onclick="app.clearSpeechTest()">Очистить</button>
+            <button class="btn btn-sm" onclick="app.copySpeechTest()">📋</button>
           </div>
 
-          <label class="switch-row" style="padding:7px 10px;font-size:11.5px;">
-            <span>Лёгкий фоновый бит (проверка под бит в наушниках)</span>
-            <input id="srTestBeatCheck" type="checkbox" onchange="app.toggleTestQuietBeat(this.checked)" />
-          </label>
+          <audio id="srTestPlayer" controls class="hidden" style="width:100%;height:34px;"></audio>
 
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button id="srStartBtn" class="btn btn-ok btn-sm" onclick="app.startSpeechTest()">🎙️ Начать тест речи</button>
-            <button id="srStopBtn" class="btn btn-danger btn-sm" onclick="app.stopSpeechTest()" disabled>■ Стоп</button>
-            <button class="btn btn-sm" onclick="app.clearSpeechTest()">Очистить</button>
-            <button class="btn btn-sm" onclick="app.copySpeechTest()">📋 Копировать</button>
+          <div id="srSilenceWarn" class="callout warn hidden" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+            <span>⚠️ Записана тишина — проверь выбранный микрофон, уровень ввода или кнопку Mute.</span>
+            <button class="btn btn-sm" onclick="app.retranscribeTestClip(true)">Отправить всё равно</button>
           </div>
 
           <div id="srRhymeHitBanner" class="rhyme-hit-banner">❄️ Попал в рифму!</div>
 
           <div id="srLiveBox" class="speech-live-box">
-            <div style="font-size:12px;color:#64748b;">Нажмите «Начать тест речи» и произнесите пару фраз...</div>
+            <div style="font-size:12px;color:#64748b;">Нажмите «🎙️ Записать и распознать», скажите пару фраз и нажмите «Стоп»...</div>
           </div>
 
           <div class="stats-4">
-            <div class="stat-mini"><small>СЛОВ</small><strong id="stWords">0</strong></div>
-            <div class="stat-mini"><small>ТОЧНОСТЬ</small><strong id="stConf">—</strong></div>
-            <div class="stat-mini"><small>СЕССИЯ</small><strong id="stDur">0с</strong></div>
-            <div class="stat-mini"><small>1-Е СЛОВО</small><strong id="stLat">—</strong></div>
+            <div class="stat-mini"><small>ЗАДЕРЖКА</small><strong id="stLat">—</strong></div>
+            <div class="stat-mini"><small>ДЛИТ.</small><strong id="stDur">0с</strong></div>
+            <div class="stat-mini"><small>РАЗМЕР</small><strong id="stSize">—</strong></div>
+            <div class="stat-mini"><small>ПИК</small><strong id="stPeak">—</strong></div>
           </div>
 
           <div id="srErrorHelp" class="callout err hidden"></div>
 
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <span class="field-label" style="margin:0;">Журнал событий распознавания</span>
+              <span class="field-label" style="margin:0;">Журнал событий STT</span>
               <button class="btn btn-sm" style="padding:2px 7px;font-size:10px;" onclick="document.getElementById('srEventLog').textContent=''">Очистить лог</button>
             </div>
             <pre id="srEventLog" class="speech-log">Ожидание запуска теста...</pre>
@@ -1339,13 +1428,13 @@
     'use strict';
 
     // =========================================================================
-    // 1. БАЗА ИЗ 24 ПРОВЕРЕННЫХ РУССКИХ 4-СЛОВНЫХ РИФМ-СЕМЕЙСТВ
+    // 1. КОНСТАНТЫ: ТЕМЫ БЛОКОВ, РИФМ-СЕМЕЙСТВА, МОДЕЛИ И ПРЕСЕТЫ БИТОВ
     // =========================================================================
     const BLOCK_THEMES = [
-      { id: 0, name: 'coral',  grad: 'linear-gradient(135deg,#ff8f8f,#ff6b6b)', color: '#ff6b6b', spark: '#ff9f6b' },
-      { id: 1, name: 'cyan',   grad: 'linear-gradient(135deg,#7dd3fc,#38bdf8)', color: '#38bdf8', spark: '#38bdf8' },
-      { id: 2, name: 'violet', grad: 'linear-gradient(135deg,#c4b5fd,#a78bfa)', color: '#a78bfa', spark: '#c4b5fd' },
-      { id: 3, name: 'gold',   grad: 'linear-gradient(135deg,#fde68a,#fbbf24)', color: '#fbbf24', spark: '#fde047' }
+      { color: '#ff6b6b', spark: '#ff8f8f', grad: 'linear-gradient(135deg, #ff8f8f 0%, #ff6b6b 100%)' },
+      { color: '#38bdf8', spark: '#7dd3fc', grad: 'linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%)' },
+      { color: '#a78bfa', spark: '#c4b5fd', grad: 'linear-gradient(135deg, #c4b5fd 0%, #a78bfa 100%)' },
+      { color: '#fbbf24', spark: '#fde68a', grad: 'linear-gradient(135deg, #fde68a 0%, #fbbf24 100%)' }
     ];
 
     const RHYME_FAMILIES = [
@@ -1353,22 +1442,22 @@
         label: '-ЕЛЬ', words: ['цель', 'капель', 'артель', 'метель'],
         bot: {
           rookie: [
-            ['Я вышел в', 'зал и', 'вижу', 'цель'],
-            ['На окнах', 'звучная', 'капель', 'капель'],
-            ['Мы вместе', 'будто бы', 'артель', 'артель'],
-            ['Снаружи', 'вьюга и', 'метель', 'метель']
+            ['Я выхожу', 'на бит и', 'вижу свою', 'цель'],
+            ['За окном', 'звенит весенняя', 'звонкая', 'капель'],
+            ['Соберём на', 'сцене нашу', 'рэп-', 'артель'],
+            ['В зале холод', 'будто воет', 'злая', 'метель']
           ],
           street: [
-            ['Держу на', 'мушке эту', 'главную', 'цель'],
-            ['Мой голос', 'капает как', 'весенняя', 'капель'],
-            ['Мои куплеты', 'собраны как', 'крепкая', 'артель'],
-            ['На твой огонь', 'я выпускаю', 'снежную', 'метель']
+            ['Бью точно в', 'яблочко — это', 'моя главная', 'цель'],
+            ['Твой флоу тает', 'быстро как', 'ранняя', 'капель'],
+            ['Ты читаешь', 'слабо, зови', 'на помощь', 'артель'],
+            ['Мой куплет', 'накрыл арену', 'словно', 'метель']
           ],
           cryo: [
-            ['Один рывок —', 'и в щепки', 'твоя', 'цель'],
-            ['Ты таешь', 'тихо, словно', 'ранняя', 'капель'],
-            ['Мои панчи', 'бьют сильней, чем', 'целая', 'артель'],
-            ['Я заморозил', 'весь квадрат —', 'лютая', 'метель']
+            ['Минус сто на', 'датчике — вот', 'единственная', 'цель'],
+            ['Из твоих панчей', 'осталась лишь', 'мокрая', 'капель'],
+            ['Я один закрою', 'всю твою', 'рэп-', 'артель'],
+            ['На микрофоне', 'северная', 'крио-', 'метель']
           ]
         }
       },
@@ -1640,11 +1729,207 @@
     }
 
     // =========================================================================
+    // 2.5. КОДИРОВЩИК 16kHz MONO PCM WAV И РЕКОРДЕР МИКРОФОНА
+    // =========================================================================
+    class AudioWavRecorder {
+      constructor() {
+        this.stream = null;
+        this.mediaRecorder = null;
+        this.chunks = [];
+        this.startPerf = 0;
+        this.audioCtx = null;
+        this.analyser = null;
+        this.vuRaf = null;
+        this.isRecording = false;
+      }
+
+      async start(micPrefs, onVu = null) {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          throw new Error('getUserMedia недоступен (нужен HTTPS или localhost)');
+        }
+        const constraints = {
+          audio: {
+            deviceId: micPrefs.deviceId ? { exact: micPrefs.deviceId } : undefined,
+            noiseSuppression: micPrefs.noiseSuppression !== false,
+            echoCancellation: micPrefs.echoCancellation !== false,
+            autoGainControl: micPrefs.autoGainControl !== false
+          }
+        };
+        this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+        this.chunks = [];
+        this.startPerf = performance.now();
+        this.isRecording = true;
+
+        if (onVu) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            this.audioCtx = new AC();
+            const src = this.audioCtx.createMediaStreamSource(this.stream);
+            this.analyser = this.audioCtx.createAnalyser();
+            this.analyser.fftSize = 512;
+            src.connect(this.analyser);
+            const buf = new Uint8Array(this.analyser.fftSize);
+            const loop = () => {
+              if (!this.isRecording || !this.analyser) return;
+              this.vuRaf = requestAnimationFrame(loop);
+              this.analyser.getByteTimeDomainData(buf);
+              let sum = 0;
+              for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+              const rms = Math.sqrt(sum / buf.length);
+              onVu(rms, Math.min(100, Math.round(rms * 260)));
+            };
+            loop();
+          }
+        }
+
+        const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+        const chosenMime = (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported)
+          ? (mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '')
+          : '';
+        this.mediaRecorder = chosenMime
+          ? new MediaRecorder(this.stream, { mimeType: chosenMime })
+          : new MediaRecorder(this.stream);
+        this.mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) this.chunks.push(e.data); };
+        this.mediaRecorder.start(150);
+      }
+
+      async stop() {
+        if (!this.isRecording) return null;
+        this.isRecording = false;
+        if (this.vuRaf) { cancelAnimationFrame(this.vuRaf); this.vuRaf = null; }
+
+        const rawBlob = await new Promise((resolve) => {
+          if (!this.mediaRecorder || this.mediaRecorder.state === 'inactive') {
+            resolve(new Blob(this.chunks, { type: 'audio/webm' }));
+            return;
+          }
+          this.mediaRecorder.onstop = () => resolve(new Blob(this.chunks, { type: this.mediaRecorder.mimeType || 'audio/webm' }));
+          try { this.mediaRecorder.stop(); } catch (e) { resolve(new Blob(this.chunks)); }
+        });
+
+        const durationSec = Math.max(0.2, (performance.now() - this.startPerf) / 1000);
+        if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
+        if (this.audioCtx) { this.audioCtx.close().catch(() => {}); this.audioCtx = null; }
+
+        try {
+          const arrBuf = await rawBlob.arrayBuffer();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          const tmpCtx = new AC();
+          const decoded = await tmpCtx.decodeAudioData(arrBuf.slice(0));
+          await tmpCtx.close().catch(() => {});
+
+          const mono16k = AudioWavRecorder.resampleTo16kMono(decoded);
+          let peak = 0, sumSq = 0;
+          for (let i = 0; i < mono16k.length; i++) {
+            const a = Math.abs(mono16k[i]);
+            if (a > peak) peak = a;
+            sumSq += mono16k[i] * mono16k[i];
+          }
+          const rms = Math.sqrt(sumSq / Math.max(1, mono16k.length));
+          const peakDb = peak > 0.00001 ? Math.round(20 * Math.log10(peak)) : -60;
+          const wavBlob = AudioWavRecorder.encodeWav16kMono(mono16k, 16000);
+          const base64 = await AudioWavRecorder.blobToBase64(wavBlob);
+
+          return {
+            blob: wavBlob,
+            mimeType: 'audio/wav',
+            url: URL.createObjectURL(wavBlob),
+            base64,
+            float32_16k: mono16k,
+            durationSec: decoded.duration || durationSec,
+            sizeKb: Math.max(1, Math.round(wavBlob.size / 1024)),
+            peak, rms, peakDb,
+            isSilent: peak < 0.004
+          };
+        } catch (err) {
+          const cleanMime = (rawBlob.type || 'audio/webm').split(';')[0];
+          const base64 = await AudioWavRecorder.blobToBase64(rawBlob);
+          return {
+            blob: rawBlob,
+            mimeType: cleanMime,
+            url: URL.createObjectURL(rawBlob),
+            base64,
+            float32_16k: null,
+            durationSec,
+            sizeKb: Math.max(1, Math.round(rawBlob.size / 1024)),
+            peak: 0.1, rms: 0.05, peakDb: -20,
+            isSilent: false
+          };
+        }
+      }
+
+      static resampleTo16kMono(audioBuffer) {
+        const len = audioBuffer.length;
+        const ch = audioBuffer.numberOfChannels;
+        const mono = new Float32Array(len);
+        for (let c = 0; c < ch; c++) {
+          const data = audioBuffer.getChannelData(c);
+          for (let i = 0; i < len; i++) mono[i] += data[i] / ch;
+        }
+        const srcRate = audioBuffer.sampleRate;
+        const dstRate = 16000;
+        if (srcRate === dstRate) return mono;
+        const ratio = srcRate / dstRate;
+        const outLen = Math.max(1, Math.round(len / ratio));
+        const out = new Float32Array(outLen);
+        for (let i = 0; i < outLen; i++) {
+          const pos = i * ratio;
+          const idx = Math.floor(pos);
+          const frac = pos - idx;
+          const s0 = mono[idx] || 0;
+          const s1 = mono[Math.min(len - 1, idx + 1)] || 0;
+          out[i] = s0 + (s1 - s0) * frac;
+        }
+        return out;
+      }
+
+      static encodeWav16kMono(samples, sampleRate = 16000) {
+        const buf = new ArrayBuffer(44 + samples.length * 2);
+        const view = new DataView(buf);
+        const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + samples.length * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, samples.length * 2, true);
+        let offset = 44;
+        for (let i = 0; i < samples.length; i++, offset += 2) {
+          const s = Math.max(-1, Math.min(1, samples[i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        }
+        return new Blob([view], { type: 'audio/wav' });
+      }
+
+      static blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const res = String(reader.result || '');
+            resolve(res.includes(',') ? res.split(',')[1] : res);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+    }
+
+    // =========================================================================
     // 3. ОСНОВНОЕ ПРИЛОЖЕНИЕ «КРИО-БАТТЛ»
     // =========================================================================
     const app = {
       beat: new BeatClockEngine(),
       testBeat: new BeatClockEngine(),
+      battleRecorder: new AudioWavRecorder(),
+      testRecorder: new AudioWavRecorder(),
+      lineRecorder: new AudioWavRecorder(),
 
       ai: {
         demoMode: true,
@@ -1654,11 +1939,15 @@
         customModel: ''
       },
       diag: {
-        status: 'none', // none | ok | warn | err | demo
+        status: 'none',
         lastTime: '',
         reportText: ''
       },
       micPrefs: {
+        engine: 'api',
+        openaiSttModel: 'gpt-4o-mini-transcribe',
+        geminiSttModel: '',
+        localWhisperModel: 'Xenova/whisper-tiny',
         deviceId: '',
         noiseSuppression: true,
         echoCancellation: true,
@@ -1668,6 +1957,12 @@
         continuous: true,
         verified: false
       },
+      whisperPipe: null,
+      whisperLoadedModel: '',
+      lastTurnClip: null,
+      lastTestClip: null,
+      activeLineRecIdx: -1,
+
       cfg: {
         mode: 'bot',
         firstTurn: 'p1',
@@ -1693,12 +1988,10 @@
       rec: null, micOn: false, micGraceUntil: 0, micLastRowIdx: -1,
       arenaVuStream: null, arenaVuCtx: null, arenaVuAnalyser: null, arenaVuRaf: null,
 
-      // Тестовый микрофон и VU-метр (в окне «Микрофон и речь»)
+      // Тестовый микрофон и VU-метр
       testStream: null, testAudioCtx: null, testAnalyser: null, testVuRaf: null, testPeakHold: 0,
-      mediaRecorder: null, recChunks: [], recTimer: null, recUrl: null,
-      // Тестовое распознавание речи
-      testSR: null, testSrRunning: false, testSrStartPerf: 0, testSrFirstWordMs: null,
-      testSrLines: [], testSrWordCount: 0, testSrConfs: [], testSrDurTimer: null,
+      testSR: null, testSrRunning: false, testSrStartPerf: 0,
+      testSrLines: [], testSrDurTimer: null,
 
       init() {
         this.loadApiSettings();
@@ -1712,7 +2005,6 @@
         this.initVizCanvas();
         this.initBattleSpeech();
 
-        // Слушатель смены устройств ввода
         if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
           navigator.mediaDevices.addEventListener('devicechange', () => {
             if (document.getElementById('micModal').classList.contains('open')) {
@@ -1721,7 +2013,6 @@
           });
         }
 
-        // Закрытие модалок по ESC
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             ['apiModal', 'modelCheckModal', 'micModal', 'historyModal'].forEach(id => {
@@ -1764,7 +2055,6 @@
 
       closeModal(id) {
         document.getElementById(id).classList.remove('open');
-        // Гарантированное освобождение ресурсов при закрытии «Микрофон и речь»
         if (id === 'micModal') {
           this.cleanupMicModalResources();
         }
@@ -1868,9 +2158,11 @@
       },
 
       async generateRhymeBlocksAI(blocksCount) {
+        const topic = document.getElementById('battleTopicInput')?.value.trim() || '';
+        const topicNote = topic ? ` Тема баттла: "${topic}".` : '';
         const res = await this.callLLM({
           system: 'Ты эксперт по русским точным рифмам для рэп-баттлов. Отвечай ТОЛЬКО валидным JSON-массивом без комментариев.',
-          prompt: `Придумай ${blocksCount} РАЗНЫХ наборов по 4 русских слова для рэп-баттла. Внутри каждого набора ВСЕ 4 слова должны СТРОГО рифмоваться по ударному окончанию (пример: ["цель","капель","артель","метель"]). Формат: [{"label":"-ЕЛЬ","words":["цель","капель","артель","метель"]}]`
+          prompt: `Придумай ${blocksCount} РАЗНЫХ наборов по 4 русских слова для рэп-баттла.${topicNote} Внутри каждого набора ВСЕ 4 слова должны СТРОГО рифмоваться по ударному окончанию (пример: ["цель","капель","артель","метель"]). Формат: [{"label":"-ЕЛЬ","words":["цель","капель","артель","метель"]}]`
         });
         const arr = this.safeJson(res.text);
         if (!Array.isArray(arr) || arr.length < blocksCount) throw new Error('Некорректный формат рифм');
@@ -1967,6 +2259,7 @@
         this.battle.activeTurn = playerKey;
         this.battle.finishedTurn = false;
         this.battle.lastBeatIndex = -1;
+        this.lastTurnClip = null;
         this.trail = []; this.sparks = []; this.ripples = [];
 
         const isBot = this.cfg.mode === 'bot' && playerKey === 'p2';
@@ -1997,11 +2290,14 @@
         document.getElementById('arenaMicBtn').classList.toggle('hidden', isBot);
         document.getElementById('arenaMicCfgBtn').classList.toggle('hidden', isBot);
         document.getElementById('arenaManualInputRow').classList.toggle('hidden', isBot);
-        document.getElementById('captionLeft').textContent = isBot ? 'ТЕКСТ БОТА (БЕЗ ОЗВУЧКИ)' : `МИКРОФОН (${this.micPrefs.lang})`;
+        document.getElementById('arenaHeadphoneTip').classList.toggle('hidden', isBot);
+        document.getElementById('arenaSttBadge').classList.toggle('hidden', isBot);
+        this.updateArenaSttBadge();
+        document.getElementById('captionLeft').textContent = isBot ? 'ТЕКСТ БОТА (БЕЗ ОЗВУЧКИ)' : 'ГОЛОС / ТЕКСТ';
         document.getElementById('captionRight').textContent = `0 / ${this.cfg.totalLines}`;
         document.getElementById('captionText').innerHTML = isBot
           ? '<span class="placeholder">Бот готовит панчи под рифмы...</span>'
-          : '<span class="placeholder">Включите микрофон или вводите строчки вручную под прыгающий шарик...</span>';
+          : '<span class="placeholder">Нажмите «🎙️ Запись голоса» или вводите строчки вручную под прыгающий шарик...</span>';
 
         this.renderGridDOM();
         this.resizeBallCanvas();
@@ -2097,9 +2393,9 @@
 
         if (beatFloat >= totalBeats && !this.battle.finishedTurn) {
           this.battle.finishedTurn = true;
-          this.beat.pause(); this.stopBattleMic();
+          this.beat.pause();
           document.getElementById('arenaPlayPauseBtn').textContent = '▶ Старт';
-          setTimeout(() => this.onTurnComplete(), 420);
+          setTimeout(() => this.finishTurnToReview(), 380);
           return;
         }
         if (beatIdx !== this.battle.lastBeatIndex && rowIdx < this.battle.activeRows.length) {
@@ -2229,10 +2525,42 @@
         this.startArenaLoop();
       },
       abortToSetup() { this.goHome(); },
-      finishTurnToReview() { this.beat.pause(); this.stopBattleMic(); this.onTurnComplete(); },
+
+      async finishTurnToReview() {
+        this.beat.pause();
+        const isBot = this.cfg.mode === 'bot' && this.battle.activeTurn === 'p2';
+        let clip = null;
+        if (!isBot && this.battleRecorder.isRecording) {
+          clip = await this.stopBattleMic();
+        } else {
+          await this.stopBattleMic();
+        }
+        this.lastTurnClip = clip;
+        this.onTurnComplete();
+      },
+
+      getEffectiveSttEngine() {
+        if (this.micPrefs.engine === 'api' && (this.ai.demoMode || !this.ai.apiKey)) {
+          return 'whisper_local';
+        }
+        return this.micPrefs.engine || 'api';
+      },
+
+      updateArenaSttBadge() {
+        const el = document.getElementById('arenaSttBadge');
+        if (!el) return;
+        const eng = this.getEffectiveSttEngine();
+        if (eng === 'api') {
+          el.textContent = this.ai.provider === 'gemini' ? '🧠 AI STT: Gemini' : `🧠 AI STT: ${this.micPrefs.openaiSttModel}`;
+        } else if (eng === 'whisper_local') {
+          el.textContent = '💻 AI STT: Whisper Local';
+        } else {
+          el.textContent = '🌐 Web Speech API';
+        }
+      },
 
       // -----------------------------------------------------------------------
-      // БОЕВОЙ МИКРОФОН (С УЧЁТОМ НАСТРОЕК ИЗ ОКНА «МИКРОФОН И РЕЧЬ»)
+      // БОЕВОЙ МИКРОФОН (AI WAV RECORDING ИЛИ WEB SPEECH API)
       // -----------------------------------------------------------------------
       initBattleSpeech() {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2262,34 +2590,59 @@
           if (disp) document.getElementById('captionText').textContent = disp;
         };
         r.onerror = () => this.stopBattleMic();
-        r.onend = () => { if (this.micOn) this.stopBattleMic(); };
+        r.onend = () => { if (this.micOn && this.getEffectiveSttEngine() === 'webspeech') this.stopBattleMic(); };
         this.rec = r;
       },
 
       toggleMic() {
-        if (!this.rec) { this.toast('Web Speech API недоступно — используйте текстовый ввод', 'warn'); return; }
-        if (this.micOn) this.stopBattleMic(); else this.startBattleMic();
+        if (this.micOn) this.stopBattleMic();
+        else this.startBattleMic();
       },
       async startBattleMic() {
+        const eng = this.getEffectiveSttEngine();
+        const b = document.getElementById('arenaMicBtn');
+        if (eng === 'webspeech') {
+          if (!this.rec) { this.toast('Web Speech API недоступно — выберите нейросеть в ⚙️', 'warn'); return; }
+          try {
+            this.rec.lang = this.micPrefs.lang || 'ru-RU';
+            this.rec.continuous = this.micPrefs.continuous;
+            this.rec.interimResults = this.micPrefs.interimResults;
+            this.rec.start();
+            this.micOn = true;
+            b.classList.add('btn-active-mic'); b.textContent = '🔴 Слушаю...';
+            this.startArenaMiniVu();
+          } catch (e) {
+            this.toast('Не удалось включить Web Speech API. Откройте ⚙️ настройки.', 'warn');
+          }
+          return;
+        }
+
         try {
-          this.rec.lang = this.micPrefs.lang || 'ru-RU';
-          this.rec.continuous = this.micPrefs.continuous;
-          this.rec.interimResults = this.micPrefs.interimResults;
-          this.rec.start();
+          document.getElementById('miniVuWrap').classList.remove('hidden');
+          await this.battleRecorder.start(this.micPrefs, (rms, pct) => {
+            const fill = document.getElementById('miniVuFill');
+            if (fill) fill.style.width = `${pct}%`;
+          });
           this.micOn = true;
-          const b = document.getElementById('arenaMicBtn');
-          b.classList.add('btn-active-mic'); b.textContent = '🔴 Слушаю...';
-          this.startArenaMiniVu();
-        } catch (e) {
-          this.toast('Не удалось включить микрофон. Откройте ⚙️ настройки.', 'warn');
+          b.classList.add('btn-active-mic');
+          b.textContent = '🔴 Идёт запись...';
+          document.getElementById('captionText').innerHTML = '<span style="color:var(--cryo-soft)">🎙️ Запись голоса идёт! Читайте куплет под бит, затем нажмите «Стоп и расшифровать».</span>';
+        } catch (err) {
+          document.getElementById('miniVuWrap').classList.add('hidden');
+          this.toast(`Ошибка микрофона: ${err.message}`, 'err');
         }
       },
-      stopBattleMic() {
+      async stopBattleMic() {
         this.micOn = false;
-        if (this.rec) { try { this.rec.stop(); } catch (e) {} }
         const b = document.getElementById('arenaMicBtn');
-        if (b) { b.classList.remove('btn-active-mic'); b.textContent = '🎙️ Микрофон'; }
+        if (b) { b.classList.remove('btn-active-mic'); b.textContent = '🎙️ Запись голоса'; }
+        if (this.rec) { try { this.rec.stop(); } catch (e) {} }
         this.stopArenaMiniVu();
+        const w = document.getElementById('miniVuWrap'); if (w) w.classList.add('hidden');
+        if (this.battleRecorder.isRecording) {
+          return await this.battleRecorder.stop();
+        }
+        return null;
       },
       async startArenaMiniVu() {
         if (!navigator.mediaDevices?.getUserMedia) return;
@@ -2337,10 +2690,12 @@
         const allWords = blocks.flatMap(b => b.words.map(w => ({ w, label: b.label })));
         if (!this.ai.demoMode && this.ai.apiKey) {
           try {
+            const topic = document.getElementById('battleTopicInput')?.value.trim() || '';
+            const topicNote = topic ? ` Тема баттла: "${topic}".` : '';
             const diffText = this.cfg.botDiff === 'cryo' ? 'Легенда: острые панчи и плотные рифмы' : this.cfg.botDiff === 'rookie' ? 'Новичок: простые бодрые рифмы' : 'MC: уверенный баттл-флоу';
             const res = await this.callLLM({
               system: `Ты участник русскоязычного рэп-баттла (${diffText}). Без мата. Верни СТРОГО JSON.`,
-              prompt: `Напиши куплет ровно из ${allWords.length} строчек. Последнее слово каждой строчки: ${JSON.stringify(allWords.map(x => x.w))}. Разбей начало каждой строчки на 3 коротких куска. Формат: { "lines": [ { "parts": ["к1","к2","к3"], "rhymeWord": "цель", "fullText": "к1 к2 к3 цель" } ] }`
+              prompt: `Напиши куплет ровно из ${allWords.length} строчек.${topicNote} Последнее слово каждой строчки: ${JSON.stringify(allWords.map(x => x.w))}. Разбей начало каждой строчки на 3 коротких куска. Формат: { "lines": [ { "parts": ["к1","к2","к3"], "rhymeWord": "цель", "fullText": "к1 к2 к3 цель" } ] }`
             });
             const parsed = this.safeJson(res.text);
             if (parsed && Array.isArray(parsed.lines) && parsed.lines.length >= allWords.length) {
@@ -2375,7 +2730,7 @@
       },
 
       // -----------------------------------------------------------------------
-      // ПРОВЕРКА КУПЛЕТА И ВЕРДИКТ (-100°C .. +100°C)
+      // ПРОВЕРКА КУПЛЕТА + НЕЙРОСЕТЕВАЯ РАСШИФРОВКА + ПЕРЕЗАПИСЬ СТРОКИ
       // -----------------------------------------------------------------------
       onTurnComplete() {
         if (this.cfg.mode === 'bot' && this.battle.activeTurn === 'p2') this.advanceTurnOrJudge();
@@ -2384,16 +2739,268 @@
       openReviewScreen() {
         const pk = this.battle.activeTurn;
         document.getElementById('reviewTitle').textContent = pk === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
+        this.renderReviewRows();
+        this.showScreen('screenReview');
+
+        const box = document.getElementById('reviewAudioBox');
+        const player = document.getElementById('reviewAudioPlayer');
+        const silWarn = document.getElementById('reviewSilenceWarn');
+        silWarn.classList.add('hidden');
+
+        if (this.lastTurnClip) {
+          box.classList.remove('hidden');
+          player.src = this.lastTurnClip.url;
+          if (this.lastTurnClip.isSilent) {
+            document.getElementById('reviewSttStatus').textContent = `⚠️ Записана тишина (${this.lastTurnClip.peakDb} dB, ${this.lastTurnClip.sizeKb} КБ)`;
+            silWarn.classList.remove('hidden');
+          } else {
+            this.retranscribeCurrentTurn(false);
+          }
+        } else {
+          box.classList.add('hidden');
+        }
+      },
+      renderReviewRows() {
+        const pk = this.battle.activeTurn;
         const lines = this.battle.capturedLines[pk] || [];
         let html = '', lastBlock = '';
         lines.forEach((l, i) => {
           const th = BLOCK_THEMES[l.themeIdx % BLOCK_THEMES.length];
           if (l.blockLabel !== lastBlock) { lastBlock = l.blockLabel; html += `<div class="review-block-title" style="color:${th.color}">БЛОК ${Math.floor(i/4)+1} • ${this.escapeHtml(l.blockLabel)}</div>`; }
-          html += `<div class="review-row"><span class="review-num">#${i+1}</span><input class="input review-input" type="text" data-ridx="${i}" value="${this.escapeHtml(l.text)}" placeholder="Введите строчку (рифма: ${this.escapeHtml(l.rhymeWord)})" /><span class="review-rhyme-pill" style="background:${th.grad}">${this.escapeHtml(l.rhymeWord)}</span></div>`;
+          const recActive = this.activeLineRecIdx === i;
+          html += `<div class="review-row"><span class="review-num">#${i+1}</span><input class="input review-input" type="text" data-ridx="${i}" value="${this.escapeHtml(l.text)}" placeholder="Введите строчку (рифма: ${this.escapeHtml(l.rhymeWord)})" /><div class="review-row-actions"><button class="btn btn-sm ${recActive ? 'btn-active-mic' : ''}" onclick="app.toggleRecordSingleLine(${i})" title="Перезаписать эту строку голосом через нейросеть">${recActive ? '■' : '🎙️'}</button><span class="review-rhyme-pill" style="background:${th.grad}">${this.escapeHtml(l.rhymeWord)}</span></div></div>`;
         });
         document.getElementById('reviewList').innerHTML = html;
-        this.showScreen('screenReview');
       },
+
+      async retranscribeCurrentTurn(forceSilent = false) {
+        const clip = this.lastTurnClip;
+        if (!clip) return;
+        const statusEl = document.getElementById('reviewSttStatus');
+        const btn = document.getElementById('reviewRetranscribeBtn');
+        document.getElementById('reviewSilenceWarn').classList.add('hidden');
+        if (clip.isSilent && !forceSilent) {
+          document.getElementById('reviewSilenceWarn').classList.remove('hidden');
+          return;
+        }
+        const pk = this.battle.activeTurn;
+        const linesArr = this.battle.capturedLines[pk] || [];
+        const rhymeWords = linesArr.map(l => l.rhymeWord);
+        btn.disabled = true;
+        statusEl.textContent = '🧠 Нейросеть расшифровывает куплет...';
+        try {
+          const res = await this.transcribeAudio(clip, { rhymeWords });
+          const split = Array.isArray(res.lines) && res.lines.length
+            ? res.lines
+            : this.splitTranscriptByRhymes(res.text, rhymeWords);
+          split.forEach((txt, idx) => {
+            if (linesArr[idx] && txt) linesArr[idx].text = txt.trim();
+          });
+          this.renderReviewRows();
+          statusEl.textContent = `✅ Расшифровано (${res.engineLabel}, ${res.ms} мс, ${clip.sizeKb} КБ, пик ${clip.peakDb} dB)`;
+          this.toast('Куплет расшифрован нейросетью!', 'ok');
+        } catch (err) {
+          statusEl.textContent = `❌ Ошибка расшифровки: ${err.message}`;
+          this.toast(`Ошибка AI STT: ${err.message}`, 'err');
+        }
+        btn.disabled = false;
+      },
+
+      async toggleRecordSingleLine(idx) {
+        if (this.activeLineRecIdx === idx && this.lineRecorder.isRecording) {
+          this.activeLineRecIdx = -1;
+          this.renderReviewRows();
+          const clip = await this.lineRecorder.stop();
+          if (!clip) return;
+          if (clip.isSilent) { this.toast('Записана тишина — проверьте микрофон', 'warn'); return; }
+          const pk = this.battle.activeTurn;
+          const rw = this.battle.capturedLines[pk][idx]?.rhymeWord || '';
+          this.toast(`🧠 Расшифровываю строку #${idx + 1}...`, 'info');
+          try {
+            const res = await this.transcribeAudio(clip, { rhymeWords: rw ? [rw] : [] });
+            const txt = (res.lines?.[0] || res.text || '').trim();
+            if (txt) {
+              this.battle.capturedLines[pk][idx].text = txt;
+              this.renderReviewRows();
+              this.toast(`Строка #${idx + 1} обновлена!`, 'ok');
+            }
+          } catch (err) {
+            this.toast(`Ошибка расшифровки строки: ${err.message}`, 'err');
+          }
+          return;
+        }
+        if (this.lineRecorder.isRecording) await this.lineRecorder.stop();
+        try {
+          await this.lineRecorder.start(this.micPrefs);
+          this.activeLineRecIdx = idx;
+          this.renderReviewRows();
+          this.toast(`🎙️ Говорите строку #${idx + 1}, затем нажмите ■`, 'info');
+        } catch (err) {
+          this.toast(`Ошибка микрофона: ${err.message}`, 'err');
+        }
+      },
+
+      splitTranscriptByRhymes(text, rhymeWords) {
+        const clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean || !rhymeWords.length) return rhymeWords.map(() => '');
+        const words = clean.split(' ');
+        const n = rhymeWords.length;
+        const out = new Array(n).fill('');
+        let cursor = 0;
+        let matchedCount = 0;
+        for (let i = 0; i < n; i++) {
+          const target = rhymeWords[i].toLowerCase();
+          const suf = target.slice(-2);
+          let foundIdx = -1;
+          for (let w = cursor; w < words.length; w++) {
+            const cw = words[w].toLowerCase().replace(/[^а-яёa-z0-9]/g, '');
+            if (cw === target || (suf.length >= 2 && cw.endsWith(suf) && w > cursor + 1)) {
+              foundIdx = w; break;
+            }
+          }
+          if (foundIdx >= 0) {
+            out[i] = words.slice(cursor, foundIdx + 1).join(' ');
+            cursor = foundIdx + 1;
+            matchedCount++;
+          }
+        }
+        if (matchedCount >= Math.max(1, Math.floor(n / 2))) {
+          if (cursor < words.length) {
+            const lastEmpty = out.findIndex(x => !x);
+            if (lastEmpty >= 0) out[lastEmpty] = words.slice(cursor).join(' ');
+            else out[n - 1] = (out[n - 1] + ' ' + words.slice(cursor).join(' ')).trim();
+          }
+          return out;
+        }
+        const chunk = Math.max(1, Math.ceil(words.length / n));
+        return rhymeWords.map((_, i) => words.slice(i * chunk, (i + 1) * chunk).join(' '));
+      },
+
+      // -----------------------------------------------------------------------
+      // ЕДИНЫЙ МЕТОД НЕЙРОСЕТЕВОГО РАСПОЗНАВАНИЯ РЕЧИ (GEMINI / OPENAI / WHISPER LOCAL)
+      // -----------------------------------------------------------------------
+      async transcribeAudio(clip, { rhymeWords = [] } = {}) {
+        const t0 = performance.now();
+        const eng = this.getEffectiveSttEngine();
+        const langShort = (this.micPrefs.lang || 'ru-RU').split('-')[0];
+
+        if (eng === 'whisper_local') {
+          const pipe = await this.ensureLocalWhisper();
+          if (!clip.float32_16k) throw new Error('Локальный Whisper требует WAV/PCM 16kHz');
+          const langMap = { ru: 'russian', en: 'english', uk: 'ukrainian', kk: 'kazakh' };
+          const result = await pipe(clip.float32_16k, {
+            language: langMap[langShort] || 'russian',
+            task: 'transcribe'
+          });
+          const text = String(result?.text || '').trim();
+          return { text, lines: null, ms: Math.round(performance.now() - t0), engineLabel: `Whisper Local (${this.micPrefs.localWhisperModel.split('/')[1]})` };
+        }
+
+        if (eng === 'api') {
+          if (!this.ai.apiKey) throw new Error('Не задан API-ключ в «ИИ и API»');
+          if (this.ai.provider === 'gemini') {
+            const rawMdl = (this.micPrefs.geminiSttModel || '').trim() || this.getActiveModel();
+            const cleanModel = rawMdl.replace(/^models\//, '');
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(this.ai.apiKey)}`;
+            const promptText = rhymeWords.length > 1
+              ? `Расшифруй русскую рэп-речь из аудио, игнорируя фоновый бит. Разбей расшифровку ровно на ${rhymeWords.length} строк с опорой на целевые рифмованные слова в конце строк: ${JSON.stringify(rhymeWords)}. Верни СТРОГО валидный JSON без пояснений: {"lines":["строка 1",...],"raw_transcript":"полный текст"}.`
+              : `Точно расшифруй речь из аудио на русском языке${rhymeWords.length ? ` (возможная рифма: ${rhymeWords[0]})` : ''}, игнорируя фоновый шум/бит. Верни только расшифрованный текст без комментариев.`;
+
+            const r = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  role: 'user',
+                  parts: [
+                    { text: promptText },
+                    { inlineData: { mimeType: clip.mimeType || 'audio/wav', data: clip.base64 } }
+                  ]
+                }],
+                generationConfig: { temperature: 0.1 }
+              })
+            });
+            const rawBody = await r.text();
+            if (!r.ok) { const e = new Error(`Gemini STT HTTP ${r.status}`); e.status = r.status; e.rawBody = rawBody; throw e; }
+            const d = JSON.parse(rawBody);
+            const txt = d.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (!txt) throw new Error('Gemini вернул пустую расшифровку');
+            if (rhymeWords.length > 1) {
+              try {
+                const parsed = this.safeJson(txt);
+                if (Array.isArray(parsed.lines)) {
+                  return { text: parsed.raw_transcript || parsed.lines.join('\n'), lines: parsed.lines.map(String), ms: Math.round(performance.now() - t0), engineLabel: `Gemini (${cleanModel})` };
+                }
+              } catch (e) {}
+            }
+            return { text: txt.trim(), lines: null, ms: Math.round(performance.now() - t0), engineLabel: `Gemini (${cleanModel})` };
+          } else {
+            const fd = new FormData();
+            const ext = (clip.mimeType || '').includes('wav') ? 'wav' : 'webm';
+            fd.append('file', clip.blob, `audio.${ext}`);
+            fd.append('model', this.micPrefs.openaiSttModel || 'gpt-4o-mini-transcribe');
+            fd.append('language', langShort || 'ru');
+            if (rhymeWords.length) {
+              fd.append('prompt', `Русский рэп-баттл фристайл. Целевые рифмы: ${rhymeWords.join(', ')}.`);
+            }
+            const r = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${this.ai.apiKey}` },
+              body: fd
+            });
+            const rawBody = await r.text();
+            if (!r.ok) { const e = new Error(`OpenAI STT HTTP ${r.status}`); e.status = r.status; e.rawBody = rawBody; throw e; }
+            const d = JSON.parse(rawBody);
+            const txt = String(d.text || '').trim();
+            return { text: txt, lines: null, ms: Math.round(performance.now() - t0), engineLabel: `OpenAI (${this.micPrefs.openaiSttModel})` };
+          }
+        }
+        throw new Error('Выбран браузерный Web Speech API');
+      },
+
+      async ensureLocalWhisper() {
+        const modelId = this.micPrefs.localWhisperModel || 'Xenova/whisper-tiny';
+        if (this.whisperPipe && this.whisperLoadedModel === modelId) return this.whisperPipe;
+
+        const wrap = document.getElementById('whisperProgressWrap');
+        const txt = document.getElementById('whisperProgressText');
+        const pctEl = document.getElementById('whisperProgressPct');
+        const fill = document.getElementById('whisperProgressFill');
+        if (wrap) wrap.classList.remove('hidden');
+        if (txt) txt.textContent = `Загрузка ${modelId}...`;
+
+        const mod = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+        mod.env.allowLocalModels = false;
+        this.whisperPipe = await mod.pipeline('automatic-speech-recognition', modelId, {
+          progress_callback: (p) => {
+            if (p.status === 'progress' && typeof p.progress === 'number') {
+              const v = Math.round(p.progress);
+              if (pctEl) pctEl.textContent = `${v}%`;
+              if (fill) fill.style.width = `${v}%`;
+              if (txt) txt.textContent = `Скачивание: ${p.file || modelId}`;
+            } else if (p.status === 'ready') {
+              if (pctEl) pctEl.textContent = '100%';
+              if (fill) fill.style.width = '100%';
+              if (txt) txt.textContent = `Готово: ${modelId}`;
+            }
+          }
+        });
+        this.whisperLoadedModel = modelId;
+        return this.whisperPipe;
+      },
+
+      async preloadLocalWhisper() {
+        const btn = document.getElementById('whisperPreloadBtn');
+        btn.disabled = true; btn.textContent = 'Загрузка...';
+        try {
+          await this.ensureLocalWhisper();
+          this.toast('Локальная модель Whisper загружена и готова!', 'ok');
+        } catch (err) {
+          this.toast(`Ошибка загрузки Whisper: ${err.message}`, 'err');
+        }
+        btn.disabled = false; btn.textContent = '⬇️ Загрузить / прогреть модель';
+      },
+
       redoTurnUnderBeat() { this.beginTurn(this.battle.activeTurn); },
       confirmReview() {
         const pk = this.battle.activeTurn;
@@ -2409,6 +3016,9 @@
         else this.evaluateBattle();
       },
 
+      // -----------------------------------------------------------------------
+      // ВЕРДИКТ (-100°C .. +100°C)
+      // -----------------------------------------------------------------------
       getTempTier(t) {
         if (t <= -75) return { label: 'Абсолютный ноль', color: '#38bdf8' };
         if (t <= -40) return { label: 'Лютый мороз', color: '#60a5fa' };
@@ -2547,10 +3157,10 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
         this.ai.apiKey = ''; this.ai.demoMode = true;
         document.getElementById('apiDemoCheck').checked = true;
         try { localStorage.removeItem('cryo_fl_api_v3'); } catch (e) {}
-        this.updateAiBadge(); this.setDiagStatus('none');
+        this.updateAiBadge(); this.setDiagStatus('none'); this.updateArenaSttBadge();
         this.toast('Ключ очищен. Включён Демо-режим.', 'info');
       },
-      getActiveModel() { return this.ai.customModel?.trim() || this.ai.model || POPULAR_MODELS[this.ai.provider][0]; },
+      getActiveModel() { return (this.ai.customModel?.trim() || this.ai.model || POPULAR_MODELS[this.ai.provider][0]).replace(/^models\//, ''); },
       saveApiSettings() {
         const key = document.getElementById('apiKeyInput').value.trim();
         this.ai.apiKey = key;
@@ -2559,6 +3169,7 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
         this.ai.demoMode = key ? document.getElementById('apiDemoCheck').checked : true;
         try { localStorage.setItem('cryo_fl_api_v3', JSON.stringify(this.ai)); } catch (e) {}
         this.updateAiBadge();
+        this.updateArenaSttBadge();
         this.closeModal('apiModal');
         this.toast(this.ai.demoMode ? 'Сохранено: Демо-режим' : `Подключено: ${this.getActiveModel()}`, 'ok');
       },
@@ -2608,7 +3219,7 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
       async callLLM({ system, prompt, key, model, provider, force = false }) {
         const prov = provider || this.ai.provider;
         const apiKey = key || this.ai.apiKey;
-        const mdl = model || this.getActiveModel();
+        const mdl = String(model || this.getActiveModel()).replace(/^models\//, '').trim();
         if (!force && (this.ai.demoMode || !apiKey)) throw new Error('DEMO');
 
         const t0 = performance.now();
@@ -2675,7 +3286,7 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
       },
 
       // -----------------------------------------------------------------------
-      // НОВОЕ ОКНО 1: ДИАГНОСТИКА «ПРОВЕРКА МОДЕЛИ»
+      // ОКНО 1: ДИАГНОСТИКА «ПРОВЕРКА МОДЕЛИ»
       // -----------------------------------------------------------------------
       openModelCheckModal() {
         const isDemo = this.ai.demoMode || !this.ai.apiKey;
@@ -2729,7 +3340,7 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
         if (msg.includes('failed to fetch') || msg.includes('network')) return 'Ошибка сети или CORS: проверьте интернет-соединение, VPN/прокси или блокировщики рекламы.';
         if (msg.includes('пустой ответ')) return 'Модель вернула пустой ответ (возможно, сработал фильтр безопасности). Попробуйте упростить тестовый запрос.';
         if (msg.includes('json')) return 'Модель ответила, но нарушила формат JSON-судьи. В реальном баттле сработает fallback на демо-судью.';
-        return `Неизвестная ошибка: ${err.message}`;
+        return `Ошибка: ${err.message}`;
       },
 
       async runFullModelCheck() {
@@ -2746,7 +3357,6 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
         this.setDiagStatus('running');
         addLog(`Старт полной проверки. Провайдер=${isDemo ? 'demo' : this.ai.provider}, модель=${isDemo ? 'local-demo-engine' : this.getActiveModel()}`);
 
-        // ---- ДЕМО САМОПРОВЕРКА ----
         if (isDemo) {
           this.setDiagStep(1, 'ok', 'OK', '1 мс', 'Локальный движок «КРИО-БАТТЛ» доступен без API-ключа.');
           const fam = RHYME_FAMILIES[0];
@@ -2763,7 +3373,6 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
         const mdl = this.getActiveModel();
         let hasWarn = false;
 
-        // ---- ШАГ 1: Соединение и наличие модели ----
         this.setDiagStep(1, 'running', 'Проверка...', '', 'Запрос списка моделей и проверка валидности ключа...');
         try {
           const t0 = performance.now();
@@ -2804,7 +3413,6 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
           return;
         }
 
-        // ---- ШАГ 2: Тестовый ответ модели ----
         const testPrompt = document.getElementById('diagPromptInput').value.trim() || 'Скажи короткое слово для рифмы на русском.';
         this.setDiagStep(2, 'running', 'Проверка...', '', 'Отправка тестового промпта модели...');
         try {
@@ -2823,7 +3431,6 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
           return;
         }
 
-        // ---- ШАГ 3: Проверка JSON-судьи баттла ----
         this.setDiagStep(3, 'running', 'Проверка...', '', 'Проверка схемы JSON судьи (2 строчки)...');
         try {
           const res = await this.callLLM({
@@ -2859,7 +3466,7 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
       },
 
       // -----------------------------------------------------------------------
-      // НОВОЕ ОКНО 2: «МИКРОФОН И РЕЧЬ» (БЛОК А + БЛОК Б)
+      // ОКНО 2: «МИКРОФОН И РЕЧЬ» (БЛОК А + БЛОК Б + AI STT)
       // -----------------------------------------------------------------------
       loadMicPrefs() {
         try {
@@ -2868,33 +3475,51 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
         } catch (e) {}
       },
       saveMicPrefs() {
-        this.micPrefs.noiseSuppression = document.getElementById('optNoiseSup').checked;
-        this.micPrefs.echoCancellation = document.getElementById('optEchoCancel').checked;
-        this.micPrefs.autoGainControl = document.getElementById('optAutoGain').checked;
-        this.micPrefs.lang = document.getElementById('srLangSelect').value;
-        this.micPrefs.interimResults = document.getElementById('srInterimCheck').checked;
-        this.micPrefs.continuous = document.getElementById('srContinuousCheck').checked;
+        const oa = document.getElementById('sttOpenaiModel');
+        const gm = document.getElementById('sttGeminiModel');
+        const lw = document.getElementById('sttLocalModel');
+        const ns = document.getElementById('optNoiseSup');
+        const ec = document.getElementById('optEchoCancel');
+        const ag = document.getElementById('optAutoGain');
+        const lg = document.getElementById('srLangSelect');
+        if (oa) this.micPrefs.openaiSttModel = oa.value || 'gpt-4o-mini-transcribe';
+        if (gm) this.micPrefs.geminiSttModel = gm.value.trim();
+        if (lw) this.micPrefs.localWhisperModel = lw.value || 'Xenova/whisper-tiny';
+        if (ns) this.micPrefs.noiseSuppression = ns.checked;
+        if (ec) this.micPrefs.echoCancellation = ec.checked;
+        if (ag) this.micPrefs.autoGainControl = ag.checked;
+        if (lg) this.micPrefs.lang = lg.value;
         try { localStorage.setItem('cryo_fl_mic_prefs_v1', JSON.stringify(this.micPrefs)); } catch (e) {}
         this.updateMicHeaderDot();
+        this.updateArenaSttBadge();
+      },
+      setSttEngine(eng) {
+        this.micPrefs.engine = eng;
+        document.getElementById('sttCardApi').classList.toggle('active', eng === 'api');
+        document.getElementById('sttCardLocal').classList.toggle('active', eng === 'whisper_local');
+        document.getElementById('sttCardWeb').classList.toggle('active', eng === 'webspeech');
+        document.getElementById('sttApiOpts').classList.toggle('hidden', eng !== 'api');
+        document.getElementById('sttLocalOpts').classList.toggle('hidden', eng !== 'whisper_local');
+        document.getElementById('sttWebOpts').classList.toggle('hidden', eng !== 'webspeech');
+        this.saveMicPrefs();
       },
       updateMicHeaderDot() {
         const dot = document.getElementById('micHeaderDot');
         if (!dot) return;
-        const hasSR = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
         dot.className = 'status-dot';
         if (this.micPrefs.verified) dot.classList.add('ok');
-        else if (hasSR) dot.classList.add('cryo');
-        else dot.classList.add('warn');
+        else dot.classList.add('cryo');
       },
 
       openMicModal() {
-        // Синхронизируем UI с настройками
+        document.getElementById('sttOpenaiModel').value = this.micPrefs.openaiSttModel || 'gpt-4o-mini-transcribe';
+        document.getElementById('sttGeminiModel').value = this.micPrefs.geminiSttModel || '';
+        document.getElementById('sttLocalModel').value = this.micPrefs.localWhisperModel || 'Xenova/whisper-tiny';
         document.getElementById('optNoiseSup').checked = this.micPrefs.noiseSuppression;
         document.getElementById('optEchoCancel').checked = this.micPrefs.echoCancellation;
         document.getElementById('optAutoGain').checked = this.micPrefs.autoGainControl;
         document.getElementById('srLangSelect').value = this.micPrefs.lang || 'ru-RU';
-        document.getElementById('srInterimCheck').checked = this.micPrefs.interimResults;
-        document.getElementById('srContinuousCheck').checked = this.micPrefs.continuous;
+        this.setSttEngine(this.micPrefs.engine || 'api');
 
         this.renderMicCapabilities();
         this.populateMicDevices();
@@ -2920,7 +3545,7 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
           <span class="badge ${hasMD ? 'ok' : 'err'}">mediaDevices</span>
           <span class="badge ${hasGUM ? 'ok' : 'err'}">getUserMedia</span>
           <span class="badge ${isSec ? 'ok' : 'warn'}">${isSec ? 'HTTPS / Local' : 'Небезопасно'}</span>
-          <span class="badge ${hasSR ? 'ok' : 'err'}">SpeechRecognition</span>
+          <span class="badge ${hasSR ? 'ok' : 'warn'}">WebSpeech</span>
         `;
       },
 
@@ -3026,7 +3651,6 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
             document.getElementById('vuPeakMark').style.left = `${this.testPeakHold}%`;
             document.getElementById('vuClipWarn').classList.toggle('hidden', db < -2);
 
-            // Осциллограмма
             const w = canvas.width = canvas.clientWidth || 300;
             const h = canvas.height = canvas.clientHeight || 64;
             ctx.clearRect(0, 0, w, h);
@@ -3052,160 +3676,157 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
         if (this.testAudioCtx) { this.testAudioCtx.close().catch(() => {}); this.testAudioCtx = null; }
         const btn = document.getElementById('micLevelBtn');
         if (btn) { btn.textContent = '▶ Включить проверку уровня'; btn.className = 'btn btn-cryo btn-sm'; }
-        document.getElementById('vuDbVal').textContent = '-60 dB';
-        document.getElementById('vuBarFill').style.width = '0%';
-        document.getElementById('vuPeakMark').style.left = '0%';
-        document.getElementById('vuClipWarn').classList.add('hidden');
-        document.getElementById('micStreamInfo').textContent = 'Поток остановлен.';
+        const dbEl = document.getElementById('vuDbVal'); if (dbEl) dbEl.textContent = '-60 dB';
+        const barEl = document.getElementById('vuBarFill'); if (barEl) barEl.style.width = '0%';
+        const peakEl = document.getElementById('vuPeakMark'); if (peakEl) peakEl.style.left = '0%';
+        const clipEl = document.getElementById('vuClipWarn'); if (clipEl) clipEl.classList.add('hidden');
+        const infoEl = document.getElementById('micStreamInfo'); if (infoEl) infoEl.textContent = 'Поток остановлен.';
       },
 
-      async record4SecTest() {
-        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-          this.toast('MediaRecorder недоступен в этом браузере', 'warn'); return;
-        }
-        const btn = document.getElementById('micRec4Btn');
-        const pWrap = document.getElementById('recProgressWrap');
-        const pFill = document.getElementById('recProgressFill');
-        const player = document.getElementById('recAudioPlayer');
-        btn.disabled = true;
-
-        try {
-          const devId = document.getElementById('micDeviceSelect').value;
-          const recStream = await navigator.mediaDevices.getUserMedia({
-            audio: {
-              deviceId: devId ? { exact: devId } : undefined,
-              noiseSuppression: document.getElementById('optNoiseSup').checked,
-              echoCancellation: document.getElementById('optEchoCancel').checked,
-              autoGainControl: document.getElementById('optAutoGain').checked
-            }
-          });
-          this.recChunks = [];
-          const mr = new MediaRecorder(recStream);
-          this.mediaRecorder = mr;
-          mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) this.recChunks.push(e.data); };
-          mr.onstop = () => {
-            recStream.getTracks().forEach(t => t.stop());
-            if (this.recUrl) URL.revokeObjectURL(this.recUrl);
-            const blob = new Blob(this.recChunks, { type: mr.mimeType || 'audio/webm' });
-            this.recUrl = URL.createObjectURL(blob);
-            player.src = this.recUrl;
-            player.classList.remove('hidden');
-            pWrap.classList.add('hidden'); pFill.style.width = '0%';
-            btn.disabled = false;
-            this.toast('Запись 4 сек готова — нажмите Play!', 'ok');
-          };
-
-          pWrap.classList.remove('hidden');
-          const t0 = performance.now();
-          mr.start();
-          this.recTimer = setInterval(() => {
-            const pct = Math.min(100, ((performance.now() - t0) / 4000) * 100);
-            pFill.style.width = `${pct}%`;
-            if (pct >= 100) {
-              clearInterval(this.recTimer); this.recTimer = null;
-              if (mr.state !== 'inactive') mr.stop();
-            }
-          }, 60);
-        } catch (err) {
-          btn.disabled = false; pWrap.classList.add('hidden');
-          this.toast(`Ошибка записи: ${err.message}`, 'err');
-        }
-      },
-
-      // --- Блок Б: Тестовое окно распознавания речи ---
+      // --- Блок Б: Тестовое окно распознавания речи (AI STT + Web Speech) ---
       srLog(msg) {
         const el = document.getElementById('srEventLog');
-        el.textContent = `[${this.nowTimeStr()}] ${msg}\n` + el.textContent.split('\n').slice(0, 40).join('\n');
+        if (el) el.textContent = `[${this.nowTimeStr()}] ${msg}\n` + el.textContent.split('\n').slice(0, 40).join('\n');
       },
 
       pickRandomTestRhyme() {
-        const words = ['цель', 'капель', 'артель', 'метель', 'лёд', 'полёт', 'ночь', 'огонь', 'бит', 'гранит', 'брат', 'закат'];
+        const words = ['цель', 'капель', 'артель', 'метель', 'лёд', 'бит'];
         document.getElementById('srRhymeTarget').value = words[Math.floor(Math.random() * words.length)];
       },
 
-      toggleTestQuietBeat(on) {
-        if (on) {
-          this.testBeat.setPreset(this.beat.preset === 'custom' ? 'boombap' : this.beat.preset);
-          this.testBeat.setVolume(0.18);
-          this.testBeat.start(true);
-        } else {
-          this.testBeat.stop();
+      async toggleSpeechTestRecord() {
+        const eng = this.getEffectiveSttEngine();
+        if (eng === 'webspeech') {
+          if (this.testSrRunning) this.stopSpeechTest();
+          else this.startWebSpeechTest();
+          return;
+        }
+
+        const btn = document.getElementById('srStartBtn');
+        const badge = document.getElementById('srStatusBadge');
+        document.getElementById('srErrorHelp').classList.add('hidden');
+        document.getElementById('srSilenceWarn').classList.add('hidden');
+
+        if (this.testRecorder.isRecording) {
+          if (this.testSrDurTimer) { clearInterval(this.testSrDurTimer); this.testSrDurTimer = null; }
+          btn.disabled = true; btn.classList.remove('btn-active-mic');
+          btn.textContent = '⏳ Обработка...';
+          badge.className = 'badge cryo'; badge.textContent = 'Кодирование WAV...';
+
+          const clip = await this.testRecorder.stop();
+          this.lastTestClip = clip;
+          btn.disabled = false; btn.textContent = '🎙️ Записать и распознать';
+          if (!clip) { badge.className = 'badge'; badge.textContent = 'Готово'; return; }
+
+          const player = document.getElementById('srTestPlayer');
+          player.src = clip.url; player.classList.remove('hidden');
+          document.getElementById('srRetranscribeBtn').disabled = false;
+          document.getElementById('stDur').textContent = `${clip.durationSec.toFixed(1)}с`;
+          document.getElementById('stSize').textContent = `${clip.sizeKb} КБ`;
+          document.getElementById('stPeak').textContent = `${clip.peakDb} dB`;
+          this.srLog(`Запись завершена: ${clip.durationSec.toFixed(1)}с, ${clip.sizeKb} КБ, пик ${clip.peakDb} dB (${clip.mimeType})`);
+
+          if (clip.isSilent) {
+            badge.className = 'badge warn'; badge.textContent = 'Тишина';
+            document.getElementById('srSilenceWarn').classList.remove('hidden');
+            this.srLog('ВНИМАНИЕ: обнаружена тишина (peak < 0.004). Отправка приостановлена.');
+            return;
+          }
+          await this.retranscribeTestClip(false);
+          return;
+        }
+
+        try {
+          await this.testRecorder.start(this.micPrefs, (rms, pct) => {
+            const fill = document.getElementById('vuBarFill');
+            if (fill) fill.style.width = `${pct}%`;
+          });
+          this.testSrStartPerf = performance.now();
+          btn.classList.add('btn-active-mic');
+          btn.textContent = '■ Стоп и расшифровать';
+          badge.className = 'badge err'; badge.textContent = 'Запись...';
+          this.srLog(`Старт записи (движок: ${eng}, устройство: ${this.micPrefs.deviceId || 'по умолчанию'})`);
+          this.testSrDurTimer = setInterval(() => {
+            document.getElementById('stDur').textContent = `${((performance.now() - this.testSrStartPerf) / 1000).toFixed(1)}с`;
+          }, 120);
+        } catch (err) {
+          this.srLog(`Ошибка старта записи: ${err.message}`);
+          const errBox = document.getElementById('srErrorHelp');
+          errBox.textContent = `Не удалось запустить запись: ${err.message}`;
+          errBox.classList.remove('hidden');
         }
       },
 
-      startSpeechTest() {
+      async retranscribeTestClip(forceSilent = false) {
+        const clip = this.lastTestClip;
+        if (!clip) return;
+        const badge = document.getElementById('srStatusBadge');
+        const errBox = document.getElementById('srErrorHelp');
+        errBox.classList.add('hidden');
+        document.getElementById('srSilenceWarn').classList.add('hidden');
+        if (clip.isSilent && !forceSilent) {
+          document.getElementById('srSilenceWarn').classList.remove('hidden');
+          return;
+        }
+        badge.className = 'badge cryo'; badge.textContent = '🧠 Расшифровка...';
+        this.srLog('Отправка аудио в нейросеть...');
+        try {
+          const target = document.getElementById('srRhymeTarget').value;
+          const res = await this.transcribeAudio(clip, { rhymeWords: target ? [target] : [] });
+          document.getElementById('stLat').textContent = `${res.ms}мс`;
+          badge.className = 'badge ok'; badge.textContent = 'Готово ✅';
+          this.testSrLines.push({ time: this.nowTimeStr(), text: res.text || '(пусто)', conf: null });
+          this.renderSpeechTestOutput('');
+          this.srLog(`OK [${res.engineLabel}, ${res.ms} мс]: "${res.text}"`);
+          if (res.text) this.checkTestRhyme(res.text);
+          this.micPrefs.verified = true; this.saveMicPrefs();
+        } catch (err) {
+          badge.className = 'badge err'; badge.textContent = 'Ошибка';
+          this.srLog(`ОШИБКА STT: ${err.message}`);
+          errBox.textContent = this.explainDiagError(err);
+          errBox.classList.remove('hidden');
+        }
+      },
+
+      startWebSpeechTest() {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         const errBox = document.getElementById('srErrorHelp');
         errBox.classList.add('hidden');
         if (!SR) {
-          errBox.textContent = 'Web Speech API (SpeechRecognition) не поддерживается в этом браузере. Используйте Chrome / Edge или ручной ввод текста.';
+          errBox.textContent = 'Web Speech API не поддерживается в этом браузере. Выберите «Нейросеть по API» или «Локальный Whisper» выше!';
           errBox.classList.remove('hidden');
           return;
         }
         this.stopSpeechTest();
         const sr = new SR();
         sr.lang = document.getElementById('srLangSelect').value;
-        sr.interimResults = document.getElementById('srInterimCheck').checked;
-        sr.continuous = document.getElementById('srContinuousCheck').checked;
+        sr.interimResults = true;
+        sr.continuous = true;
         this.testSR = sr;
         this.testSrRunning = true;
         this.testSrStartPerf = performance.now();
-        this.testSrFirstWordMs = null;
-
-        document.getElementById('srStartBtn').disabled = true;
         document.getElementById('srStartBtn').classList.add('btn-active-mic');
-        document.getElementById('srStopBtn').disabled = false;
+        document.getElementById('srStartBtn').textContent = '■ Стоп';
         const badge = document.getElementById('srStatusBadge');
         badge.className = 'badge cryo'; badge.textContent = 'Слушаю...';
-
-        this.testSrDurTimer = setInterval(() => {
-          document.getElementById('stDur').textContent = `${Math.floor((performance.now() - this.testSrStartPerf) / 1000)}с`;
-        }, 400);
-
-        sr.onaudiostart = () => this.srLog('onaudiostart: аудиозахват запущен');
-        sr.onsoundstart = () => this.srLog('onsoundstart: звук обнаружен');
-        sr.onspeechstart = () => this.srLog('onspeechstart: речь началась');
-        sr.onnomatch = () => this.srLog('onnomatch: речь не распознана');
         sr.onresult = (e) => {
           let interim = '';
           for (let i = e.resultIndex; i < e.results.length; i++) {
-            const alt = e.results[i][0];
-            const txt = alt.transcript.trim();
+            const txt = e.results[i][0].transcript.trim();
             if (e.results[i].isFinal && txt) {
-              if (this.testSrFirstWordMs === null) {
-                this.testSrFirstWordMs = Math.round(performance.now() - this.testSrStartPerf);
-                document.getElementById('stLat').textContent = `${this.testSrFirstWordMs}мс`;
-              }
-              const conf = alt.confidence > 0 ? Math.round(alt.confidence * 100) : null;
-              if (conf !== null) this.testSrConfs.push(conf);
-              this.testSrWordCount += txt.split(/\s+/).filter(Boolean).length;
-              this.testSrLines.push({ time: this.nowTimeStr(), text: txt, conf });
-              this.srLog(`onresult [FINAL${conf !== null ? ` ${conf}%` : ''}]: "${txt}"`);
+              this.testSrLines.push({ time: this.nowTimeStr(), text: txt, conf: null });
               this.checkTestRhyme(txt);
-            } else {
-              interim += alt.transcript;
-            }
+            } else interim += e.results[i][0].transcript;
           }
           this.renderSpeechTestOutput(interim);
         };
         sr.onerror = (e) => {
-          const code = e.error || 'unknown';
-          this.srLog(`onerror: ${code}`);
-          errBox.textContent = SR_ERROR_RU[code] || `Ошибка распознавания: ${code}`;
+          this.srLog(`Web Speech onerror: ${e.error}`);
+          errBox.textContent = SR_ERROR_RU[e.error] || `Ошибка: ${e.error}`;
           errBox.classList.remove('hidden');
         };
-        sr.onend = () => {
-          this.srLog('onend: сессия завершена');
-          this.stopSpeechTestUIOnly();
-        };
-
-        try {
-          sr.start();
-          this.srLog(`Старт SpeechRecognition (${sr.lang}, interim=${sr.interimResults}, continuous=${sr.continuous})`);
-        } catch (err) {
-          this.srLog(`Ошибка start(): ${err.message}`);
-          this.stopSpeechTest();
-        }
+        sr.onend = () => this.stopSpeechTestUIOnly();
+        try { sr.start(); } catch (err) { this.stopSpeechTest(); }
       },
 
       checkTestRhyme(txt) {
@@ -3225,19 +3846,13 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
         const box = document.getElementById('srLiveBox');
         let html = this.testSrLines.map(l => `
           <div class="speech-line">
-            <div>${this.escapeHtml(l.text)} ${l.conf !== null ? `<span class="badge ok" style="font-size:9px;padding:1px 5px">${l.conf}%</span>` : ''}</div>
+            <div>${this.escapeHtml(l.text)}</div>
             <span class="speech-line-time">${l.time}</span>
           </div>
         `).join('');
         if (interim && interim.trim()) html += `<div class="speech-interim">${this.escapeHtml(interim.trim())}</div>`;
-        box.innerHTML = html || '<div style="font-size:12px;color:#64748b;">Слушаю...</div>';
+        box.innerHTML = html || '<div style="font-size:12px;color:#64748b;">Ожидание...</div>';
         box.scrollTop = box.scrollHeight;
-
-        document.getElementById('stWords').textContent = this.testSrWordCount;
-        if (this.testSrConfs.length) {
-          const avg = Math.round(this.testSrConfs.reduce((a, b) => a + b, 0) / this.testSrConfs.length);
-          document.getElementById('stConf').textContent = `${avg}%`;
-        }
       },
 
       stopSpeechTest() {
@@ -3247,19 +3862,18 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
       },
       stopSpeechTestUIOnly() {
         if (this.testSrDurTimer) { clearInterval(this.testSrDurTimer); this.testSrDurTimer = null; }
-        document.getElementById('srStartBtn').disabled = false;
-        document.getElementById('srStartBtn').classList.remove('btn-active-mic');
-        document.getElementById('srStopBtn').disabled = true;
+        const btn = document.getElementById('srStartBtn');
+        if (btn) { btn.disabled = false; btn.classList.remove('btn-active-mic'); btn.textContent = '🎙️ Записать и распознать'; }
         const badge = document.getElementById('srStatusBadge');
-        if (badge) { badge.className = 'badge'; badge.textContent = 'Остановлено'; }
+        if (badge) { badge.className = 'badge'; badge.textContent = 'Готово'; }
       },
       clearSpeechTest() {
-        this.testSrLines = []; this.testSrWordCount = 0; this.testSrConfs = []; this.testSrFirstWordMs = null;
+        this.testSrLines = [];
         document.getElementById('srLiveBox').innerHTML = '<div style="font-size:12px;color:#64748b;">Очищено.</div>';
-        document.getElementById('stWords').textContent = '0';
-        document.getElementById('stConf').textContent = '—';
-        document.getElementById('stDur').textContent = '0с';
         document.getElementById('stLat').textContent = '—';
+        document.getElementById('stDur').textContent = '0с';
+        document.getElementById('stSize').textContent = '—';
+        document.getElementById('stPeak').textContent = '—';
       },
       copySpeechTest() {
         const txt = this.testSrLines.map(l => l.text).join('\n');
@@ -3270,12 +3884,8 @@ ${this.cfg.p2Name}: ${JSON.stringify(this.battle.capturedLines.p2)}
       cleanupMicModalResources() {
         this.stopMicLevelTest();
         this.stopSpeechTest();
-        if (this.recTimer) { clearInterval(this.recTimer); this.recTimer = null; }
-        if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
-          try { this.mediaRecorder.stop(); } catch (e) {}
-        }
+        if (this.testRecorder.isRecording) this.testRecorder.stop().catch(() => {});
         this.testBeat.stop();
-        const tb = document.getElementById('srTestBeatCheck'); if (tb) tb.checked = false;
       },
 
       // -----------------------------------------------------------------------
