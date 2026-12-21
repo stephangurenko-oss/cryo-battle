@@ -1171,7 +1171,8 @@
           <label class="field-label" for="apiModelSelect" style="margin:0;">Модель</label>
           <button type="button" class="btn btn-sm btn-mono" onclick="app.fetchModels()">↻ Загрузить модели</button>
         </div>
-        <select id="apiModelSelect" class="select select-mono"></select>
+        <select id="apiModelSelect" class="select select-mono" onchange="app.onModelSelectChange(this.value)"></select>
+        <div id="apiModelSourceHint" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);margin-top:4px;"></div>
       </div>
 
       <div>
@@ -1301,7 +1302,7 @@
           </div>
           <div style="min-width:190px;flex:1;">
             <label class="field-label" for="sttGeminiModel">Аудио-модель Gemini (пусто = текущая)</label>
-            <input id="sttGeminiModel" class="input select-mono" type="text" placeholder="gemini-2.5-flash" onchange="app.saveMicPrefs()" />
+            <input id="sttGeminiModel" class="input select-mono" type="text" placeholder="Используется выбранная модель API" onchange="app.saveMicPrefs()" />
           </div>
         </div>
 
@@ -1588,7 +1589,7 @@
     ];
 
     const POPULAR_MODELS = {
-      gemini: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'],
+      gemini: ['gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-1.5-flash', 'gemini-1.5-pro'],
       openai: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4.1', 'o3-mini', 'o4-mini', 'gpt-5-mini']
     };
 
@@ -2020,8 +2021,10 @@
         demoMode: true,
         provider: 'gemini',
         apiKey: '',
-        model: 'gemini-2.5-flash',
-        customModel: ''
+        model: 'gemini-2.0-flash',
+        customModel: '',
+        cachedModels: { gemini: [], openai: [] },
+        modelByProvider: { gemini: 'gemini-2.0-flash', openai: 'gpt-4o-mini' }
       },
       diag: {
         status: 'none',
@@ -3575,14 +3578,41 @@ ${p2Lines}
         return raw.replace(/^models\//i, '');
       },
 
+      persistApiSettings() {
+        try {
+          localStorage.setItem('cryo_api_settings', JSON.stringify(this.ai));
+        } catch (e) {}
+      },
+
+      getProviderModelList(provider = this.ai.provider) {
+        const cached = this.ai.cachedModels?.[provider];
+        if (Array.isArray(cached) && cached.length) return [...cached];
+        return [...(POPULAR_MODELS[provider] || [])];
+      },
+
       loadApiSettings() {
         try {
           const saved = JSON.parse(localStorage.getItem('cryo_api_settings') || '{}');
           if (typeof saved.demoMode === 'boolean') this.ai.demoMode = saved.demoMode;
-          if (saved.provider) this.ai.provider = saved.provider;
+          if (saved.provider === 'gemini' || saved.provider === 'openai') this.ai.provider = saved.provider;
           if (typeof saved.apiKey === 'string') this.ai.apiKey = saved.apiKey;
-          if (saved.model) this.ai.model = saved.model;
+          if (typeof saved.model === 'string' && saved.model.trim()) this.ai.model = saved.model.trim();
           if (typeof saved.customModel === 'string') this.ai.customModel = saved.customModel;
+          if (saved.cachedModels && typeof saved.cachedModels === 'object') {
+            this.ai.cachedModels = {
+              gemini: Array.isArray(saved.cachedModels.gemini) ? saved.cachedModels.gemini : [],
+              openai: Array.isArray(saved.cachedModels.openai) ? saved.cachedModels.openai : []
+            };
+          }
+          if (saved.modelByProvider && typeof saved.modelByProvider === 'object') {
+            this.ai.modelByProvider = {
+              gemini: saved.modelByProvider.gemini || this.ai.modelByProvider.gemini,
+              openai: saved.modelByProvider.openai || this.ai.modelByProvider.openai
+            };
+          }
+          if (this.ai.model) {
+            this.ai.modelByProvider[this.ai.provider] = this.ai.model;
+          }
         } catch (e) {}
       },
 
@@ -3596,22 +3626,60 @@ ${p2Lines}
       },
 
       setApiProvider(p) {
+        if (this.ai.model) {
+          this.ai.modelByProvider[this.ai.provider] = this.ai.model;
+        }
         this.ai.provider = p;
         document.getElementById('provGeminiBtn').classList.toggle('active', p === 'gemini');
         document.getElementById('provOpenaiBtn').classList.toggle('active', p === 'openai');
-        if (!POPULAR_MODELS[p].includes(this.ai.model)) {
-          this.ai.model = POPULAR_MODELS[p][0];
-        }
+        const list = this.getProviderModelList(p);
+        const savedForProv = this.ai.modelByProvider?.[p];
+        this.ai.model = (savedForProv && savedForProv.trim()) ? savedForProv.trim() : (list[0] || '');
         this.renderModelSelect();
+      },
+
+      onModelSelectChange(val) {
+        const clean = (val || '').trim();
+        if (!clean) return;
+        this.ai.model = clean;
+        this.ai.modelByProvider[this.ai.provider] = clean;
+        this.persistApiSettings();
+        this.updateAiBadge();
       },
 
       renderModelSelect(extraList = null) {
         const sel = document.getElementById('apiModelSelect');
+        const hint = document.getElementById('apiModelSourceHint');
         if (!sel) return;
-        const list = extraList && extraList.length ? extraList : (POPULAR_MODELS[this.ai.provider] || []);
+
+        const cached = this.ai.cachedModels?.[this.ai.provider] || [];
+        const hasLoadedFromApi = (extraList && extraList.length > 0) || cached.length > 0;
+        let list = (extraList && extraList.length)
+          ? [...extraList]
+          : this.getProviderModelList(this.ai.provider);
+
+        // Сохраняем выбранную пользователем модель, даже если её нет в дефолтном списке
+        const current = (this.ai.model || '').trim();
+        if (current && !list.includes(current) && !extraList) {
+          list = [current, ...list];
+        }
+
         sel.innerHTML = list.map(m => `<option value="${this.escapeHtml(m)}">${this.escapeHtml(m)}</option>`).join('');
-        if (list.includes(this.ai.model)) sel.value = this.ai.model;
-        else if (list.length) { this.ai.model = list[0]; sel.value = list[0]; }
+
+        if (current && list.includes(current)) {
+          sel.value = current;
+        } else if (list.length) {
+          this.ai.model = list[0];
+          this.ai.modelByProvider[this.ai.provider] = list[0];
+          sel.value = list[0];
+        }
+
+        if (hint) {
+          hint.textContent = hasLoadedFromApi
+            ? `✓ Загружено с API: ${list.length} моделей (сохранено)`
+            : 'Стандартный список — нажмите «↻ Загрузить модели» для актуальных моделей ключа';
+          hint.style.color = hasLoadedFromApi ? 'var(--ok)' : 'var(--text-dim)';
+        }
       },
 
       toggleKeyEye() {
@@ -3622,19 +3690,24 @@ ${p2Lines}
       clearApiKey() {
         document.getElementById('apiKeyInput').value = '';
         this.ai.apiKey = '';
-        this.toast('Ключ очищен (нажмите «Сохранить»)', 'info');
+        this.ai.cachedModels[this.ai.provider] = [];
+        this.persistApiSettings();
+        this.renderModelSelect();
+        this.toast('Ключ и кэш моделей очищены (нажмите «Сохранить»)', 'info');
       },
 
       saveApiSettings() {
         this.ai.demoMode = document.getElementById('apiDemoCheck').checked;
         this.ai.apiKey = (document.getElementById('apiKeyInput').value || '').trim();
-        this.ai.model = document.getElementById('apiModelSelect').value || POPULAR_MODELS[this.ai.provider][0];
+        const fallbackList = this.getProviderModelList(this.ai.provider);
+        this.ai.model = (document.getElementById('apiModelSelect').value || this.ai.model || fallbackList[0] || '').trim();
+        this.ai.modelByProvider[this.ai.provider] = this.ai.model;
         this.ai.customModel = (document.getElementById('apiCustomModel').value || '').trim();
         if (!this.ai.demoMode && !this.ai.apiKey) {
           this.ai.demoMode = true;
           this.toast('Ключ пустой — оставлен Демо-режим', 'warn');
         }
-        localStorage.setItem('cryo_api_settings', JSON.stringify(this.ai));
+        this.persistApiSettings();
         this.updateAiBadge();
         this.updateArenaSttBadge();
         this.closeModal('apiModal');
@@ -3664,13 +3737,13 @@ ${p2Lines}
         try {
           let ids = [];
           if (this.ai.provider === 'gemini') {
-            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(key)}`);
             const j = await r.json();
             if (!r.ok) throw new Error(j.error?.message || `HTTP ${r.status}`);
             ids = (j.models || [])
               .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
               .map(m => String(m.name || '').replace(/^models\//, ''))
-              .filter(Boolean);
+              .filter(id => id && !/embedding|imagen|veo|aqa/i.test(id));
           } else {
             const r = await fetch('https://api.openai.com/v1/models', {
               headers: { Authorization: `Bearer ${key}` }
@@ -3683,8 +3756,24 @@ ${p2Lines}
               .sort();
           }
           if (!ids.length) throw new Error('Список моделей пуст');
+
+          // Сохраняем загруженный список и ключ, чтобы список не сбрасывался
+          this.ai.apiKey = key;
+          this.ai.cachedModels[this.ai.provider] = ids;
+
+          // Оставляем текущую модель, только если она реально есть среди поддерживаемых; иначе выбираем доступную
+          if (!ids.includes(this.ai.model)) {
+            const preferred = this.ai.provider === 'gemini'
+              ? (ids.find(id => /^gemini-.*flash/i.test(id) && !/2\.5-flash/i.test(id)) || ids.find(id => /flash/i.test(id)) || ids[0])
+              : (ids.find(id => id === 'gpt-4o-mini') || ids[0]);
+            this.ai.model = preferred;
+            this.ai.modelByProvider[this.ai.provider] = preferred;
+          }
+
+          this.persistApiSettings();
           this.renderModelSelect(ids);
-          this.toast(`Загружено моделей: ${ids.length}`, 'ok');
+          this.updateAiBadge();
+          this.toast(`Загружено и сохранено моделей: ${ids.length}`, 'ok');
         } catch (err) {
           this.toast(`Не удалось загрузить модели: ${err.message}`, 'err');
         }
@@ -3814,9 +3903,10 @@ ${p2Lines}
       openModelCheckFromApi() {
         this.ai.demoMode = document.getElementById('apiDemoCheck').checked;
         this.ai.apiKey = (document.getElementById('apiKeyInput').value || '').trim();
-        this.ai.model = document.getElementById('apiModelSelect').value || this.ai.model;
+        this.ai.model = (document.getElementById('apiModelSelect').value || this.ai.model || '').trim();
+        this.ai.modelByProvider[this.ai.provider] = this.ai.model;
         this.ai.customModel = (document.getElementById('apiCustomModel').value || '').trim();
-        localStorage.setItem('cryo_api_settings', JSON.stringify(this.ai));
+        this.persistApiSettings();
         this.updateAiBadge();
         this.closeModal('apiModal');
         this.openModelCheckModal();
@@ -4605,7 +4695,7 @@ ${p2Lines}
 
         if (eng === 'api' && !this.ai.demoMode && this.ai.apiKey.trim()) {
           if (this.ai.provider === 'gemini') {
-            const model = (this.micPrefs.geminiSttModel || this.getActiveModelId() || 'gemini-2.5-flash').replace(/^models\//i, '');
+            const model = (this.micPrefs.geminiSttModel || this.getActiveModelId() || 'gemini-2.0-flash').replace(/^models\//i, '');
             const hint = rhymeWords.length ? ` Ожидаемые рифмованные слова в конце строчек: ${rhymeWords.join(', ')}.` : '';
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(this.ai.apiKey.trim())}`;
             const body = {
