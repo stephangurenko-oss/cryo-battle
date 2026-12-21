@@ -728,6 +728,103 @@
     .toast.err { border-color: rgba(255, 107, 107, 0.6); color: #fecaca; }
     @keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* ====================================================== */
+    /* ОНЛАЙН 1v1: ЛОББИ, ОЖИДАНИЕ ХОДА И ЧАТ */
+    /* ====================================================== */
+    .online-join-box {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 11px; border-radius: 13px;
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+    }
+    .online-join-row { display: flex; gap: 7px; }
+    .online-code-card {
+      padding: 20px 18px; text-align: center;
+      background: linear-gradient(155deg, rgba(56, 189, 248, 0.14), rgba(13, 18, 32, 0.94));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .online-room-code {
+      font-family: var(--font-mono); font-weight: 900;
+      font-size: clamp(28px, 7vw, 44px); letter-spacing: 0.22em;
+      color: var(--cryo-soft);
+      text-shadow: 0 0 26px rgba(56, 189, 248, 0.55);
+      background: #060912; border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px; padding: 10px 22px 10px 28px;
+      user-select: all;
+    }
+    .online-slots-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .online-slots-grid { grid-template-columns: 1fr 1fr; } }
+    .online-slot {
+      padding: 15px 16px; border-radius: 16px;
+      background: #0b0f1c; border: 1.5px solid #24304d;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .online-slot.ready { border-color: rgba(52, 211, 153, 0.52); background: rgba(52, 211, 153, 0.07); }
+    .online-slot-name { font-family: var(--font-display); font-size: 14px; font-weight: 800; color: #fff; }
+    .online-slot-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); margin-top: 3px; word-break: break-all; }
+
+    .online-wait-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 780px) { .online-wait-grid { grid-template-columns: 1.35fr 0.85fr; } }
+    .online-chat-box {
+      padding: 14px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .online-chat-log {
+      background: #060911; border: 1px solid #212e4b; border-radius: 12px;
+      padding: 9px; min-height: 120px; max-height: 210px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .chat-msg {
+      padding: 6px 9px; border-radius: 10px; background: #10172b; border: 1px solid #1e2b4a;
+      font-size: 12px; line-height: 1.35;
+    }
+    .chat-msg.mine { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); }
+    .chat-msg-head {
+      display: flex; justify-content: space-between; gap: 8px;
+      font-family: var(--font-mono); font-size: 9.5px; color: var(--text-dim); margin-bottom: 2px;
+    }
+    .react-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+    .react-btn {
+      background: #0b1020; border: 1px solid #263352; border-radius: 9px;
+      padding: 5px 9px; font-size: 13px; cursor: pointer; color: #fff;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .react-btn:hover { transform: scale(1.08); border-color: var(--cryo); }
+
+    .online-turn-banner {
+      padding: 20px 18px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      border-color: rgba(56, 189, 248, 0.38);
+      background: linear-gradient(155deg, rgba(56, 189, 248, 0.12), rgba(13, 18, 32, 0.95));
+    }
+    .online-turn-banner.your-turn {
+      border-color: rgba(255, 107, 107, 0.55);
+      background: linear-gradient(155deg, rgba(255, 107, 107, 0.16), rgba(13, 18, 32, 0.95));
+    }
+    .online-pulse-ring {
+      width: 54px; height: 54px; border-radius: 50%;
+      background: rgba(56, 189, 248, 0.14); border: 2px solid var(--cryo);
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+      animation: micPulse 1.5s infinite;
+    }
+    .online-feed-card {
+      padding: 14px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .feed-block-box {
+      padding: 10px 12px; border-radius: 13px; background: #0a0f1d; border: 1px solid #24304d;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .feed-block-box.highlight-opp {
+      border-color: rgba(255, 107, 107, 0.52);
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.10), rgba(10, 15, 29, 0.96));
+    }
+    .feed-line-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; color: #f1f5f9; padding: 3px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+    .feed-line-item:last-child { border-bottom: none; }
+
     .footer { margin-top: auto; text-align: center; font-family: var(--font-mono); font-size: 10px; color: #64748b; padding-top: 8px; }
     .hidden { display: none !important; }
     .flex-wrap-center { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -844,11 +941,18 @@
               </div>
               <span class="mode-card-sub">Поочерёдные раунды на одном устройстве</span>
             </button>
+            <button id="modeOnlineBtn" class="mode-card" onclick="app.setMode('online')">
+              <div class="mode-card-top">
+                <span>Онлайн 1v1 (с другом)</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--ok)">ONLINE • LIVE</span>
+              </div>
+              <span class="mode-card-sub">Баттл по коду комнаты с разных устройств</span>
+            </button>
           </div>
 
           <div class="row-2">
             <div>
-              <label class="field-label" for="p1NameInput">Игрок 1</label>
+              <label class="field-label" id="p1NameLabel" for="p1NameInput">Игрок 1</label>
               <input id="p1NameInput" class="input" type="text" maxlength="18" value="ИГРОК 1" />
             </div>
             <div id="p2NameBox" class="hidden">
@@ -861,6 +965,21 @@
                 <button class="seg-btn active" data-first="p1" onclick="app.setFirstTurn('p1')">Я</button>
                 <button class="seg-btn" data-first="p2" onclick="app.setFirstTurn('p2')">Бот</button>
               </div>
+            </div>
+          </div>
+
+          <div id="onlineLobbyBox" class="online-join-box hidden">
+            <button id="createOnlineBtn" class="btn btn-cryo" style="width:100%;" onclick="app.createOnlineRoom()">
+              ⚡ Создать онлайн-комнату (Хост)
+            </button>
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);text-align:center;">
+              — или подключиться к другу по коду —
+            </div>
+            <div class="online-join-row">
+              <input id="onlineJoinCodeInput" class="input select-mono" type="text" maxlength="10"
+                placeholder="КОД (напр. K9M4X2)" style="text-transform:uppercase;letter-spacing:0.1em;"
+                onkeydown="if(event.key==='Enter')app.joinOnlineRoom()" />
+              <button id="joinOnlineBtn" class="btn btn-ok" onclick="app.joinOnlineRoom()">🔗 Войти</button>
             </div>
           </div>
 
@@ -961,7 +1080,7 @@
             <button id="previewBeatBtn" class="btn btn-sm btn-mono" onclick="app.togglePreviewBeat()">▶ Превью</button>
           </div>
 
-          <button class="btn btn-primary" onclick="app.startBattle()" style="padding:13px 16px;width:100%;margin-top:auto;">
+          <button id="startBattleMainBtn" class="btn btn-primary" onclick="app.startBattle()" style="padding:13px 16px;width:100%;margin-top:auto;">
             НАЧАТЬ БАТТЛ →
           </button>
         </section>
@@ -976,6 +1095,129 @@
         </div>
         <div id="rhymePreviewStrip" class="rhyme-blocks-strip"></div>
       </section>
+    </main>
+
+    <!-- ======================= ЭКРАН 1.5: ОНЛАЙН-КОМНАТА ОЖИДАНИЯ ======================= -->
+    <main id="screenOnlineWait" class="screen">
+      <section class="panel online-code-card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;">
+          <span class="badge cryo">🌐 ОНЛАЙН-КОМНАТА 1v1</span>
+          <span id="onlineTransportBadge" class="badge ok">Подключение...</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-dim);">Отправьте этот код или ссылку сопернику:</div>
+        <div id="onlineRoomCodeDisplay" class="online-room-code">------</div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+          <button class="btn btn-cryo btn-sm" onclick="app.copyRoomCode()">📋 Копировать код</button>
+          <button class="btn btn-sm" onclick="app.copyRoomLink()">🔗 Копировать ссылку</button>
+          <button class="btn btn-sm btn-danger" onclick="app.leaveOnlineRoom(true)">✕ Выйти из комнаты</button>
+        </div>
+        <div id="onlineUserIdInfo" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);word-break:break-all;"></div>
+      </section>
+
+      <div class="online-slots-grid">
+        <div id="onlineSlotP1" class="online-slot ready">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--cryo-soft);">ХОСТ (ИГРОК 1)</div>
+            <div id="onlineSlotP1Name" class="online-slot-name">ИГРОК 1</div>
+            <div id="onlineSlotP1Sub" class="online-slot-sub">Готов к баттлу</div>
+          </div>
+          <span id="onlineSlotP1Badge" class="badge ok">В СЕТИ</span>
+        </div>
+
+        <div id="onlineSlotP2" class="online-slot">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--coral);">ГОСТЬ (ИГРОК 2)</div>
+            <div id="onlineSlotP2Name" class="online-slot-name">Ожидание соперника...</div>
+            <div id="onlineSlotP2Sub" class="online-slot-sub">Передайте код комнаты другу</div>
+          </div>
+          <span id="onlineSlotP2Badge" class="badge warn">ЖДЁМ...</span>
+        </div>
+      </div>
+
+      <div class="online-wait-grid">
+        <section class="panel" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="font-family:var(--font-display);font-size:13px;font-weight:800;">Параметры онлайн-баттла</div>
+          <div id="onlineSettingsSummary" class="info-grid"></div>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;">
+            <button id="onlineStartMatchBtn" class="btn btn-primary" style="width:100%;padding:13px;" onclick="app.startOnlineBattleAsHost()" disabled>
+              ⏳ Ожидаем подключение соперника...
+            </button>
+            <div id="onlineGuestWaitHint" class="note-box hidden" style="text-align:center;">
+              Вы подключены к комнате! Как только хост нажмёт «Старт», баттл начнётся синхронно у обоих игроков.
+            </div>
+          </div>
+        </section>
+
+        <section class="panel online-chat-box">
+          <div style="font-family:var(--font-display);font-size:12.5px;font-weight:800;">💬 Чат комнаты</div>
+          <div id="onlineLobbyChatLog" class="online-chat-log">
+            <div style="font-size:11.5px;color:#64748b;">Напишите сопернику перед стартом...</div>
+          </div>
+          <div class="react-strip">
+            <button class="react-btn" onclick="app.sendOnlineReaction('❄️ Лёд!')">❄️</button>
+            <button class="react-btn" onclick="app.sendOnlineReaction('🔥 Готов!')">🔥</button>
+            <button class="react-btn" onclick="app.sendOnlineReaction('🎤 К микро!')">🎤</button>
+            <button class="react-btn" onclick="app.sendOnlineReaction('💀 Хана тебе')">💀</button>
+            <button class="react-btn" onclick="app.sendOnlineReaction('🤡 Слабо')">🤡</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input id="onlineLobbyChatInput" class="input" type="text" maxlength="120" placeholder="Сообщение сопернику..."
+              onkeydown="if(event.key==='Enter')app.sendOnlineChat('onlineLobbyChatInput')" />
+            <button class="btn btn-sm btn-cryo" onclick="app.sendOnlineChat('onlineLobbyChatInput')">➤</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ======================= ЭКРАН 2.5: ОНЛАЙН ОЖИДАНИЕ ХОДА / ОТВЕТ СОПЕРНИКУ ======================= -->
+    <main id="screenOnlineTurnWait" class="screen">
+      <section id="onlineTurnBanner" class="panel online-turn-banner">
+        <div id="onlineTurnPulse" class="online-pulse-ring">🎤</div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:7px;">
+          <span id="onlineTurnRoomTag" class="badge cryo">КОМНАТА ------</span>
+          <span id="onlineTurnProgressTag" class="badge warn">ХОД 1/4</span>
+        </div>
+        <h2 id="onlineTurnTitle" style="font-family:var(--font-display);font-size:clamp(17px,3.6vw,24px);font-weight:900;">
+          СОПЕРНИК ЧИТАЕТ БЛОК...
+        </h2>
+        <p id="onlineTurnSub" style="font-size:13px;color:#cbd5e1;max-width:560px;">
+          Подождите, пока оппонент зачитает свои 4 строчки и отправит текст.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:4px;">
+          <button id="onlineReplyStartBtn" class="btn btn-primary hidden" style="padding:12px 22px;" onclick="app.startMyOnlineTurn()">
+            🎤 ОТВЕТИТЬ СОПЕРНИКУ →
+          </button>
+          <button id="onlineWaitBeatBtn" class="btn btn-sm" onclick="app.toggleOnlineWaitBeat()">▶ Послушать бит</button>
+          <button class="btn btn-sm btn-danger" onclick="app.leaveOnlineRoom(true)">✕ Выйти</button>
+        </div>
+      </section>
+
+      <div class="online-wait-grid">
+        <section class="panel online-feed-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="font-family:var(--font-display);font-size:13px;font-weight:800;">📜 Лента зачитанных блоков</div>
+            <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">Флипай строчки соперника!</span>
+          </div>
+          <div id="onlineBattleFeed" style="display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto;"></div>
+        </section>
+
+        <section class="panel online-chat-box">
+          <div style="font-family:var(--font-display);font-size:12.5px;font-weight:800;">💬 Реакции и чат арены</div>
+          <div id="onlineBattleChatLog" class="online-chat-log"></div>
+          <div class="react-strip">
+            <button class="react-btn" onclick="app.sendOnlineReaction('❄️ Лёд!')">❄️</button>
+            <button class="react-btn" onclick="app.sendOnlineReaction('🔥 Жарко')">🔥</button>
+            <button class="react-btn" onclick="app.sendOnlineReaction('💀 Разнос')">💀</button>
+            <button class="react-btn" onclick="app.sendOnlineReaction('🤡 Вода!')">🤡</button>
+            <button class="react-btn" onclick="app.sendOnlineReaction('👏 Хорош')">👏</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input id="onlineBattleChatInput" class="input" type="text" maxlength="120" placeholder="Кинуть панч в чат..."
+              onkeydown="if(event.key==='Enter')app.sendOnlineChat('onlineBattleChatInput')" />
+            <button class="btn btn-sm btn-cryo" onclick="app.sendOnlineChat('onlineBattleChatInput')">➤</button>
+          </div>
+        </section>
+      </div>
     </main>
 
     <!-- ======================= ЭКРАН 2: АРЕНА (FL-STUDIO 4-CELL GRID) ======================= -->
@@ -1122,9 +1364,10 @@
         </section>
 
         <div class="flex-wrap-center" style="padding-bottom:10px;">
-          <button class="btn btn-primary" onclick="app.startNewBattleFromVerdict()">↻ Реванш</button>
+          <button id="verdictRematchBtn" class="btn btn-primary" onclick="app.startNewBattleFromVerdict()">↻ Реванш</button>
           <button class="btn btn-cryo" onclick="app.copyVerdict()">📋 Скопировать результат</button>
           <button class="btn" onclick="app.openHistory()">История баттлов</button>
+          <button id="verdictLeaveOnlineBtn" class="btn btn-danger hidden" onclick="app.leaveOnlineRoom(true)">✕ Выйти из комнаты</button>
         </div>
       </div>
     </main>
@@ -1171,7 +1414,8 @@
           <label class="field-label" for="apiModelSelect" style="margin:0;">Модель</label>
           <button type="button" class="btn btn-sm btn-mono" onclick="app.fetchModels()">↻ Загрузить модели</button>
         </div>
-        <select id="apiModelSelect" class="select select-mono"></select>
+        <select id="apiModelSelect" class="select select-mono" onchange="app.onModelSelectChange(this.value)"></select>
+        <div id="apiModelSourceHint" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);margin-top:4px;"></div>
       </div>
 
       <div>
@@ -1301,7 +1545,7 @@
           </div>
           <div style="min-width:190px;flex:1;">
             <label class="field-label" for="sttGeminiModel">Аудио-модель Gemini (пусто = текущая)</label>
-            <input id="sttGeminiModel" class="input select-mono" type="text" placeholder="gemini-2.5-flash" onchange="app.saveMicPrefs()" />
+            <input id="sttGeminiModel" class="input select-mono" type="text" placeholder="Используется выбранная модель API" onchange="app.saveMicPrefs()" />
           </div>
         </div>
 
@@ -1477,6 +1721,122 @@
     </div>
   </div>
 
+  <!-- ======================= ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ ДЛЯ ОНЛАЙН 1v1 ======================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Изолированный облачный транспорт (активируется, если в среде есть конфиг; иначе приложение автоматически использует P2P WebRTC)
+    window.__cryoCloud = {
+      available: false,
+      app: null,
+      auth: null,
+      db: null,
+      user: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
+
+      async init() {
+        if (this.user && this.db) return this.user;
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          this.available = false;
+          return null;
+        }
+        try {
+          const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          if (!this.app) {
+            this.app = initializeApp(cfg);
+            this.auth = getAuth(this.app);
+            this.db = getFirestore(this.app);
+          }
+          if (!this.auth.currentUser) {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              await signInWithCustomToken(this.auth, __initial_auth_token);
+            } else {
+              await signInAnonymously(this.auth);
+            }
+          }
+          this.user = this.auth.currentUser;
+          this.available = !!this.user;
+          return this.user;
+        } catch (err) {
+          console.warn('Cloud transport unavailable, switching to P2P:', err);
+          this.available = false;
+          return null;
+        }
+      },
+
+      roomRef(code) {
+        return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'cryo_rooms', code);
+      },
+
+      async createRoom(code, initialState) {
+        const user = await this.init();
+        if (!user) throw new Error('Cloud auth unavailable');
+        await setDoc(this.roomRef(code), {
+          roomCode: code,
+          hostUid: user.uid,
+          guestUid: '',
+          stateJson: JSON.stringify(initialState),
+          hostChatJson: '[]',
+          guestChatJson: '[]',
+          updatedAt: Date.now()
+        });
+        return user.uid;
+      },
+
+      async getRoom(code) {
+        const user = await this.init();
+        if (!user) throw new Error('Cloud auth unavailable');
+        const snap = await getDoc(this.roomRef(code));
+        return snap.exists() ? snap.data() : null;
+      },
+
+      async joinRoom(code, updatedState) {
+        const user = await this.init();
+        if (!user) throw new Error('Cloud auth unavailable');
+        await updateDoc(this.roomRef(code), {
+          guestUid: user.uid,
+          stateJson: JSON.stringify(updatedState),
+          updatedAt: Date.now()
+        });
+        return user.uid;
+      },
+
+      async pushState(code, updatedState) {
+        const user = await this.init();
+        if (!user) return;
+        await updateDoc(this.roomRef(code), {
+          stateJson: JSON.stringify(updatedState),
+          updatedAt: Date.now()
+        });
+      },
+
+      async pushChat(code, role, messages) {
+        const user = await this.init();
+        if (!user) return;
+        const field = role === 'p1' ? 'hostChatJson' : 'guestChatJson';
+        await updateDoc(this.roomRef(code), {
+          [field]: JSON.stringify(messages.slice(-30)),
+          updatedAt: Date.now()
+        });
+      },
+
+      subscribeRoom(code, onData, onError) {
+        if (!this.user || !this.db) return () => {};
+        return onSnapshot(
+          this.roomRef(code),
+          (snap) => {
+            if (snap.exists()) onData(snap.data());
+          },
+          (err) => {
+            if (onError) onError(err);
+          }
+        );
+      }
+    };
+  </script>
+
   <script>
     'use strict';
 
@@ -1588,7 +1948,7 @@
     ];
 
     const POPULAR_MODELS = {
-      gemini: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'],
+      gemini: ['gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-1.5-flash', 'gemini-1.5-pro'],
       openai: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4.1', 'o3-mini', 'o4-mini', 'gpt-5-mini']
     };
 
@@ -2020,8 +2380,10 @@
         demoMode: true,
         provider: 'gemini',
         apiKey: '',
-        model: 'gemini-2.5-flash',
-        customModel: ''
+        model: 'gemini-2.0-flash',
+        customModel: '',
+        cachedModels: { gemini: [], openai: [] },
+        modelByProvider: { gemini: 'gemini-2.0-flash', openai: 'gpt-4o-mini' }
       },
       diag: {
         status: 'none',
@@ -2066,6 +2428,26 @@
         activeRows: [],
         capturedLines: { p1: [], p2: [] },
         botScript: [], lastBeatIndex: -1, finishedTurn: false, lastVerdict: null
+      },
+
+      // Состояние онлайн-баттла 1v1
+      online: {
+        active: false,
+        transport: null, // 'cloud' | 'peerjs'
+        role: null,      // 'p1' (хост) | 'p2' (гость)
+        roomCode: '',
+        userId: '',
+        connected: false,
+        peer: null,
+        conn: null,
+        unsub: null,
+        roomState: null,
+        hostChat: [],
+        guestChat: [],
+        lastChatTs: 0,
+        handledTurnKey: '',
+        renderedVerdictMatchId: 0,
+        evaluatingMatchId: 0
       },
 
       // Графика
@@ -2114,11 +2496,52 @@
           this.gridRO.observe(frame);
         }
         window.addEventListener('resize', () => this.resizeBallCanvas());
+
+        // Автоопределение ?room=XXXXXX из ссылки приглашения
+        this.online.userId = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : `mc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const inviteRoom = (params.get('room') || '').trim().toUpperCase();
+          if (inviteRoom && inviteRoom.length >= 4) {
+            this.setMode('online');
+            const inp = document.getElementById('onlineJoinCodeInput');
+            if (inp) inp.value = inviteRoom;
+            this.toast(`Приглашение в комнату ${inviteRoom}! Введите ник и нажмите «Войти».`, 'ok');
+          }
+        } catch (e) {}
       },
 
       // -----------------------------------------------------------------------
       // УТИЛИТЫ И НАВИГАЦИЯ
       // -----------------------------------------------------------------------
+      copyText(text, successMsg = 'Скопировано!') {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = String(text || '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            this.toast(successMsg, 'ok');
+            return;
+          }
+        } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(String(text || ''))
+            .then(() => this.toast(successMsg, 'ok'))
+            .catch(() => this.toast('Не удалось скопировать', 'warn'));
+        } else {
+          this.toast('Не удалось скопировать', 'warn');
+        }
+      },
+
       showScreen(id) {
         document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
         document.getElementById(id).classList.add('active');
@@ -2133,16 +2556,25 @@
       },
 
       goHome() {
+        if (this.online.active) {
+          this.leaveOnlineRoom(false);
+        }
         this.beat.stop();
         this.stopArenaLoop();
         this.stopBattleMic();
         this.bgMode = 'neutral';
         const prevBtn = document.getElementById('previewBeatBtn');
         if (prevBtn) prevBtn.textContent = '▶ Превью';
+        const waitBeatBtn = document.getElementById('onlineWaitBeatBtn');
+        if (waitBeatBtn) waitBeatBtn.textContent = '▶ Послушать бит';
         this.showScreen('screenSetup');
       },
 
       abortToSetup() {
+        if (this.online.active) {
+          this.leaveOnlineRoom(true);
+          return;
+        }
         this.goHome();
         this.toast('Вы вышли в лобби', 'info');
       },
@@ -2196,9 +2628,17 @@
         this.cfg.mode = mode;
         document.getElementById('modeBotBtn').classList.toggle('active', mode === 'bot');
         document.getElementById('modePvpBtn').classList.toggle('active', mode === 'pvp');
-        document.getElementById('p2NameBox').classList.toggle('hidden', mode === 'bot');
-        document.getElementById('botDiffBox').classList.toggle('hidden', mode === 'pvp');
-        document.getElementById('firstTurnBox').classList.toggle('hidden', mode === 'pvp');
+        document.getElementById('modeOnlineBtn').classList.toggle('active', mode === 'online');
+        document.getElementById('p2NameBox').classList.toggle('hidden', mode !== 'pvp');
+        document.getElementById('botDiffBox').classList.toggle('hidden', mode !== 'bot');
+        document.getElementById('firstTurnBox').classList.toggle('hidden', mode !== 'bot');
+        document.getElementById('onlineLobbyBox').classList.toggle('hidden', mode !== 'online');
+        const p1Lbl = document.getElementById('p1NameLabel');
+        if (p1Lbl) p1Lbl.textContent = mode === 'online' ? 'Ваш никнейм' : 'Игрок 1';
+        const startBtn = document.getElementById('startBattleMainBtn');
+        if (startBtn) {
+          startBtn.textContent = mode === 'online' ? '⚡ СОЗДАТЬ ОНЛАЙН-КОМНАТУ →' : 'НАЧАТЬ БАТТЛ →';
+        }
       },
 
       setFirstTurn(who) {
@@ -2361,6 +2801,10 @@
       // СТАРТ БАТТЛА И ЧЕРЕДОВАНИЕ БЛОКОВ (P1 Б1 -> P2 Б1 -> P1 Б2 -> P2 Б2)
       // -----------------------------------------------------------------------
       async startBattle() {
+        if (this.cfg.mode === 'online') {
+          await this.createOnlineRoom();
+          return;
+        }
         this.beat.stop();
         const prevBtn = document.getElementById('previewBeatBtn');
         if (prevBtn) prevBtn.textContent = '▶ Превью';
@@ -2903,7 +3347,12 @@
 
         document.getElementById('reviewRedoBtn').classList.toggle('hidden', isBot);
         const confirmBtn = document.getElementById('reviewConfirmBtn');
-        if (isLastTurn) {
+        if (this.online.active) {
+          confirmBtn.textContent = isLastTurn
+            ? '📤 Отправить и к Крио-судье ❄️ →'
+            : '📤 Отправить блок сопернику →';
+          this.updateOnlineActiveStatus('reviewing');
+        } else if (isLastTurn) {
           confirmBtn.textContent = 'К вердикту Крио-судьи ❄️ →';
         } else {
           const nextStep = this.battle.turnSchedule[this.battle.turnIdx + 1];
@@ -2991,6 +3440,10 @@
         if (this.lineRecorder.isRecording) {
           this.activeLineRecIdx = -1;
           await this.lineRecorder.stop().catch(() => {});
+        }
+        if (this.online.active) {
+          await this.submitOnlineBlock();
+          return;
         }
         this.battle.turnIdx++;
         if (this.battle.turnIdx < this.battle.turnSchedule.length) {
@@ -3412,6 +3865,28 @@ ${p2Lines}
         document.getElementById('verdictLoading').classList.add('hidden');
         document.getElementById('verdictBody').classList.remove('hidden');
 
+        // Настройка кнопок вердикта для онлайн-режима
+        const rematchBtn = document.getElementById('verdictRematchBtn');
+        const leaveOnlineBtn = document.getElementById('verdictLeaveOnlineBtn');
+        if (this.online.active) {
+          leaveOnlineBtn?.classList.remove('hidden');
+          if (rematchBtn) {
+            if (this.online.role === 'p1') {
+              rematchBtn.disabled = false;
+              rematchBtn.textContent = '↻ Онлайн-реванш';
+            } else {
+              rematchBtn.disabled = true;
+              rematchBtn.textContent = '⏳ Ждём реванш от хоста';
+            }
+          }
+        } else {
+          leaveOnlineBtn?.classList.add('hidden');
+          if (rematchBtn) {
+            rematchBtn.disabled = false;
+            rematchBtn.textContent = '↻ Реванш';
+          }
+        }
+
         const banner = document.getElementById('winnerBanner');
         const avgBest = Math.min(v.p1.temp, v.p2.temp);
         banner.classList.toggle('hot', avgBest > 25);
@@ -3512,6 +3987,14 @@ ${p2Lines}
       },
 
       async startNewBattleFromVerdict() {
+        if (this.online.active) {
+          if (this.online.role === 'p1') {
+            await this.startOnlineBattleAsHost(true);
+          } else {
+            this.toast('Только хост комнаты может запустить онлайн-реванш', 'info');
+          }
+          return;
+        }
         this.bgMode = 'neutral';
         await this.refreshRhymeSets(false);
         this.startBattle();
@@ -3521,7 +4004,846 @@ ${p2Lines}
         const v = this.battle.lastVerdict;
         if (!v) return;
         const txt = `❄️ КРИО-БАТТЛ — ИТОГИ\n${this.cfg.p1Name}: ${v.p1.temp}°C vs ${this.cfg.p2Name}: ${v.p2.temp}°C\nВердикт: ${v.judgeComment}`;
-        navigator.clipboard?.writeText(txt).then(() => this.toast('Результат скопирован!', 'ok')).catch(() => this.toast('Не удалось скопировать', 'warn'));
+        this.copyText(txt, 'Результат скопирован!');
+      },
+
+      // -----------------------------------------------------------------------
+      // ОНЛАЙН 1v1 МУЛЬТИПЛЕЕР (ОБЛАЧНЫЙ ТРАНСПОРТ + P2P WEBRTC FALLBACK)
+      // -----------------------------------------------------------------------
+      generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return code;
+      },
+
+      async ensurePeerJsLoaded() {
+        if (window.Peer) return window.Peer;
+        const loadScript = (src) => new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => window.Peer ? resolve(window.Peer) : reject(new Error('PeerJS не инициализировался'));
+          s.onerror = () => reject(new Error(`Не удалось загрузить ${src}`));
+          document.head.appendChild(s);
+        });
+        try {
+          return await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js');
+        } catch (e) {
+          return await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
+        }
+      },
+
+      buildFreshOnlineBattlePayload(roomCode, hostName, guestName = '') {
+        const numBlocks = Math.max(1, Math.floor((this.cfg.totalLines || 8) / 4));
+        const p1Blocks = this.battle.p1Blocks.length === numBlocks ? this.battle.p1Blocks : this.pickLocalBlocks(numBlocks);
+        const p2Blocks = this.cfg.sharedRhymes
+          ? p1Blocks.map(b => ({ ...b, words: [...b.words] }))
+          : (this.battle.p2Blocks.length === numBlocks ? this.battle.p2Blocks : this.pickLocalBlocks(numBlocks, p1Blocks.map(b => b.label)));
+
+        const capturedLines = { p1: [], p2: [] };
+        ['p1', 'p2'].forEach(pk => {
+          const blocks = pk === 'p1' ? p1Blocks : p2Blocks;
+          blocks.forEach((b, bIdx) => {
+            b.words.forEach((w, wIdx) => {
+              capturedLines[pk].push({
+                blockIdx: bIdx,
+                blockLabel: b.label,
+                themeIdx: b.themeIdx,
+                lineInBlock: wIdx,
+                rhymeWord: w,
+                text: ''
+              });
+            });
+          });
+        });
+
+        const turnSchedule = [];
+        for (let b = 0; b < numBlocks; b++) {
+          turnSchedule.push({ player: 'p1', blockIdx: b });
+          turnSchedule.push({ player: 'p2', blockIdx: b });
+        }
+
+        return {
+          roomCode,
+          matchId: Date.now(),
+          phase: 'waiting', // 'waiting' | 'battle' | 'judging' | 'verdict'
+          activeStatus: 'waiting', // 'rapping' | 'reviewing' | 'reading_opponent' | 'judging'
+          p1Name: hostName,
+          p2Name: guestName,
+          p1Uid: this.online.userId,
+          p2Uid: guestName ? (this.online.roomState?.p2Uid || '') : '',
+          guestJoined: !!guestName,
+          settings: {
+            totalLines: this.cfg.totalLines,
+            leadInRows: this.cfg.leadInRows,
+            sharedRhymes: this.cfg.sharedRhymes,
+            blindMode: !!document.getElementById('blindModeToggle')?.checked,
+            harshJudge: !!document.getElementById('harshJudgeToggle')?.checked,
+            beatPreset: this.beat.preset === 'custom' ? 'boombap' : this.beat.preset,
+            bpm: this.beat.bpm,
+            topic: (document.getElementById('battleTopicInput')?.value || '').trim()
+          },
+          p1Blocks,
+          p2Blocks,
+          turnSchedule,
+          turnIdx: 0,
+          capturedLines,
+          verdict: null,
+          abortedBy: ''
+        };
+      },
+
+      async createOnlineRoom() {
+        const btn = document.getElementById('createOnlineBtn');
+        const mainBtn = document.getElementById('startBattleMainBtn');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Создаём комнату...'; }
+        if (mainBtn) mainBtn.disabled = true;
+
+        this.beat.stop();
+        const prevBtn = document.getElementById('previewBeatBtn');
+        if (prevBtn) prevBtn.textContent = '▶ Превью';
+
+        const hostName = (document.getElementById('p1NameInput')?.value || 'ИГРОК 1').trim().toUpperCase();
+        this.cfg.p1Name = hostName;
+        this.cfg.blindMode = !!document.getElementById('blindModeToggle')?.checked;
+        this.cfg.harshJudge = !!document.getElementById('harshJudgeToggle')?.checked;
+        await this.refreshRhymeSets(false);
+
+        const code = this.generateRoomCode();
+        this.online.active = true;
+        this.online.role = 'p1';
+        this.online.roomCode = code;
+        this.online.hostChat = [];
+        this.online.guestChat = [];
+        this.online.lastChatTs = 0;
+        this.online.handledTurnKey = '';
+        this.online.renderedVerdictMatchId = 0;
+        this.online.evaluatingMatchId = 0;
+
+        try {
+          // 1. Пробуем облачный транспорт (если доступен в среде)
+          const cloudUser = window.__cryoCloud ? await window.__cryoCloud.init() : null;
+          if (cloudUser) {
+            this.online.transport = 'cloud';
+            this.online.userId = cloudUser.uid;
+            const state = this.buildFreshOnlineBattlePayload(code, hostName, '');
+            this.online.roomState = state;
+            await window.__cryoCloud.createRoom(code, state);
+            this.online.connected = true;
+            this.online.unsub = window.__cryoCloud.subscribeRoom(
+              code,
+              (docData) => this.handleCloudSnapshot(docData),
+              (err) => this.toast(`Ошибка синхронизации: ${err.message}`, 'err')
+            );
+            this.renderOnlineWaitScreen();
+            this.showScreen('screenOnlineWait');
+            this.toast(`Комната ${code} создана!`, 'ok');
+          } else {
+            // 2. Автоматический P2P WebRTC транспорт (PeerJS) для GitHub Pages / localhost
+            await this.initPeerHostRoom(code, hostName);
+          }
+        } catch (err) {
+          this.online.active = false;
+          this.toast(`Не удалось создать комнату: ${err.message}`, 'err');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '⚡ Создать онлайн-комнату (Хост)'; }
+          if (mainBtn) mainBtn.disabled = false;
+        }
+      },
+
+      async initPeerHostRoom(code, hostName) {
+        const PeerCtor = await this.ensurePeerJsLoaded();
+        const peerId = `cryobattle-${code}`;
+        const state = this.buildFreshOnlineBattlePayload(code, hostName, '');
+        this.online.transport = 'peerjs';
+        this.online.roomState = state;
+
+        await new Promise((resolve, reject) => {
+          const peer = new PeerCtor(peerId, { debug: 0 });
+          this.online.peer = peer;
+          const timer = setTimeout(() => reject(new Error('Таймаут подключения к P2P-серверу')), 12000);
+
+          peer.on('open', (id) => {
+            clearTimeout(timer);
+            this.online.userId = id;
+            this.online.connected = true;
+            state.p1Uid = id;
+            this.renderOnlineWaitScreen();
+            this.showScreen('screenOnlineWait');
+            this.toast(`Онлайн-комната ${code} открыта (P2P)!`, 'ok');
+            resolve();
+          });
+
+          peer.on('connection', (conn) => {
+            if (this.online.conn && this.online.conn.open) {
+              conn.on('open', () => {
+                conn.send({ type: 'error', message: 'Комната уже заполнена (2/2)' });
+                setTimeout(() => conn.close(), 300);
+              });
+              return;
+            }
+            this.online.conn = conn;
+            this.bindPeerConnEvents(conn);
+          });
+
+          peer.on('error', (err) => {
+            clearTimeout(timer);
+            if (!this.online.connected) {
+              reject(new Error(err.type === 'unavailable-id' ? 'Код занят — попробуйте ещё раз' : (err.message || err.type)));
+            } else {
+              this.toast(`P2P ошибка: ${err.type || err.message}`, 'warn');
+            }
+          });
+        });
+      },
+
+      async joinOnlineRoom() {
+        const codeInp = document.getElementById('onlineJoinCodeInput');
+        const code = (codeInp?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (code.length < 4) {
+          this.toast('Введите 6-значный код комнаты', 'warn');
+          return;
+        }
+
+        const btn = document.getElementById('joinOnlineBtn');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
+
+        this.beat.stop();
+        const guestName = (document.getElementById('p1NameInput')?.value || 'ИГРОК 2').trim().toUpperCase();
+
+        this.online.active = true;
+        this.online.role = 'p2';
+        this.online.roomCode = code;
+        this.online.hostChat = [];
+        this.online.guestChat = [];
+        this.online.lastChatTs = 0;
+        this.online.handledTurnKey = '';
+        this.online.renderedVerdictMatchId = 0;
+        this.online.evaluatingMatchId = 0;
+
+        try {
+          const cloudUser = window.__cryoCloud ? await window.__cryoCloud.init() : null;
+          if (cloudUser) {
+            this.online.transport = 'cloud';
+            this.online.userId = cloudUser.uid;
+            const docData = await window.__cryoCloud.getRoom(code);
+            if (!docData || !docData.stateJson) {
+              throw new Error(`Комната ${code} не найдена`);
+            }
+            const state = JSON.parse(docData.stateJson);
+            if (state.guestJoined && state.p2Uid && state.p2Uid !== cloudUser.uid) {
+              throw new Error('Комната уже заполнена (2/2)');
+            }
+            state.p2Name = guestName;
+            state.p2Uid = cloudUser.uid;
+            state.guestJoined = true;
+            this.online.roomState = state;
+            await window.__cryoCloud.joinRoom(code, state);
+            this.online.connected = true;
+            this.online.unsub = window.__cryoCloud.subscribeRoom(
+              code,
+              (d) => this.handleCloudSnapshot(d),
+              (err) => this.toast(`Ошибка синхронизации: ${err.message}`, 'err')
+            );
+            this.applyOnlineRoomState(state);
+            this.toast(`Вы вошли в комнату ${code}!`, 'ok');
+          } else {
+            await this.initPeerGuestRoom(code, guestName);
+          }
+        } catch (err) {
+          this.online.active = false;
+          this.toast(`Не удалось войти: ${err.message}`, 'err');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '🔗 Войти'; }
+        }
+      },
+
+      async initPeerGuestRoom(code, guestName) {
+        const PeerCtor = await this.ensurePeerJsLoaded();
+        this.online.transport = 'peerjs';
+
+        await new Promise((resolve, reject) => {
+          const peer = new PeerCtor({ debug: 0 });
+          this.online.peer = peer;
+          const timer = setTimeout(() => reject(new Error(`Комната ${code} не отвечает (проверьте код)`)), 14000);
+
+          peer.on('open', (id) => {
+            this.online.userId = id;
+            const conn = peer.connect(`cryobattle-${code}`, { reliable: true });
+            this.online.conn = conn;
+            this.bindPeerConnEvents(conn, () => {
+              clearTimeout(timer);
+              this.online.connected = true;
+              conn.send({ type: 'join', name: guestName, uid: id });
+              this.toast(`Подключено к комнате ${code}!`, 'ok');
+              resolve();
+            }, (errMsg) => {
+              clearTimeout(timer);
+              reject(new Error(errMsg));
+            });
+          });
+
+          peer.on('error', (err) => {
+            clearTimeout(timer);
+            const msg = err.type === 'peer-unavailable'
+              ? `Комната ${code} не найдена`
+              : (err.message || err.type);
+            if (!this.online.connected) reject(new Error(msg));
+            else this.toast(`P2P ошибка: ${msg}`, 'warn');
+          });
+        });
+      },
+
+      bindPeerConnEvents(conn, onOpenCb = null, onErrCb = null) {
+        conn.on('open', () => {
+          if (onOpenCb) onOpenCb();
+        });
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'error') {
+            this.toast(msg.message || 'Ошибка комнаты', 'err');
+            if (onErrCb) onErrCb(msg.message);
+            return;
+          }
+          if (msg.type === 'join' && this.online.role === 'p1') {
+            const st = this.online.roomState;
+            st.p2Name = String(msg.name || 'ИГРОК 2').trim().toUpperCase();
+            st.p2Uid = String(msg.uid || '');
+            st.guestJoined = true;
+            this.pushOnlineState(st);
+            this.applyOnlineRoomState(st);
+            this.toast(`Соперник ${st.p2Name} вошёл в комнату!`, 'ok');
+            return;
+          }
+          if (msg.type === 'state' && msg.state) {
+            this.applyOnlineRoomState(msg.state);
+            return;
+          }
+          if (msg.type === 'submit_block' && this.online.role === 'p1') {
+            const st = this.online.roomState;
+            if (!st) return;
+            const { player, blockIdx, lines } = msg;
+            if (Array.isArray(lines) && st.capturedLines?.[player]) {
+              lines.forEach((txt, i) => {
+                const idx = blockIdx * 4 + i;
+                if (st.capturedLines[player][idx]) st.capturedLines[player][idx].text = String(txt || '');
+              });
+            }
+            if (st.turnIdx + 1 < st.turnSchedule.length) {
+              st.turnIdx++;
+              st.activeStatus = 'reading_opponent';
+            } else {
+              st.phase = 'judging';
+              st.activeStatus = 'judging';
+            }
+            this.pushOnlineState(st);
+            this.applyOnlineRoomState(st);
+            return;
+          }
+          if (msg.type === 'status_update' && this.online.role === 'p1') {
+            if (this.online.roomState) {
+              this.online.roomState.activeStatus = msg.status;
+              this.pushOnlineState(this.online.roomState);
+              this.applyOnlineRoomState(this.online.roomState);
+            }
+            return;
+          }
+          if (msg.type === 'chat' && msg.entry) {
+            if (msg.role === 'p1') this.online.hostChat.push(msg.entry);
+            else this.online.guestChat.push(msg.entry);
+            this.renderOnlineChats(true);
+            return;
+          }
+          if (msg.type === 'leave') {
+            this.toast('Соперник покинул комнату', 'warn');
+            if (this.online.role === 'p1' && this.online.roomState && this.online.roomState.phase === 'waiting') {
+              this.online.roomState.guestJoined = false;
+              this.online.roomState.p2Name = '';
+              this.online.roomState.p2Uid = '';
+              this.renderOnlineWaitScreen();
+            }
+          }
+        });
+        conn.on('close', () => {
+          if (this.online.active) {
+            this.toast('Соединение с соперником закрыто', 'warn');
+            if (this.online.role === 'p1' && this.online.roomState?.phase === 'waiting') {
+              this.online.roomState.guestJoined = false;
+              this.online.roomState.p2Name = '';
+              this.renderOnlineWaitScreen();
+            }
+          }
+        });
+        conn.on('error', (err) => {
+          if (onErrCb) onErrCb(err.message || 'Ошибка P2P-канала');
+        });
+      },
+
+      handleCloudSnapshot(docData) {
+        if (!this.online.active || !docData) return;
+        try {
+          if (docData.hostChatJson) this.online.hostChat = JSON.parse(docData.hostChatJson);
+          if (docData.guestChatJson) this.online.guestChat = JSON.parse(docData.guestChatJson);
+          this.renderOnlineChats(true);
+        } catch (e) {}
+        if (docData.stateJson) {
+          try {
+            const st = JSON.parse(docData.stateJson);
+            this.applyOnlineRoomState(st);
+          } catch (e) {}
+        }
+      },
+
+      async pushOnlineState(state) {
+        this.online.roomState = state;
+        if (this.online.transport === 'cloud') {
+          await window.__cryoCloud.pushState(this.online.roomCode, state);
+        } else if (this.online.transport === 'peerjs') {
+          if (this.online.conn && this.online.conn.open) {
+            this.online.conn.send({ type: 'state', state });
+          }
+        }
+      },
+
+      async updateOnlineActiveStatus(status) {
+        if (!this.online.active || !this.online.roomState) return;
+        if (this.online.transport === 'cloud') {
+          this.online.roomState.activeStatus = status;
+          await window.__cryoCloud.pushState(this.online.roomCode, this.online.roomState);
+        } else if (this.online.transport === 'peerjs') {
+          if (this.online.role === 'p1') {
+            this.online.roomState.activeStatus = status;
+            if (this.online.conn?.open) this.online.conn.send({ type: 'state', state: this.online.roomState });
+          } else if (this.online.conn?.open) {
+            this.online.conn.send({ type: 'status_update', status });
+          }
+        }
+      },
+
+      applyOnlineRoomState(state) {
+        if (!this.online.active || !state) return;
+        this.online.roomState = state;
+
+        if (state.abortedBy && state.abortedBy !== this.online.role) {
+          this.toast('Соперник покинул комнату', 'warn');
+          this.leaveOnlineRoom(false);
+          this.showScreen('screenSetup');
+          return;
+        }
+
+        // Синхронизируем локальные настройки и сетку из состояния комнаты
+        this.cfg.p1Name = state.p1Name || 'ИГРОК 1';
+        this.cfg.p2Name = state.p2Name || 'ИГРОК 2';
+        if (state.settings) {
+          this.cfg.totalLines = state.settings.totalLines || 8;
+          this.cfg.leadInRows = state.settings.leadInRows || 1;
+          this.cfg.sharedRhymes = !!state.settings.sharedRhymes;
+          this.cfg.blindMode = !!state.settings.blindMode;
+          this.cfg.harshJudge = !!state.settings.harshJudge;
+          if (state.settings.beatPreset && BEAT_PRESETS[state.settings.beatPreset]) {
+            this.beat.setPreset(state.settings.beatPreset);
+          }
+          if (state.settings.bpm) this.beat.setBpm(state.settings.bpm);
+        }
+        this.battle.p1Blocks = state.p1Blocks || [];
+        this.battle.p2Blocks = state.p2Blocks || [];
+        this.battle.turnSchedule = state.turnSchedule || [];
+        this.battle.turnIdx = state.turnIdx || 0;
+        this.battle.capturedLines = state.capturedLines || { p1: [], p2: [] };
+
+        if (state.phase === 'waiting') {
+          this.renderOnlineWaitScreen();
+          if (!document.getElementById('screenOnlineWait').classList.contains('active')) {
+            this.showScreen('screenOnlineWait');
+          }
+          return;
+        }
+
+        if (state.phase === 'battle') {
+          const turn = state.turnSchedule[state.turnIdx];
+          if (!turn) return;
+          const turnKey = `${state.matchId}_${state.turnIdx}`;
+          const isMyTurn = turn.player === this.online.role;
+
+          if (isMyTurn) {
+            // Если мы уже в арене или на проверке для ЭТОГО хода — не прерываем игрока!
+            if (this.online.handledTurnKey === turnKey) return;
+
+            // На самом первом ходе матча (turnIdx === 0) сразу стартуем арену;
+            // На ответных ходах показываем экран с только что дропнутым блоком соперника и кнопкой «Ответить»!
+            if (state.turnIdx === 0) {
+              this.online.handledTurnKey = turnKey;
+              this.beginTurn(turn.player, turn.blockIdx);
+              this.updateOnlineActiveStatus('rapping');
+            } else {
+              this.renderOnlineTurnWaitScreen(state, true);
+              if (!document.getElementById('screenOnlineTurnWait').classList.contains('active')) {
+                this.showScreen('screenOnlineTurnWait');
+              }
+            }
+          } else {
+            this.renderOnlineTurnWaitScreen(state, false);
+            if (!document.getElementById('screenOnlineTurnWait').classList.contains('active')) {
+              this.showScreen('screenOnlineTurnWait');
+            }
+          }
+          return;
+        }
+
+        if (state.phase === 'judging') {
+          this.beat.stop();
+          this.showScreen('screenVerdict');
+          document.getElementById('verdictLoading').classList.remove('hidden');
+          document.getElementById('verdictBody').classList.add('hidden');
+          if (this.online.role === 'p1' && this.online.evaluatingMatchId !== state.matchId) {
+            this.online.evaluatingMatchId = state.matchId;
+            this.evaluateOnlineBattleAsHost(state);
+          }
+          return;
+        }
+
+        if (state.phase === 'verdict' && state.verdict) {
+          if (this.online.renderedVerdictMatchId !== state.matchId) {
+            this.online.renderedVerdictMatchId = state.matchId;
+            this.battle.lastVerdict = state.verdict;
+            this.saveToHistory(state.verdict);
+            this.showScreen('screenVerdict');
+            this.renderVerdict(state.verdict);
+          }
+        }
+      },
+
+      renderOnlineWaitScreen() {
+        const st = this.online.roomState;
+        if (!st) return;
+        document.getElementById('onlineRoomCodeDisplay').textContent = this.online.roomCode;
+        const trBadge = document.getElementById('onlineTransportBadge');
+        if (trBadge) {
+          trBadge.textContent = this.online.transport === 'cloud' ? '☁️ Облачная синхронизация' : '🌐 P2P WebRTC Live';
+          trBadge.className = 'badge ok';
+        }
+        document.getElementById('onlineUserIdInfo').textContent = `Ваш полный ID игрока: ${this.online.userId}`;
+
+        // Слоты игроков
+        document.getElementById('onlineSlotP1Name').textContent = st.p1Name || 'ИГРОК 1';
+        document.getElementById('onlineSlotP1Sub').textContent = this.online.role === 'p1' ? 'Это вы (Хост)' : 'Создатель комнаты';
+
+        const p2Slot = document.getElementById('onlineSlotP2');
+        const p2Name = document.getElementById('onlineSlotP2Name');
+        const p2Sub = document.getElementById('onlineSlotP2Sub');
+        const p2Badge = document.getElementById('onlineSlotP2Badge');
+        if (st.guestJoined && st.p2Name) {
+          p2Slot.classList.add('ready');
+          p2Name.textContent = st.p2Name;
+          p2Sub.textContent = this.online.role === 'p2' ? 'Это вы (Гость)' : 'Соперник подключён!';
+          p2Badge.textContent = 'ГОТОВ ✅';
+          p2Badge.className = 'badge ok';
+        } else {
+          p2Slot.classList.remove('ready');
+          p2Name.textContent = 'Ожидание соперника...';
+          p2Sub.textContent = 'Передайте код или ссылку другу';
+          p2Badge.textContent = 'ЖДЁМ...';
+          p2Badge.className = 'badge warn';
+        }
+
+        // Сводка настроек
+        const s = st.settings || {};
+        document.getElementById('onlineSettingsSummary').innerHTML = `
+          <div class="info-tile"><small>Блоки рифм</small><strong>${Math.floor((s.totalLines || 8) / 4)} блока (${s.totalLines || 8} стр.)</strong></div>
+          <div class="info-tile"><small>Бит и темп</small><strong>${this.escapeHtml((s.beatPreset || 'boombap').toUpperCase())} • ${s.bpm || 92} BPM</strong></div>
+          <div class="info-tile"><small>Рифмы</small><strong>${s.blindMode ? '🔒 Вслепую' : 'Открытые'}</strong></div>
+          <div class="info-tile"><small>Судья</small><strong>${s.harshJudge ? '🔥 Уличный 18+' : 'Стандарт'}</strong></div>
+        `;
+
+        const startBtn = document.getElementById('onlineStartMatchBtn');
+        const guestHint = document.getElementById('onlineGuestWaitHint');
+        if (this.online.role === 'p1') {
+          startBtn.classList.remove('hidden');
+          guestHint.classList.add('hidden');
+          startBtn.disabled = !st.guestJoined;
+          startBtn.textContent = st.guestJoined
+            ? '🔥 СТАРТ ОНЛАЙН-БАТТЛА →'
+            : '⏳ Ожидаем подключение соперника...';
+        } else {
+          startBtn.classList.add('hidden');
+          guestHint.classList.remove('hidden');
+        }
+        this.renderOnlineChats(false);
+      },
+
+      async startOnlineBattleAsHost(isRematch = false) {
+        if (!this.online.active || this.online.role !== 'p1' || !this.online.roomState) return;
+        if (!this.online.roomState.guestJoined) {
+          this.toast('Дождитесь подключения соперника!', 'warn');
+          return;
+        }
+        let st = this.online.roomState;
+        if (isRematch) {
+          await this.refreshRhymeSets(false);
+          st = this.buildFreshOnlineBattlePayload(this.online.roomCode, st.p1Name, st.p2Name);
+          st.p2Uid = this.online.roomState.p2Uid || '';
+          st.guestJoined = true;
+        }
+        st.phase = 'battle';
+        st.turnIdx = 0;
+        st.activeStatus = 'rapping';
+        st.verdict = null;
+        this.online.handledTurnKey = '';
+        this.online.renderedVerdictMatchId = 0;
+        this.online.evaluatingMatchId = 0;
+        await this.pushOnlineState(st);
+        this.applyOnlineRoomState(st);
+      },
+
+      startMyOnlineTurn() {
+        const st = this.online.roomState;
+        if (!st || st.phase !== 'battle') return;
+        const turn = st.turnSchedule[st.turnIdx];
+        if (!turn || turn.player !== this.online.role) return;
+        this.beat.stop();
+        const waitBeatBtn = document.getElementById('onlineWaitBeatBtn');
+        if (waitBeatBtn) waitBeatBtn.textContent = '▶ Послушать бит';
+        this.online.handledTurnKey = `${st.matchId}_${st.turnIdx}`;
+        this.beginTurn(turn.player, turn.blockIdx);
+        this.updateOnlineActiveStatus('rapping');
+      },
+
+      async submitOnlineBlock() {
+        const st = this.online.roomState;
+        if (!st) return;
+        const pk = this.battle.activeTurn;
+        const bIdx = this.battle.activeBlockIdx;
+        const start = bIdx * 4;
+        const blockTexts = (this.battle.capturedLines[pk] || []).slice(start, start + 4).map(l => l.text || '');
+
+        if (this.online.transport === 'peerjs' && this.online.role === 'p2') {
+          if (!this.online.conn || !this.online.conn.open) {
+            this.toast('Нет связи с хостом комнаты', 'err');
+            return;
+          }
+          this.online.conn.send({ type: 'submit_block', player: pk, blockIdx: bIdx, lines: blockTexts });
+          this.toast('Блок отправлен сопернику!', 'ok');
+          return;
+        }
+
+        // Хост или облачный клиент напрямую обновляют состояние комнаты
+        blockTexts.forEach((txt, i) => {
+          if (st.capturedLines[pk]?.[start + i]) st.capturedLines[pk][start + i].text = txt;
+        });
+        if (st.turnIdx + 1 < st.turnSchedule.length) {
+          st.turnIdx++;
+          st.activeStatus = 'reading_opponent';
+        } else {
+          st.phase = 'judging';
+          st.activeStatus = 'judging';
+        }
+        await this.pushOnlineState(st);
+        this.applyOnlineRoomState(st);
+      },
+
+      renderOnlineTurnWaitScreen(state, isMyReplyReady) {
+        const turn = state.turnSchedule[state.turnIdx];
+        const totalTurns = state.turnSchedule.length;
+        const totalBlocks = Math.max(1, state.p1Blocks.length);
+        const oppRole = this.online.role === 'p1' ? 'p2' : 'p1';
+        const oppName = oppRole === 'p1' ? state.p1Name : state.p2Name;
+
+        const banner = document.getElementById('onlineTurnBanner');
+        const pulse = document.getElementById('onlineTurnPulse');
+        const title = document.getElementById('onlineTurnTitle');
+        const sub = document.getElementById('onlineTurnSub');
+        const replyBtn = document.getElementById('onlineReplyStartBtn');
+
+        document.getElementById('onlineTurnRoomTag').textContent = `КОМНАТА ${this.online.roomCode}`;
+        document.getElementById('onlineTurnProgressTag').textContent = `ХОД ${state.turnIdx + 1}/${totalTurns} • БЛОК ${(turn?.blockIdx || 0) + 1}/${totalBlocks}`;
+
+        if (isMyReplyReady) {
+          banner.classList.add('your-turn');
+          pulse.textContent = '🔥';
+          title.textContent = `ТВОЙ ХОД! ${oppName} ДРОПНУЛ СВОЙ БЛОК`;
+          sub.textContent = 'Прочитай строчки соперника ниже, запомни за что его подцепить — и жми «Ответить»!';
+          replyBtn.classList.remove('hidden');
+          replyBtn.textContent = `🎤 ОТВЕТИТЬ СОПЕРНИКУ (Блок ${(turn?.blockIdx || 0) + 1}/${totalBlocks}) →`;
+        } else {
+          banner.classList.remove('your-turn');
+          pulse.textContent = state.activeStatus === 'reviewing' ? '📝' : '🎤';
+          title.textContent = state.activeStatus === 'reviewing'
+            ? `${oppName} ПРОВЕРЯЕТ ТЕКСТ БЛОКА...`
+            : `${oppName} ЧИТАЕТ БЛОК ${(turn?.blockIdx || 0) + 1}/${totalBlocks} ПОД БИТ...`;
+          sub.textContent = state.activeStatus === 'reviewing'
+            ? 'Оппонент закончил куплет и сейчас проверяет расшифровку. Скоро твой ход!'
+            : 'Ожидайте завершения блока оппонента — можете кинуть реакцию в чат!';
+          replyBtn.classList.add('hidden');
+        }
+
+        // Лента уже зачитанных блоков (от новых к старым)
+        const feedEl = document.getElementById('onlineBattleFeed');
+        const doneTurns = state.turnSchedule.slice(0, state.turnIdx);
+        if (!doneTurns.length) {
+          feedEl.innerHTML = '<div style="font-size:12.5px;color:#64748b;text-align:center;padding:24px;">Первый блок ещё в процессе...</div>';
+        } else {
+          feedEl.innerHTML = [...doneTurns].reverse().map((t, revIdx) => {
+            const pName = t.player === 'p1' ? state.p1Name : state.p2Name;
+            const lines = (state.capturedLines[t.player] || []).slice(t.blockIdx * 4, t.blockIdx * 4 + 4);
+            const th = BLOCK_THEMES[(lines[0]?.themeIdx || 0) % BLOCK_THEMES.length];
+            const isLatestOpp = revIdx === 0 && t.player === oppRole;
+            return `
+              <div class="feed-block-box ${isLatestOpp ? 'highlight-opp' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:10px;font-weight:800;color:${th.color};">
+                  <span>${this.escapeHtml(pName)} • БЛОК ${t.blockIdx + 1} ${isLatestOpp ? '⚡ НОВОЕ' : ''}</span>
+                  <span>${this.escapeHtml(lines[0]?.blockLabel || '')}</span>
+                </div>
+                ${lines.map((ln, idx) => `
+                  <div class="feed-line-item">
+                    <span><strong style="color:var(--text-dim);font-family:var(--font-mono);font-size:11px;">${idx + 1}.</strong> ${this.escapeHtml(ln.text || '(пропуск)')}</span>
+                    <span class="rhyme-mini-pill" style="background:${th.grad};flex-shrink:0;">${this.escapeHtml(ln.rhymeWord)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          }).join('');
+        }
+        this.renderOnlineChats(false);
+      },
+
+      toggleOnlineWaitBeat() {
+        const btn = document.getElementById('onlineWaitBeatBtn');
+        if (this.beat.isPlaying) {
+          this.beat.stop();
+          if (btn) btn.textContent = '▶ Послушать бит';
+        } else {
+          this.beat.start(true);
+          if (btn) btn.textContent = '■ Стоп бит';
+        }
+      },
+
+      async evaluateOnlineBattleAsHost(state) {
+        let verdict = null;
+        if (!this.ai.demoMode && this.ai.apiKey.trim()) {
+          try {
+            verdict = await this.evaluateWithAi();
+          } catch (err) {
+            this.toast(`ИИ-судья недоступен (${err.message}) — включён локальный судья`, 'warn');
+          }
+        }
+        if (!verdict) verdict = this.heuristicJudge();
+        state.verdict = verdict;
+        state.phase = 'verdict';
+        state.activeStatus = 'verdict';
+        await this.pushOnlineState(state);
+        this.applyOnlineRoomState(state);
+      },
+
+      async sendOnlineChat(inputId) {
+        const inp = document.getElementById(inputId);
+        const text = (inp?.value || '').trim();
+        if (!text || !this.online.active) return;
+        inp.value = '';
+        await this.pushOnlineChatEntry(text);
+      },
+
+      async sendOnlineReaction(text) {
+        if (!this.online.active) return;
+        await this.pushOnlineChatEntry(text);
+      },
+
+      async pushOnlineChatEntry(text) {
+        const myName = this.online.role === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
+        const entry = {
+          ts: Date.now(),
+          role: this.online.role,
+          name: myName,
+          text: String(text).slice(0, 120)
+        };
+        const arr = this.online.role === 'p1' ? this.online.hostChat : this.online.guestChat;
+        arr.push(entry);
+        if (arr.length > 30) arr.shift();
+
+        if (this.online.transport === 'cloud') {
+          await window.__cryoCloud.pushChat(this.online.roomCode, this.online.role, arr);
+        } else if (this.online.transport === 'peerjs' && this.online.conn?.open) {
+          this.online.conn.send({ type: 'chat', role: this.online.role, entry });
+        }
+        this.renderOnlineChats(false);
+      },
+
+      renderOnlineChats(notifyIncoming = false) {
+        const merged = [...this.online.hostChat, ...this.online.guestChat].sort((a, b) => a.ts - b.ts);
+        const latest = merged[merged.length - 1];
+        if (notifyIncoming && latest && latest.ts > this.online.lastChatTs) {
+          this.online.lastChatTs = latest.ts;
+          if (latest.role !== this.online.role) {
+            const onArenaOrReview =
+              document.getElementById('screenArena').classList.contains('active') ||
+              document.getElementById('screenReview').classList.contains('active');
+            if (onArenaOrReview) {
+              this.toast(`💬 ${latest.name}: ${latest.text}`, 'info');
+            }
+          }
+        } else if (latest && latest.ts > this.online.lastChatTs) {
+          this.online.lastChatTs = latest.ts;
+        }
+
+        const html = merged.length
+          ? merged.map(m => `
+              <div class="chat-msg ${m.role === this.online.role ? 'mine' : ''}">
+                <div class="chat-msg-head">
+                  <strong style="color:${m.role === 'p1' ? 'var(--cryo-soft)' : 'var(--coral)'};">${this.escapeHtml(m.name)}</strong>
+                  <span>${new Date(m.ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+                </div>
+                <div>${this.escapeHtml(m.text)}</div>
+              </div>
+            `).join('')
+          : '<div style="font-size:11.5px;color:#64748b;">Чат пуст — киньте реакцию или сообщение сопернику!</div>';
+
+        ['onlineLobbyChatLog', 'onlineBattleChatLog'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.innerHTML = html;
+          el.scrollTop = el.scrollHeight;
+        });
+      },
+
+      copyRoomCode() {
+        this.copyText(this.online.roomCode, `Код комнаты ${this.online.roomCode} скопирован!`);
+      },
+
+      copyRoomLink() {
+        const base = window.location.href.split('?')[0];
+        const link = `${base}?room=${encodeURIComponent(this.online.roomCode)}`;
+        this.copyText(link, 'Ссылка-приглашение скопирована!');
+      },
+
+      async leaveOnlineRoom(returnToSetup = true) {
+        if (this.online.active) {
+          try {
+            if (this.online.transport === 'cloud' && this.online.roomState) {
+              this.online.roomState.abortedBy = this.online.role;
+              await window.__cryoCloud.pushState(this.online.roomCode, this.online.roomState);
+            } else if (this.online.transport === 'peerjs' && this.online.conn?.open) {
+              this.online.conn.send({ type: 'leave' });
+            }
+          } catch (e) {}
+        }
+        if (this.online.unsub) { try { this.online.unsub(); } catch (e) {} this.online.unsub = null; }
+        if (this.online.conn) { try { this.online.conn.close(); } catch (e) {} this.online.conn = null; }
+        if (this.online.peer) { try { this.online.peer.destroy(); } catch (e) {} this.online.peer = null; }
+
+        this.online.active = false;
+        this.online.connected = false;
+        this.online.roomState = null;
+        this.online.role = null;
+        this.online.roomCode = '';
+        this.online.handledTurnKey = '';
+        this.beat.stop();
+        this.stopArenaLoop();
+        this.stopBattleMic();
+
+        if (returnToSetup) {
+          this.showScreen('screenSetup');
+          this.toast('Вы вышли из онлайн-комнаты', 'info');
+        }
       },
 
       // -----------------------------------------------------------------------
@@ -3575,14 +4897,41 @@ ${p2Lines}
         return raw.replace(/^models\//i, '');
       },
 
+      persistApiSettings() {
+        try {
+          localStorage.setItem('cryo_api_settings', JSON.stringify(this.ai));
+        } catch (e) {}
+      },
+
+      getProviderModelList(provider = this.ai.provider) {
+        const cached = this.ai.cachedModels?.[provider];
+        if (Array.isArray(cached) && cached.length) return [...cached];
+        return [...(POPULAR_MODELS[provider] || [])];
+      },
+
       loadApiSettings() {
         try {
           const saved = JSON.parse(localStorage.getItem('cryo_api_settings') || '{}');
           if (typeof saved.demoMode === 'boolean') this.ai.demoMode = saved.demoMode;
-          if (saved.provider) this.ai.provider = saved.provider;
+          if (saved.provider === 'gemini' || saved.provider === 'openai') this.ai.provider = saved.provider;
           if (typeof saved.apiKey === 'string') this.ai.apiKey = saved.apiKey;
-          if (saved.model) this.ai.model = saved.model;
+          if (typeof saved.model === 'string' && saved.model.trim()) this.ai.model = saved.model.trim();
           if (typeof saved.customModel === 'string') this.ai.customModel = saved.customModel;
+          if (saved.cachedModels && typeof saved.cachedModels === 'object') {
+            this.ai.cachedModels = {
+              gemini: Array.isArray(saved.cachedModels.gemini) ? saved.cachedModels.gemini : [],
+              openai: Array.isArray(saved.cachedModels.openai) ? saved.cachedModels.openai : []
+            };
+          }
+          if (saved.modelByProvider && typeof saved.modelByProvider === 'object') {
+            this.ai.modelByProvider = {
+              gemini: saved.modelByProvider.gemini || this.ai.modelByProvider.gemini,
+              openai: saved.modelByProvider.openai || this.ai.modelByProvider.openai
+            };
+          }
+          if (this.ai.model) {
+            this.ai.modelByProvider[this.ai.provider] = this.ai.model;
+          }
         } catch (e) {}
       },
 
@@ -3596,22 +4945,60 @@ ${p2Lines}
       },
 
       setApiProvider(p) {
+        if (this.ai.model) {
+          this.ai.modelByProvider[this.ai.provider] = this.ai.model;
+        }
         this.ai.provider = p;
         document.getElementById('provGeminiBtn').classList.toggle('active', p === 'gemini');
         document.getElementById('provOpenaiBtn').classList.toggle('active', p === 'openai');
-        if (!POPULAR_MODELS[p].includes(this.ai.model)) {
-          this.ai.model = POPULAR_MODELS[p][0];
-        }
+        const list = this.getProviderModelList(p);
+        const savedForProv = this.ai.modelByProvider?.[p];
+        this.ai.model = (savedForProv && savedForProv.trim()) ? savedForProv.trim() : (list[0] || '');
         this.renderModelSelect();
+      },
+
+      onModelSelectChange(val) {
+        const clean = (val || '').trim();
+        if (!clean) return;
+        this.ai.model = clean;
+        this.ai.modelByProvider[this.ai.provider] = clean;
+        this.persistApiSettings();
+        this.updateAiBadge();
       },
 
       renderModelSelect(extraList = null) {
         const sel = document.getElementById('apiModelSelect');
+        const hint = document.getElementById('apiModelSourceHint');
         if (!sel) return;
-        const list = extraList && extraList.length ? extraList : (POPULAR_MODELS[this.ai.provider] || []);
+
+        const cached = this.ai.cachedModels?.[this.ai.provider] || [];
+        const hasLoadedFromApi = (extraList && extraList.length > 0) || cached.length > 0;
+        let list = (extraList && extraList.length)
+          ? [...extraList]
+          : this.getProviderModelList(this.ai.provider);
+
+        // Сохраняем выбранную пользователем модель, даже если её нет в дефолтном списке
+        const current = (this.ai.model || '').trim();
+        if (current && !list.includes(current) && !extraList) {
+          list = [current, ...list];
+        }
+
         sel.innerHTML = list.map(m => `<option value="${this.escapeHtml(m)}">${this.escapeHtml(m)}</option>`).join('');
-        if (list.includes(this.ai.model)) sel.value = this.ai.model;
-        else if (list.length) { this.ai.model = list[0]; sel.value = list[0]; }
+
+        if (current && list.includes(current)) {
+          sel.value = current;
+        } else if (list.length) {
+          this.ai.model = list[0];
+          this.ai.modelByProvider[this.ai.provider] = list[0];
+          sel.value = list[0];
+        }
+
+        if (hint) {
+          hint.textContent = hasLoadedFromApi
+            ? `✓ Загружено с API: ${list.length} моделей (сохранено)`
+            : 'Стандартный список — нажмите «↻ Загрузить модели» для актуальных моделей ключа';
+          hint.style.color = hasLoadedFromApi ? 'var(--ok)' : 'var(--text-dim)';
+        }
       },
 
       toggleKeyEye() {
@@ -3622,19 +5009,24 @@ ${p2Lines}
       clearApiKey() {
         document.getElementById('apiKeyInput').value = '';
         this.ai.apiKey = '';
-        this.toast('Ключ очищен (нажмите «Сохранить»)', 'info');
+        this.ai.cachedModels[this.ai.provider] = [];
+        this.persistApiSettings();
+        this.renderModelSelect();
+        this.toast('Ключ и кэш моделей очищены (нажмите «Сохранить»)', 'info');
       },
 
       saveApiSettings() {
         this.ai.demoMode = document.getElementById('apiDemoCheck').checked;
         this.ai.apiKey = (document.getElementById('apiKeyInput').value || '').trim();
-        this.ai.model = document.getElementById('apiModelSelect').value || POPULAR_MODELS[this.ai.provider][0];
+        const fallbackList = this.getProviderModelList(this.ai.provider);
+        this.ai.model = (document.getElementById('apiModelSelect').value || this.ai.model || fallbackList[0] || '').trim();
+        this.ai.modelByProvider[this.ai.provider] = this.ai.model;
         this.ai.customModel = (document.getElementById('apiCustomModel').value || '').trim();
         if (!this.ai.demoMode && !this.ai.apiKey) {
           this.ai.demoMode = true;
           this.toast('Ключ пустой — оставлен Демо-режим', 'warn');
         }
-        localStorage.setItem('cryo_api_settings', JSON.stringify(this.ai));
+        this.persistApiSettings();
         this.updateAiBadge();
         this.updateArenaSttBadge();
         this.closeModal('apiModal');
@@ -3664,13 +5056,13 @@ ${p2Lines}
         try {
           let ids = [];
           if (this.ai.provider === 'gemini') {
-            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(key)}`);
             const j = await r.json();
             if (!r.ok) throw new Error(j.error?.message || `HTTP ${r.status}`);
             ids = (j.models || [])
               .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
               .map(m => String(m.name || '').replace(/^models\//, ''))
-              .filter(Boolean);
+              .filter(id => id && !/embedding|imagen|veo|aqa/i.test(id));
           } else {
             const r = await fetch('https://api.openai.com/v1/models', {
               headers: { Authorization: `Bearer ${key}` }
@@ -3683,8 +5075,24 @@ ${p2Lines}
               .sort();
           }
           if (!ids.length) throw new Error('Список моделей пуст');
+
+          // Сохраняем загруженный список и ключ, чтобы список не сбрасывался
+          this.ai.apiKey = key;
+          this.ai.cachedModels[this.ai.provider] = ids;
+
+          // Оставляем текущую модель, только если она реально есть среди поддерживаемых; иначе выбираем доступную
+          if (!ids.includes(this.ai.model)) {
+            const preferred = this.ai.provider === 'gemini'
+              ? (ids.find(id => /^gemini-.*flash/i.test(id) && !/2\.5-flash/i.test(id)) || ids.find(id => /flash/i.test(id)) || ids[0])
+              : (ids.find(id => id === 'gpt-4o-mini') || ids[0]);
+            this.ai.model = preferred;
+            this.ai.modelByProvider[this.ai.provider] = preferred;
+          }
+
+          this.persistApiSettings();
           this.renderModelSelect(ids);
-          this.toast(`Загружено моделей: ${ids.length}`, 'ok');
+          this.updateAiBadge();
+          this.toast(`Загружено и сохранено моделей: ${ids.length}`, 'ok');
         } catch (err) {
           this.toast(`Не удалось загрузить модели: ${err.message}`, 'err');
         }
@@ -3814,9 +5222,10 @@ ${p2Lines}
       openModelCheckFromApi() {
         this.ai.demoMode = document.getElementById('apiDemoCheck').checked;
         this.ai.apiKey = (document.getElementById('apiKeyInput').value || '').trim();
-        this.ai.model = document.getElementById('apiModelSelect').value || this.ai.model;
+        this.ai.model = (document.getElementById('apiModelSelect').value || this.ai.model || '').trim();
+        this.ai.modelByProvider[this.ai.provider] = this.ai.model;
         this.ai.customModel = (document.getElementById('apiCustomModel').value || '').trim();
-        localStorage.setItem('cryo_api_settings', JSON.stringify(this.ai));
+        this.persistApiSettings();
         this.updateAiBadge();
         this.closeModal('apiModal');
         this.openModelCheckModal();
@@ -3962,7 +5371,7 @@ ${p2Lines}
 
       copyDiagReport() {
         const txt = this.diag.reportText || document.getElementById('diagRawLog').textContent;
-        navigator.clipboard?.writeText(txt).then(() => this.toast('Отчёт скопирован (без ключа)', 'ok')).catch(() => {});
+        this.copyText(txt, 'Отчёт скопирован (без ключа)');
       },
 
       // -----------------------------------------------------------------------
@@ -4375,7 +5784,7 @@ ${p2Lines}
       copySpeechTest() {
         const txt = this.testSrLines.join('\n');
         if (!txt) return;
-        navigator.clipboard?.writeText(txt).then(() => this.toast('Текст скопирован', 'ok')).catch(() => {});
+        this.copyText(txt, 'Текст скопирован');
       },
 
       cleanupMicModalResources() {
@@ -4605,7 +6014,7 @@ ${p2Lines}
 
         if (eng === 'api' && !this.ai.demoMode && this.ai.apiKey.trim()) {
           if (this.ai.provider === 'gemini') {
-            const model = (this.micPrefs.geminiSttModel || this.getActiveModelId() || 'gemini-2.5-flash').replace(/^models\//i, '');
+            const model = (this.micPrefs.geminiSttModel || this.getActiveModelId() || 'gemini-2.0-flash').replace(/^models\//i, '');
             const hint = rhymeWords.length ? ` Ожидаемые рифмованные слова в конце строчек: ${rhymeWords.join(', ')}.` : '';
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(this.ai.apiKey.trim())}`;
             const body = {
