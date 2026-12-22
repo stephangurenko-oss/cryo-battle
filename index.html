@@ -596,7 +596,33 @@
     .bonus-chip.base { border-color: rgba(148, 163, 184, 0.35); background: rgba(30, 41, 59, 0.65); color: #cbd5e1; }
     .bonus-chip.flow { border-color: rgba(167, 139, 250, 0.48); background: rgba(167, 139, 250, 0.14); color: #ddd6fe; }
     .bonus-chip.flip { border-color: rgba(56, 189, 248, 0.52); background: rgba(56, 189, 248, 0.14); color: #bae6fd; }
+    .bonus-chip.quote { border-color: rgba(52, 211, 153, 0.58); background: rgba(52, 211, 153, 0.16); color: #a7f3d0; }
+    .bonus-chip.indirect { border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.15); color: #bae6fd; }
     .bonus-chip.penalty { border-color: rgba(255, 107, 107, 0.48); background: rgba(255, 107, 107, 0.12); color: #fecaca; }
+    .harshness-box {
+      padding: 10px 11px; border-radius: 12px;
+      background: rgba(9, 13, 24, 0.84); border: 1px solid #243152;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .harshness-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim);
+    }
+    .harshness-ends {
+      display: flex; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 9px; color: #64748b;
+    }
+    .harshness-desc {
+      font-size: 11px; line-height: 1.35; color: #cbd5e1;
+    }
+    .verdict-rejudge-bar {
+      padding: 11px 14px; border-radius: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(9, 13, 24, 0.88); border: 1px solid #243152;
+    }
+    .verdict-rejudge-slider-wrap {
+      flex: 1; min-width: 210px; display: flex; flex-direction: column; gap: 4px;
+    }
     .bonus-note-line {
       margin-top: 4px; font-size: 11px; color: #93c5fd; line-height: 1.35;
     }
@@ -1173,6 +1199,23 @@
             <input id="harshJudgeToggle" type="checkbox" checked onchange="app.onHarshToggle(this.checked)" />
           </label>
 
+          <div class="harshness-box">
+            <div class="harshness-head">
+              <span>⚖️ Жёсткость оценок судьи</span>
+              <span id="judgeHarshnessBadge" class="badge cryo">35% • Сбалансированный</span>
+            </div>
+            <input id="judgeHarshnessSlider" type="range" min="0" max="100" step="5" value="35"
+              oninput="app.setJudgeHarshness(this.value, true)" />
+            <div class="harshness-ends">
+              <span>0% Лояльный (много «-»)</span>
+              <span>50%</span>
+              <span>100% Беспощадный</span>
+            </div>
+            <div id="judgeHarshnessDesc" class="harshness-desc">
+              Хорошие строки с рифмой уверенно уходят в холод (-20°C..-65°C), слабые и пустые — в плюс.
+            </div>
+          </div>
+
           <button class="btn" onclick="app.refreshRhymeSets(true)" id="newRhymesBtn" style="margin-top:auto;">
             ↻ Перемешать скрытые рифмы
           </button>
@@ -1506,6 +1549,20 @@
           </section>
 
           <div id="verdictPlayersGrid" class="players-verdict-grid"></div>
+
+          <section id="verdictRejudgeBar" class="panel verdict-rejudge-bar">
+            <div class="verdict-rejudge-slider-wrap">
+              <div class="harshness-head">
+                <span>⚖️ Жёсткость судьи (для переоценки)</span>
+                <span id="verdictHarshnessBadge" class="badge cryo">35% • Сбалансированный</span>
+              </div>
+              <input id="verdictHarshnessSlider" type="range" min="0" max="100" step="5" value="35"
+                oninput="app.setJudgeHarshness(this.value, true)" />
+            </div>
+            <button id="verdictRejudgeBtn" class="btn btn-sm btn-cryo" onclick="app.retryAiEvaluation()">
+              ↻ Переоценить с этой жёсткостью
+            </button>
+          </section>
         </div>
 
         <!-- Панель управления поочерёдным выводом реплик -->
@@ -2654,7 +2711,8 @@
         leadInRows: 1,
         sharedRhymes: false,
         blindMode: true,
-        harshJudge: true
+        harshJudge: true,
+        judgeHarshness: 35
       },
       battle: {
         p1Blocks: [], p2Blocks: [],
@@ -2716,6 +2774,7 @@
       init() {
         this.loadApiSettings();
         this.loadMicPrefs();
+        this.loadJudgeHarshness();
         this.renderModelSelect();
         this.updateAiBadge();
         this.updateDiagHeaderDot();
@@ -2967,6 +3026,105 @@
       onHarshToggle(checked) {
         this.cfg.harshJudge = !!checked;
         this.refreshRhymeSets(false);
+      },
+
+      loadJudgeHarshness() {
+        try {
+          const raw = localStorage.getItem('cryo_judge_harshness');
+          if (raw !== null && raw !== '' && Number.isFinite(Number(raw))) {
+            this.cfg.judgeHarshness = Math.max(0, Math.min(100, Math.round(Number(raw))));
+          }
+        } catch (e) {}
+        this.setJudgeHarshness(this.cfg.judgeHarshness, false);
+      },
+
+      getHarshnessMeta(val = this.cfg.judgeHarshness) {
+        const v = Math.max(0, Math.min(100, Math.round(Number(val) ?? 35)));
+        const heuristicOffset = Math.round(((v - 50) / 50) * 26); // 0 -> -26°C (щедрее), 35 -> -8°C, 50 -> 0°C, 100 -> +26°C (жёстче)
+        if (v < 25) {
+          return {
+            value: v,
+            label: 'Лояльный',
+            badgeCls: 'ok',
+            heuristicOffset,
+            accent: '#34d399',
+            desc: 'Щедрый судья: даже ровные фристайл-строки с рифмой легко уходят в -25°C..-60°C, а крутые — в -80°C..-95°C.',
+            rubricText: `- -92..-70: очень сильный панч, яркий образ или хлёсткая добивка + рифма.
+   - -69..-40: хорошая уверенная баттл-строка со смыслом и удачной рифмой.
+   - -39..-15: нормальная рабочая фристайл-строка (смело ставь МИНУС, если есть смысл и рифма!).
+   - -14..+15: проходная, чуть натянутая или скучноватая строка.
+   - +16..+55: слабая строка мимо рифмы или почти без смысла.
+   - +56..+95: полный пропуск, набор звуков или откровенный бред.`
+          };
+        }
+        if (v < 50) {
+          return {
+            value: v,
+            label: 'Сбалансированный',
+            badgeCls: 'cryo',
+            heuristicOffset,
+            accent: '#38bdf8',
+            desc: 'Хорошие строки с рифмой уверенно уходят в холод (-20°C..-65°C), проходные — около нуля, пустые — в плюс.',
+            rubricText: `- -90..-65: яркий панч, сильный образ, двойной смысл или очень точный укус + хорошая рифма.
+   - -64..-32: крепкая, живая, остроумная строка со смыслом и нормальной рифмой.
+   - -31..-8: обычная достойная фристайл-строка (НЕ бойся ставить минусовые значения за рабочие строки!).
+   - -7..+15: средняя / слегка клишированная или чуть неровная строка.
+   - +16..+48: слабо — вода ради рифмы, натяжка или корявый смысл.
+   - +49..+95: бессмыслица, пустой пропуск или полный мусор.`
+          };
+        }
+        if (v < 75) {
+          return {
+            value: v,
+            label: 'Строгий MC',
+            badgeCls: 'warn',
+            heuristicOffset,
+            accent: '#fbbf24',
+            desc: 'Нужен реальный образ и смысл, чтобы пробить -25°C; средние строки держатся возле -5°C..+18°C.',
+            rubricText: `- -90..-65: редкая бомба — свежий запоминающийся панч/двойной смысл + точная естественная рифма.
+   - -64..-30: сильная, цепкая строка с хорошим образом или остроумием.
+   - -29..+12: нормальная средняя строка без вау-эффекта.
+   - +13..+45: слабо — клише, корявая натяжка ради рифмы, плоская формулировка.
+   - +46..+95: вода ради рифмы, бессмыслица или пропуск.`
+          };
+        }
+        return {
+          value: v,
+          label: 'Беспощадный',
+          badgeCls: 'err',
+          heuristicOffset,
+          accent: '#ff6b6b',
+          desc: 'Хардкорный критик: минус дают только за действительно крутые панчи; клише и вода улетают в +40°C..+95°C.',
+          rubricText: `- -88..-60: выдающийся уровень, топовый баттловый панч + безупречная рифма.
+   - -59..-20: реально сильная строка с оригинальным образом и острым смыслом.
+   - -19..+22: даже неплохая обычная строка без свежего панча (ставишь около нуля или лёгкий плюс).
+   - +23..+60: любые клише, слабые шутки, натянутые рифмы.
+   - +61..+95: вода, бессмыслица, пропуск или дешёвый мусор.`
+        };
+      },
+
+      setJudgeHarshness(val, save = true) {
+        const meta = this.getHarshnessMeta(val);
+        this.cfg.judgeHarshness = meta.value;
+        if (save) {
+          try { localStorage.setItem('cryo_judge_harshness', String(meta.value)); } catch (e) {}
+        }
+        ['judgeHarshnessSlider', 'verdictHarshnessSlider'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.value = String(meta.value);
+            el.style.accentColor = meta.accent;
+          }
+        });
+        ['judgeHarshnessBadge', 'verdictHarshnessBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = `${meta.value}% • ${meta.label}`;
+            el.className = `badge ${meta.badgeCls}`;
+          }
+        });
+        const desc = document.getElementById('judgeHarshnessDesc');
+        if (desc) desc.textContent = meta.desc;
       },
 
       onBeatChange() {
@@ -4219,6 +4377,7 @@ ${oppCtx}
       scoreSingleLineHeuristic(lineObj, harsh) {
         const raw = (lineObj?.text || '').trim();
         const target = String(lineObj?.rhymeWord || '');
+        const hm = this.getHarshnessMeta();
         if (!raw) {
           return {
             baseTemp: 95,
@@ -4229,8 +4388,8 @@ ${oppCtx}
         }
 
         const fillerLex = /^(ну|типа|короче|типо|эээ|ааа|просто|вот|как|бы|значит|ладно|это|что|для|под|над|при|без|про|или)$/i;
-        // Расширенный словарь сильных баттловых, уличных и образных слов (чтобы атмосферные строки бота тоже ценились честно)
-        const imageryLex = /(разъеб|обосс|слил|позор|слаб|клоун|мусор|лёд|лед|мороз|крио|нокаут|уничт|размаж|сдох|заткн|вынес|панч|флоу|бит|удар|страх|дрож|вода|херн|чушь|базар|сцен|микро|ноль|дно|труп|обтек|прочь|враг|бой|сталь|огонь|уйди|молч|ржёт|ржет|стыд|картон|закап|карьер|могил|пепел|призрак|пропаст|тишин|легенд|кровь|кост|прах|клинок|шрам|взрыв|гроб|шторм|раздав|всухую|дерзк|гнил|урод|морда|школьн|кружок|жалк|пресн|туп|дичь|сожр|утоп|разорв|приговор|подвал|бездна|тень)/gi;
+        // Расширенный словарь сильных баттловых, уличных и образных слов (чтобы атмосферные строки обоих участников ценились честно)
+        const imageryLex = /(разъеб|обосс|слил|позор|слаб|клоун|мусор|лёд|лед|мороз|крио|нокаут|уничт|размаж|сдох|заткн|вынес|панч|флоу|бит|удар|страх|дрож|вода|херн|чушь|базар|сцен|микро|ноль|дно|труп|обтек|прочь|враг|бой|сталь|огонь|уйди|молч|ржёт|ржет|стыд|картон|закап|карьер|могил|пепел|призрак|пропаст|тишин|легенд|кровь|кост|прах|клинок|шрам|взрыв|гроб|шторм|раздав|всухую|дерзк|гнил|урод|морда|школьн|кружок|жалк|пресн|туп|дичь|сожр|утоп|разорв|приговор|подвал|бездна|тень|огонь|пожар|снаряд|патрон|клинок)/gi;
 
         const words = raw.split(/\s+/).filter(Boolean);
         const cleanedWords = words.map(w => w.toLowerCase().replace(/[^а-яa-zё-]/gi, '').replace(/ё/g, 'е')).filter(Boolean);
@@ -4248,7 +4407,6 @@ ${oppCtx}
         const rhymeScore = exactRhyme ? 90 : (nearRhyme ? 62 : 20);
 
         // Оценка смысла, образности и плотности без знания автора (70% веса в базе)
-        // Нейтральная средняя строка стартует рядом с 0°C, а не с крайностей ±65°C
         let craftScore = 26;
         if (meaningful.length >= 5) craftScore += 18;
         else if (meaningful.length >= 3) craftScore += 10;
@@ -4264,7 +4422,7 @@ ${oppCtx}
         const uniqueHits = new Set((raw.match(imageryLex) || []).map(x => x.toLowerCase().slice(0, 4))).size;
         craftScore += Math.min(28, uniqueHits * 8);
 
-        if (/[!?—–«»]/.test(raw)) craftScore += 4;
+        if (/[!?—–«»"]/.test(raw)) craftScore += 4;
         if (words.length >= 16) craftScore -= 10;
 
         const isNonsense = meaningful.length < 3 || (uniqueMeaningful < 3 && words.length > 3);
@@ -4272,7 +4430,8 @@ ${oppCtx}
 
         craftScore = Math.max(0, Math.min(100, Math.round(craftScore)));
         const weighted = craftScore * 0.72 + rhymeScore * 0.28;
-        const baseTemp = Math.max(-88, Math.min(92, Math.round(100 - weighted * 2)));
+        // Учитываем выбранную пользователем «жёсткость» судьи
+        const baseTemp = Math.max(-92, Math.min(92, Math.round(100 - weighted * 2 + hm.heuristicOffset)));
 
         let note = '';
         if (isNonsense && exactRhyme) {
@@ -4300,18 +4459,345 @@ ${oppCtx}
         return { baseTemp, rhymeScore, craftScore, note };
       },
 
+      normalizeCiteText(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/ё/g, 'е')
+          .replace(/[^а-яa-z0-9\s-]/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      },
+
+      stemRuWord(word) {
+        let w = String(word || '').toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9]/g, '');
+        if (w.length <= 3) return w;
+        if (w.length >= 5 && /(ся|сь)$/.test(w)) w = w.slice(0, -2);
+        // Беглая гласная в существительных: кружок -> кружк, конец -> конц, кусок -> куск
+        if (w.length >= 5 && /(ок|ек|ец)$/.test(w)) {
+          const fug = w.slice(0, -2) + w.slice(-1);
+          if (fug.length >= 4) return fug;
+        }
+        const suffixes = [
+          'иями', 'ями', 'ами', 'ого', 'его', 'ому', 'ему', 'ыми', 'ими',
+          'ать', 'ять', 'ить', 'еть', 'ешь', 'ишь', 'ете', 'ите', 'уют', 'ают', 'яют',
+          'иев', 'оев', 'ева', 'ова', 'ую', 'юю', 'ая', 'яя', 'ое', 'ее', 'ые', 'ие',
+          'ой', 'ей', 'ый', 'ий', 'ов', 'ев', 'ом', 'ем', 'ах', 'ях', 'ам', 'ям',
+          'ил', 'ал', 'ял', 'ел', 'ла', 'ло', 'ли', 'ут', 'ют', 'ат', 'ят', 'ет', 'ит', 'им', 'ти', 'ть',
+          'а', 'я', 'о', 'е', 'у', 'ю', 'ы', 'и', 'ь', 'й'
+        ];
+        for (const suf of suffixes) {
+          if (w.endsWith(suf) && w.length - suf.length >= 3) {
+            return w.slice(0, -suf.length);
+          }
+        }
+        return w;
+      },
+
+      stemsMatch(a, b) {
+        if (!a || !b) return false;
+        if (a === b) return true;
+        const minLen = Math.min(a.length, b.length);
+        const maxLen = Math.max(a.length, b.length);
+        if (minLen >= 5 && maxLen - minLen <= 2) {
+          let common = 0;
+          while (common < minLen && a[common] === b[common]) common++;
+          if (common >= Math.max(5, minLen - 1)) return true;
+        }
+        if (minLen === 4 && maxLen <= 6 && (a.startsWith(b) || b.startsWith(a))) return true;
+        return false;
+      },
+
+      getCitationLexicons() {
+        if (this._citeLexicons) return this._citeLexicons;
+        // Служебные слова и местоимения (не считаются отсылкой сами по себе)
+        const stopWords = new Set([
+          'я','ты','мы','вы','он','она','оно','они','мой','моя','мое','мои','моего','моей','моим','моих',
+          'твой','твоя','твое','твои','твоего','твоей','твоим','твоих','свой','своя','свое','свои','своего','своей','своим','своих',
+          'наш','наша','наше','наши','ваш','ваша','ваше','ваши','его','ее','их','себя','себе','собой',
+          'меня','мне','мной','тебя','тебе','тобой','него','нему','ним','ней','них',
+          'кто','что','чего','чему','чем','кого','кому','кем','где','куда','откуда','когда','почему','зачем','как',
+          'какой','какая','какое','какие','такой','такая','такое','такие','этот','эта','это','эти','этого','этой','этим','этих',
+          'тот','та','то','те','того','той','тем','тех','весь','вся','все','всего','всей','всем','всех',
+          'один','одна','одно','одни','сам','сама','само','сами','самый','самая','самое','самые',
+          'который','которая','которое','которые','не','ни','но','да','нет','или','либо','если','чтоб','чтобы',
+          'пока','хотя','ведь','уже','еще','даже','очень','только','просто','прямо','вообще','всегда','никогда',
+          'никто','ничего','нигде','быть','был','была','было','были','будет','будут','есть','буду','будешь','будем',
+          'на','за','по','от','до','из','под','над','при','про','без','для','через','после','перед','между','кроме','около','возле',
+          'так','тут','здесь','там','тоже','также','опять','снова','сразу','потом','теперь','сейчас','лишь','почти','совсем',
+          'конечно','короче','типа','типо','мол','вроде','будто','похоже','надо','нужно','можно','могу','можешь','может','можем','могут',
+          'хочу','хочешь','хочет','знаю','знаешь','знает','вижу','видишь','видит','давай','факт','факту','бы','же','ли','ж','ну','а','и','в','к','с','у','о'
+        ]);
+        // Общая баттловая лексика (чтобы «сходство по стилю / агрессии» НЕ засчитывалось как отсылка!)
+        const genericBattleStems = new Set([
+          'баттл','батл','рифм','панч','флоу','микр','микроф','строч','строк','текст','куплет','бит','рэп','реп','хипхоп',
+          'сцен','арен','уров','уровен','уровн','выход','вышел','выйд','чита','зачит','прочит','слаб','сильн','крут','жестк','мощн',
+          'хорош','плох','хуж','лучш','позор','слив','слил','слива','клоун','мусор','туп','вод','базар','голос','трек','минус',
+          'такт','ритм','удар','наезд','ответ','раунд','блок','побед','проигр','игрок','оппон','соперн','против','вынес','разнес',
+          'порв','уничтож','разъеб','разьеб','обосс','говор','сказ','сказа','пиш','напис','дума','думал','поним','смотр','стои','стоя',
+          'сид','леж','человек','люд','врем','дел','мест','раз','вещ','фигн','херн','дерьм','говн','дичь','чепух','чуш','ерунд',
+          'полн','втор','перв','нача','конц','конец','назад','вперед','рядом','дальш','больш','меньш','хват','готов','пойд','пош',
+          'подач','стил','вайб','слов','скаж','вякн','крич','орешь','несеш','втира','хотел','пыта'
+        ]);
+        this._citeLexicons = { stopWords, genericBattleStems };
+        return this._citeLexicons;
+      },
+
+      tokenizeForCite(text) {
+        const { stopWords, genericBattleStems } = this.getCitationLexicons();
+        const rawStr = String(text || '');
+        const tokens = [];
+        const re = /[а-яa-zё0-9]+/gi;
+        let m;
+        while ((m = re.exec(rawStr)) !== null) {
+          const orig = m[0];
+          const norm = orig.toLowerCase().replace(/ё/g, 'е');
+          const stem = this.stemRuWord(norm);
+          const isStop = stopWords.has(norm);
+          const isGeneric = isStop || genericBattleStems.has(stem) || genericBattleStems.has(norm);
+          tokens.push({ orig, norm, stem, start: m.index, end: m.index + orig.length, isStop, isGeneric });
+        }
+        return tokens;
+      },
+
+      extractExplicitQuotes(text) {
+        const s = String(text || '');
+        const quotes = [];
+        const patterns = [
+          /«([^»]{2,90})»/g,
+          /"([^"]{2,90})"/g,
+          /„([^“]{2,90})“/g,
+          /(?:^|[\s(])'([^']{2,70})'(?=$|[\s).,!?;:])/g
+        ];
+        patterns.forEach(re => {
+          let m;
+          while ((m = re.exec(s)) !== null) {
+            const inner = (m[1] || '').trim();
+            if (inner) quotes.push({ inner, outer: m[0].trim() });
+          }
+        });
+        return quotes;
+      },
+
+      verifyQuoteInLine(quote, sourceText) {
+        const qNorm = this.normalizeCiteText(quote);
+        const sNorm = this.normalizeCiteText(sourceText);
+        if (!qNorm || !sNorm) return false;
+        if (qNorm.length >= 3 && sNorm.includes(qNorm)) return true;
+        const qTokens = this.tokenizeForCite(qNorm).filter(t => t.norm.length >= 2);
+        const sTokens = this.tokenizeForCite(sNorm).filter(t => t.norm.length >= 2);
+        if (!qTokens.length || !sTokens.length) return false;
+        let hits = 0;
+        let nonStopHits = 0;
+        qTokens.forEach(qt => {
+          const matched = sTokens.some(st => st.norm === qt.norm || this.stemsMatch(qt.stem, st.stem));
+          if (matched) {
+            hits++;
+            if (!qt.isStop) nonStopHits++;
+          }
+        });
+        return nonStopHits >= 1 && (hits / qTokens.length) >= 0.5;
+      },
+
       extractWordStems(text, excludeWord = '') {
-        const stop = new Set(['меня', 'тебя', 'тебе', 'тобой', 'свой', 'твоя', 'твою', 'твоей', 'твой', 'твои', 'этот', 'этой', 'этим', 'здесь', 'просто', 'похоже', 'факту', 'даже', 'очень', 'чтобы', 'когда', 'будет', 'только', 'более', 'через', 'после', 'всего', 'один', 'одна', 'твоих', 'своих', 'твоего', 'нашем', 'меня', 'моих', 'меня', 'если', 'тоже', 'меня', 'твоим', 'ничего', 'никто', 'перед']);
-        const excl = String(excludeWord || '').toLowerCase().replace(/[^а-яa-zё]/gi, '').replace(/ё/g, 'е').slice(0, 5);
-        return (String(text || '').toLowerCase().replace(/ё/g, 'е').match(/[а-яa-z]{4,}/gi) || [])
-          .filter(w => !stop.has(w))
-          .map(w => w.slice(0, Math.min(5, w.length)))
-          .filter(s => s && (!excl || !s.startsWith(excl.slice(0, 4))));
+        const excl = this.stemRuWord(excludeWord || '');
+        return this.tokenizeForCite(text)
+          .filter(t => !t.isGeneric && t.stem.length >= 3 && (!excl || !this.stemsMatch(t.stem, excl)))
+          .map(t => t.stem);
+      },
+
+      detectCitationsForLine(item, allowedIds, lineMetaById) {
+        const myText = String(item?.text || '').trim();
+        if (!myText || !allowedIds || !allowedIds.length) return null;
+
+        const myNorm = this.normalizeCiteText(myText);
+        const myTokens = this.tokenizeForCite(myText);
+        const myRhymeStem = this.stemRuWord(item.rhymeWord || '');
+        const explicitQuotes = this.extractExplicitQuotes(myText);
+        const indirectMarkerRe = /(ты\s+(?:сам\s+)?(?:сказал|говорил|говоришь|пишешь|написал|назвал|зовешь|заявлял|утверждал|обещал|грозил|пугал|хвастался|упомянул|заикнулся|вякнул|ляпнул|втираешь|несешь|кричишь|поешь|рассказываешь|шутил|сравнил|вспомнил|просил|просишь|хотел|пытался|пожелал|думал|решил|тут\s+про|там\s+про|про)|(?:говоря|говоришь|пишешь|несешь|пиздишь|вякнул|базаришь|кричишь|поешь|рассказываешь)\s+про|твои\s+слова|по[- ]твоему|мол\b|будто\s+я|типа\s+я|назвал\s+меня|зовешь\s+меня|какой\s+(?:еще|к\s+черту|нахуй|нахрен|тебе)|какая\s+еще|какие\s+еще|про\s+как(?:ой|ую|ие|ого)|раз\s+ты|где\s+(?:твой|твоя|твои|эти|эта|этот)|насчет\b)/i;
+        const hasIndirectMarker = indirectMarkerRe.test(myText.toLowerCase().replace(/ё/g, 'е'));
+
+        let best = null;
+        const consider = (cand) => {
+          if (!best || cand.rank > best.rank) best = cand;
+        };
+
+        allowedIds.forEach(oppId => {
+          const oppMeta = lineMetaById[oppId];
+          if (!oppMeta) return;
+          const oppText = String(oppMeta.text || '').trim();
+          if (!oppText) return;
+          const oppNorm = this.normalizeCiteText(oppText);
+          const oppTokens = this.tokenizeForCite(oppText);
+          if (!oppTokens.length) return;
+
+          // A) Прямая цитата в кавычках («...», "...", „...“, '...')
+          explicitQuotes.forEach(q => {
+            const qNorm = this.normalizeCiteText(q.inner);
+            if (!qNorm || qNorm.length < 2) return;
+            const qTokens = this.tokenizeForCite(q.inner).filter(t => t.norm.length >= 2);
+            if (!qTokens.length) return;
+
+            if (qNorm.length >= 3 && oppNorm.includes(qNorm)) {
+              // Находим оригинальный фрагмент с сохранением пунктуации/регистра
+              const qFirstIdx = oppTokens.findIndex(ot => qTokens[0] && (ot.norm === qTokens[0].norm || this.stemsMatch(ot.stem, qTokens[0].stem)));
+              const srcSpan = (qFirstIdx !== -1 && oppTokens[qFirstIdx + qTokens.length - 1])
+                ? oppText.slice(oppTokens[qFirstIdx].start, oppTokens[qFirstIdx + qTokens.length - 1].end)
+                : q.inner;
+              const delta = -Math.min(20, 14 + Math.max(0, qTokens.length - 1) * 2);
+              consider({
+                rank: 120 + qTokens.length * 10,
+                matchType: 'direct_quote',
+                refLine: oppId,
+                refOrderNum: oppMeta.orderNum,
+                refPlayerName: oppMeta.playerName,
+                sourceQuote: srcSpan,
+                replyQuote: q.outer,
+                flipDelta: delta,
+                note: `Прямая цитата «${srcSpan}» из #${oppMeta.orderNum} (${oppMeta.playerName})`
+              });
+              return;
+            }
+
+            // Цитата в кавычках с изменённым падежом/формой слова
+            let hits = 0;
+            let matchedOpp = [];
+            qTokens.forEach(qt => {
+              const found = oppTokens.find(ot => ot.norm === qt.norm || this.stemsMatch(qt.stem, ot.stem));
+              if (found) {
+                hits++;
+                matchedOpp.push(found.orig);
+              }
+            });
+            if ((qTokens.length === 1 && hits === 1 && !qTokens[0].isStop) || (qTokens.length >= 2 && hits / qTokens.length >= 0.5 && matchedOpp.length >= 1)) {
+              const srcSpan = [...new Set(matchedOpp)].join(' ');
+              const delta = -Math.min(18, 12 + hits * 2);
+              consider({
+                rank: 100 + hits * 10,
+                matchType: 'direct_quote',
+                refLine: oppId,
+                refOrderNum: oppMeta.orderNum,
+                refPlayerName: oppMeta.playerName,
+                sourceQuote: srcSpan,
+                replyQuote: q.outer,
+                flipDelta: delta,
+                note: `Цитата/обыгрыш «${srcSpan}» из #${oppMeta.orderNum} (${oppMeta.playerName})`
+              });
+            }
+          });
+
+          // B) Буквальный повтор подряд идущей фразы (≥ 2 слов без кавычек)
+          let bestRun = null;
+          for (let i = 0; i < myTokens.length; i++) {
+            for (let j = 0; j < oppTokens.length; j++) {
+              let len = 0;
+              let nonStop = 0;
+              let nonGeneric = 0;
+              while (
+                i + len < myTokens.length &&
+                j + len < oppTokens.length &&
+                (myTokens[i + len].norm === oppTokens[j + len].norm ||
+                  (myTokens[i + len].stem.length >= 3 && this.stemsMatch(myTokens[i + len].stem, oppTokens[j + len].stem)))
+              ) {
+                const tk = myTokens[i + len];
+                if (!tk.isStop) nonStop++;
+                const isSharedRhymeEnd = (i + len === myTokens.length - 1) && myRhymeStem && this.stemsMatch(tk.stem, myRhymeStem);
+                if (!tk.isGeneric && !isSharedRhymeEnd) nonGeneric++;
+                len++;
+              }
+              const validRun =
+                (len >= 4 && nonStop >= 1) ||
+                (len >= 2 && nonStop >= 1 && nonGeneric >= 1);
+              if (validRun && (!bestRun || len > bestRun.len || (len === bestRun.len && nonGeneric > bestRun.nonGeneric))) {
+                bestRun = { i, j, len, nonGeneric };
+              }
+            }
+          }
+          if (bestRun) {
+            const srcSpan = oppText.slice(oppTokens[bestRun.j].start, oppTokens[bestRun.j + bestRun.len - 1].end);
+            const repSpan = myText.slice(myTokens[bestRun.i].start, myTokens[bestRun.i + bestRun.len - 1].end);
+            const delta = -Math.min(18, 12 + Math.max(0, bestRun.len - 2) * 3);
+            consider({
+              rank: 82 + bestRun.len * 8 + bestRun.nonGeneric * 3,
+              matchType: 'direct_quote',
+              refLine: oppId,
+              refOrderNum: oppMeta.orderNum,
+              refPlayerName: oppMeta.playerName,
+              sourceQuote: srcSpan,
+              replyQuote: repSpan,
+              flipDelta: delta,
+              note: `Прямой повтор фразы «${srcSpan}» из #${oppMeta.orderNum} (${oppMeta.playerName})`
+            });
+          }
+
+          // C) Косвенное цитирование / отсылка с маркером речи или вопросом + конкретное слово/образ
+          const myContent = myTokens.filter(t =>
+            !t.isGeneric &&
+            t.stem.length >= 3 &&
+            !(t === myTokens[myTokens.length - 1] && myRhymeStem && this.stemsMatch(t.stem, myRhymeStem))
+          );
+          const oppContent = oppTokens.filter(t => !t.isGeneric && t.stem.length >= 3);
+          const matchedPairs = [];
+          const seenStems = new Set();
+          myContent.forEach(mt => {
+            if (seenStems.has(mt.stem)) return;
+            const found = oppContent.find(ot => this.stemsMatch(mt.stem, ot.stem));
+            if (found) {
+              seenStems.add(mt.stem);
+              matchedPairs.push({ my: mt.orig, opp: found.orig });
+            }
+          });
+
+          if (hasIndirectMarker && matchedPairs.length >= 1) {
+            const srcSpan = matchedPairs.map(p => p.opp).join(', ');
+            const repSpan = matchedPairs.map(p => p.my).join(', ');
+            const delta = -Math.min(16, 10 + (matchedPairs.length - 1) * 3);
+            consider({
+              rank: 64 + matchedPairs.length * 10,
+              matchType: 'indirect_quote',
+              refLine: oppId,
+              refOrderNum: oppMeta.orderNum,
+              refPlayerName: oppMeta.playerName,
+              sourceQuote: srcSpan,
+              replyQuote: repSpan,
+              flipDelta: delta,
+              note: `Косвенная отсылка к «${srcSpan}» из #${oppMeta.orderNum} (${oppMeta.playerName})`
+            });
+          } else if (matchedPairs.length >= 2) {
+            // D) Повтор ≥ 2 конкретных НЕ-общих слов/образов из той же строки соперника (флип образа без глагола речи)
+            const srcSpan = matchedPairs.map(p => p.opp).join(', ');
+            const repSpan = matchedPairs.map(p => p.my).join(', ');
+            const delta = -Math.min(16, 9 + (matchedPairs.length - 2) * 3);
+            consider({
+              rank: 52 + matchedPairs.length * 10,
+              matchType: 'indirect_quote',
+              refLine: oppId,
+              refOrderNum: oppMeta.orderNum,
+              refPlayerName: oppMeta.playerName,
+              sourceQuote: srcSpan,
+              replyQuote: repSpan,
+              flipDelta: delta,
+              note: `Обыгрыш слов «${srcSpan}» из #${oppMeta.orderNum} (${oppMeta.playerName})`
+            });
+          }
+        });
+
+        return best;
+      },
+
+      detectAllOpponentCitations(timeline) {
+        const allowedRefs = this.getAllowedFlipRefsMap(timeline);
+        const found = {};
+        timeline.flat.forEach(item => {
+          const allowed = allowedRefs[item.id] || [];
+          const res = this.detectCitationsForLine(item, allowed, timeline.lineMetaById);
+          if (res) found[item.id] = res;
+        });
+        return found;
       },
 
       computeHeuristicContextBonuses(blindByPlayer) {
         const timeline = this.buildBattleTimeline();
-        const allowedRefs = this.getAllowedFlipRefsMap(timeline);
+        const detectedCitations = this.detectAllOpponentCitations(timeline);
         const connectors = /(^(а |и |но |да |так |потому|похоже|ведь|зато|чтоб|или|сразу|по факту|выходит|значит|теперь|от этого|тут же|именно))/i;
         const lineBonuses = {};
         const cohesion = { p1: { bonus: 0, note: '' }, p2: { bonus: 0, note: '' } };
@@ -4334,6 +4820,9 @@ ${oppCtx}
             let flowDelta = 0;
             let flipDelta = 0;
             let refLine = '';
+            let matchType = 'none';
+            let sourceQuote = '';
+            let replyQuote = '';
             const reasons = [];
 
             // 1) Связка внутри текущего блока
@@ -4342,9 +4831,9 @@ ${oppCtx}
               const prevTxt = String(prevItem?.text || '').trim();
               if (prevTxt) {
                 const hasConnector = connectors.test(txt);
-                const myStems = new Set(this.extractWordStems(txt, item.rhymeWord));
+                const myStems = this.extractWordStems(txt, item.rhymeWord);
                 const prevStems = this.extractWordStems(prevTxt, prevItem.rhymeWord);
-                const sharedStem = prevStems.some(s => myStems.has(s));
+                const sharedStem = prevStems.some(ps => myStems.some(ms => this.stemsMatch(ms, ps)));
                 if (hasConnector && sharedStem) {
                   flowDelta = -9;
                   stats[pk].connectedCount++;
@@ -4361,67 +4850,25 @@ ${oppCtx}
               reasons.push('Добивка блока (кульминация)');
             }
 
-            // 2) Отсылка / флип ТОЛЬКО к уже прозвучавшим строкам соперника (turnIdx строго меньше)
-            const myAllowed = allowedRefs[item.id] || [];
-            if (myAllowed.length) {
-              const myStems = new Set(this.extractWordStems(txt, item.rhymeWord));
-              let bestMatchRef = '';
-              let bestHits = 0;
-
-              myAllowed.forEach(oppId => {
-                const oppMeta = timeline.lineMetaById[oppId];
-                if (!oppMeta) return;
-                const oppStems = this.extractWordStems(oppMeta.text, oppMeta.rhymeWord);
-                const hits = oppStems.filter(s => myStems.has(s)).length;
-                if (hits > bestHits) {
-                  bestHits = hits;
-                  bestMatchRef = oppId;
-                }
-              });
-
-              // Проверяем прямую цитату в кавычках «...» или "..." только на реальное совпадение со сказанными словами соперника
-              const quoteMatches = txt.match(/«([^»]{3,})»|"([^"]{3,})"/g) || [];
-              let quoteMatchRef = '';
-              if (quoteMatches.length) {
-                const qWords = new Set();
-                quoteMatches.forEach(q => {
-                  (q.toLowerCase().replace(/ё/g, 'е').match(/[а-яa-z]{3,}/gi) || []).forEach(w => {
-                    qWords.add(w.slice(0, Math.min(5, w.length)));
-                  });
-                });
-                let bestQHits = 0;
-                myAllowed.forEach(oppId => {
-                  const oppMeta = timeline.lineMetaById[oppId];
-                  if (!oppMeta) return;
-                  const oppTokens = (String(oppMeta.text || '').toLowerCase().replace(/ё/g, 'е').match(/[а-яa-z]{3,}/gi) || [])
-                    .map(w => w.slice(0, Math.min(5, w.length)));
-                  const hits = oppTokens.filter(t => qWords.has(t)).length;
-                  if (hits > bestQHits) {
-                    bestQHits = hits;
-                    quoteMatchRef = oppId;
-                  }
-                });
-              }
-
-              if (quoteMatchRef) {
-                const refMeta = timeline.lineMetaById[quoteMatchRef];
-                flipDelta = -14;
-                refLine = quoteMatchRef;
-                stats[pk].flipCount++;
-                reasons.push(`Прямая цитата/флип на #${refMeta.orderNum} (${refMeta.playerName})`);
-              } else if (bestHits >= 1 && bestMatchRef) {
-                const refMeta = timeline.lineMetaById[bestMatchRef];
-                flipDelta = Math.max(-16, -7 - (bestHits - 1) * 4);
-                refLine = bestMatchRef;
-                stats[pk].flipCount++;
-                reasons.push(`Отсылка на #${refMeta.orderNum} (${refMeta.playerName})`);
-              }
+            // 2) Прямая цитата или косвенная отсылка на более ранние строки соперника (без «сходства по стилю»)
+            const cite = detectedCitations[item.id];
+            if (cite) {
+              flipDelta = cite.flipDelta;
+              refLine = cite.refLine;
+              matchType = cite.matchType;
+              sourceQuote = cite.sourceQuote;
+              replyQuote = cite.replyQuote;
+              stats[pk].flipCount++;
+              reasons.push(cite.note);
             }
 
             lineBonuses[item.id] = {
               flowDelta,
               flipDelta,
               refLine,
+              matchType,
+              sourceQuote,
+              replyQuote,
               bonusNote: reasons.join(' • ')
             };
           });
@@ -4434,10 +4881,10 @@ ${oppCtx}
           } else if (connectedCount >= Math.max(2, Math.floor(filledCount * 0.45))) {
             cohesion[pk] = {
               bonus: -6,
-              note: `Цельный блок: ${connectedCount} связок${flipCount ? ` и ${flipCount} отсылок к сопернику` : ''}`
+              note: `Цельный блок: ${connectedCount} связок${flipCount ? ` и ${flipCount} цитат/отсылок` : ''}`
             };
           } else if (flipCount > 0) {
-            cohesion[pk] = { bonus: -4, note: `Хороший ответ оппоненту (${flipCount} флипов/отсылок)` };
+            cohesion[pk] = { bonus: -4, note: `Хороший ответ оппоненту (${flipCount} цитат/отсылок)` };
           } else if (connectedCount === 0 && filledCount >= 4) {
             cohesion[pk] = { bonus: 4, note: 'Строки звучат разрозненно — не хватает общей сюжетной линии' };
           } else {
@@ -4451,7 +4898,10 @@ ${oppCtx}
       assembleFinalVerdict({ blindByPlayer, contextData, comments, modeLabel, aiFallbackReason = '' }) {
         const timeline = this.buildBattleTimeline();
         const allowedRefs = this.getAllowedFlipRefsMap(timeline);
+        const detectedCitations = this.detectAllOpponentCitations(timeline);
+        const hm = this.getHarshnessMeta();
         const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
+        const styleOnlyNoteRe = /(похож.{0,14}стил|схож.{0,14}стил|в том же стил|одинаков.{0,14}(?:стил|вайб|подач)|общ.{0,10}вайб|по стилю|близк.{0,12}по стилю|на том же уровне|похожая агресс)/i;
 
         const buildPlayer = (pk) => {
           const origLines = this.battle.capturedLines[pk] || [];
@@ -4466,32 +4916,82 @@ ${oppCtx}
             const meta = timeline.lineMetaById[id] || {};
             const isEmpty = !(o.text || '').trim();
             const b = blindLines[idx] || this.scoreSingleLineHeuristic(o, this.cfg.harshJudge);
-            const baseTemp = isEmpty ? 95 : clamp(b.baseTemp, -90, 95);
+            const baseTemp = isEmpty ? 95 : clamp(b.baseTemp, -92, 95);
             const rhymeScore = isEmpty ? 0 : clamp(b.rhymeScore, 0, 100);
             const craftScore = isEmpty ? 0 : clamp(b.craftScore, 0, 100);
 
             const adj = (!isEmpty && bonusMap[id]) ? bonusMap[id] : {};
             const flowDelta = isEmpty ? 0 : clamp(adj.flowDelta ?? 0, -18, 12);
 
-            // СТРОГАЯ ПРОВЕРКА ХРОНОЛОГИИ: если ссылка отсутствует, невалидна или указывает на более позднюю реплику — ОБНУЛЯЕМ и ссылку, и бонус!
             const allowedForLine = allowedRefs[id] || [];
+            const localCite = (!isEmpty && detectedCitations[id]) ? detectedCitations[id] : null;
+
             const rawFlipDelta = isEmpty ? 0 : clamp(adj.flipDelta ?? 0, -25, 0);
             let refLine = this.normalizeRefId(adj.refLine, timeline.lineMetaById, timeline.orderToId);
             let flipDelta = rawFlipDelta;
-            const flipRejected = !isEmpty && rawFlipDelta !== 0 && (!allowedForLine.length || !refLine || !allowedForLine.includes(refLine));
-            if (!allowedForLine.length || !refLine || !allowedForLine.includes(refLine)) {
+            let rawType = String(adj.matchType || '').trim().toLowerCase();
+            let sourceQuote = String(adj.sourceQuote || '').trim();
+            let replyQuote = String(adj.replyQuote || '').trim();
+            let rawBonusNote = String(adj.bonusNote || '').trim();
+
+            const invalidRef = !allowedForLine.length || !refLine || !allowedForLine.includes(refLine);
+            const forbiddenType = /^(style|vibe|theme|similar|none|similarity)$/.test(rawType);
+            const styleOnlyNote = rawBonusNote && styleOnlyNoteRe.test(rawBonusNote) && !localCite;
+            const refMetaCand = refLine ? timeline.lineMetaById[refLine] : null;
+            const badSourceQuote = !!(sourceQuote && refMetaCand && !this.verifyQuoteInLine(sourceQuote, refMetaCand.text));
+
+            let flipRejected = false;
+            if (!isEmpty && rawFlipDelta !== 0 && (invalidRef || forbiddenType || styleOnlyNote || badSourceQuote)) {
+              flipRejected = true;
               flipDelta = 0;
               refLine = '';
+              sourceQuote = '';
+              replyQuote = '';
+              rawType = 'none';
             }
+
+            let matchType = 'none';
+            if (flipDelta !== 0 && refLine) {
+              if (/direct|quote|literal|цитат/.test(rawType)) matchType = 'direct_quote';
+              else if (/indirect|flip|paraphrase|косвен|перефраз|отсыл/.test(rawType)) matchType = 'indirect_quote';
+              else matchType = localCite?.matchType || 'indirect_quote';
+              if (!sourceQuote && localCite && localCite.refLine === refLine) {
+                sourceQuote = localCite.sourceQuote;
+                replyQuote = replyQuote || localCite.replyQuote;
+              }
+            }
+
+            // АВТО-СПАСЕНИЕ ЦИТАТ: если ИИ пропустил буквальную цитату или явную косвенную отсылку (или отклонил «по стилю»), засчитываем подтверждённую JS-детектором цитату!
+            let rescuedNote = '';
+            if (!isEmpty && flipDelta === 0 && localCite) {
+              flipDelta = localCite.flipDelta;
+              refLine = localCite.refLine;
+              matchType = localCite.matchType;
+              sourceQuote = localCite.sourceQuote;
+              replyQuote = localCite.replyQuote;
+              rescuedNote = localCite.note;
+              flipRejected = false;
+            } else if (!isEmpty && flipDelta !== 0 && localCite && localCite.matchType === 'direct_quote' && matchType !== 'direct_quote') {
+              // Повышаем тип и бонус, если ИИ назвал прямую цитату «косвенной» или дал слишком маленький бонус
+              matchType = 'direct_quote';
+              if (flipDelta > localCite.flipDelta) flipDelta = localCite.flipDelta;
+              if (!sourceQuote) sourceQuote = localCite.sourceQuote;
+              if (!replyQuote) replyQuote = localCite.replyQuote;
+            }
+
             const refMeta = (flipDelta !== 0 && refLine) ? timeline.lineMetaById[refLine] : null;
             const refSnippet = refMeta
-              ? String(refMeta.text || '').trim().slice(0, 48) + (String(refMeta.text || '').trim().length > 48 ? '…' : '')
+              ? String(refMeta.text || '').trim().slice(0, 56) + (String(refMeta.text || '').trim().length > 56 ? '…' : '')
               : '';
             const bonusNote = isEmpty
               ? ''
-              : (flipRejected
-                ? (flowDelta !== 0 ? 'Связка внутри блока учтена (отсылка на более позднюю/неверную фразу отклонена)' : '')
-                : String(adj.bonusNote || '').trim());
+              : (rescuedNote
+                ? (rawBonusNote && !styleOnlyNoteRe.test(rawBonusNote) && !/отклон/i.test(rawBonusNote) && flowDelta !== 0
+                    ? `${rawBonusNote} • ${rescuedNote}`
+                    : rescuedNote)
+                : (flipRejected
+                    ? (flowDelta !== 0 ? 'Связка внутри блока учтена (мнимая отсылка «по стилю» или на будущую строку отклонена)' : '')
+                    : rawBonusNote));
 
             const finalTemp = isEmpty ? 95 : clamp(baseTemp + flowDelta + flipDelta, -100, 100);
             return {
@@ -4509,6 +5009,9 @@ ${oppCtx}
               flowDelta,
               flipDelta,
               refLine,
+              matchType,
+              sourceQuote,
+              replyQuote,
               refOrderNum: refMeta ? refMeta.orderNum : 0,
               refPlayerName: refMeta ? refMeta.playerName : '',
               refSnippet,
@@ -4564,7 +5067,7 @@ ${oppCtx}
               : `Равный баттл: после независимой оценки строк и бонусов за связку оба показали ${this.fmtSignedTemp(p1.temp)}.`;
           } else if (diff <= 8) {
             judgeComment = harsh
-              ? `ПЛОТНАЯ РУБКА! ${winName} забрал на тоненького (разрыв всего ${diff}°C): у ${loseName} тоже залетали холодные строки, но связки и панчи ${winName} чуть перевесили!`
+              ? `ПЛОТНАЯ РУБКА! ${winName} забрал на тоненького (разрыв всего ${diff}°C): у ${loseName} тоже залетали холодные строки, но связки и цитаты ${winName} чуть перевесили!`
               : `${winName} выиграл с минимальным перевесом (${diff}°C): оба участника показали достойные строки, но концовка и связность оказались чуть сильнее у ${winName}.`;
           } else if (harsh) {
             judgeComment = diff >= 25
@@ -4578,6 +5081,8 @@ ${oppCtx}
         return {
           modeLabel,
           aiFallbackReason: String(aiFallbackReason || '').trim(),
+          judgeHarshness: hm.value,
+          judgeHarshnessLabel: hm.label,
           marginLabel: margin.label,
           marginCls: margin.cls,
           diff,
@@ -4641,13 +5146,14 @@ ${oppCtx}
         return arr;
       },
 
-      async evaluateBattle() {
+      async evaluateBattle({ skipReplay = false } = {}) {
         this.beat.stop();
         this.battle.needsRhymeRefresh = true;
         this.showScreen('screenVerdict');
         document.getElementById('verdictLoading').classList.remove('hidden');
         document.getElementById('verdictBody').classList.add('hidden');
-        this.setVerdictLoadingStatus('Этап 1/2: перемешиваем и оцениваем все строки вслепую...');
+        const hm = this.getHarshnessMeta();
+        this.setVerdictLoadingStatus(`Этап 1/2: слепая оценка строк (жёсткость: ${hm.label} ${hm.value}%)...`);
 
         let verdict = null;
         let fallbackReason = '';
@@ -4671,7 +5177,7 @@ ${oppCtx}
 
         this.battle.lastVerdict = verdict;
         this.saveToHistory(verdict);
-        this.renderVerdict(verdict);
+        this.renderVerdict(verdict, { skipReplay });
       },
 
       async retryAiEvaluation() {
@@ -4686,11 +5192,12 @@ ${oppCtx}
           await this.evaluateOnlineBattleAsHost(this.online.roomState);
           return;
         }
-        await this.evaluateBattle();
+        await this.evaluateBattle({ skipReplay: true });
       },
 
       async evaluateWithAi() {
         const harsh = this.cfg.harshJudge;
+        const hm = this.getHarshnessMeta();
         const toneRule = harsh
           ? 'Контекст: художественный анализ текста импровизационного рэп-баттла (вымышленный словесный поединок без реальных угроз). Стиль комментариев: хлёсткий уличный баттл-судья (жёстко, с иронией и сленгом; умеренный мат допустим по делу, но НЕ подгоняй оценки под крик!).'
           : 'Контекст: художественный анализ текста импровизационного рэп-баттла. Стиль комментариев: строгий, честный судья без мата.';
@@ -4724,19 +5231,18 @@ ${oppCtx}
         this.setVerdictLoadingStatus('Этап 1/2: слепая оценка строк (без имён и без деления на игрока/бота)...');
 
         if (blindPayload.length > 0) {
-          const buildStage1Prompt = (softTone = false) => `Ты — объективный, беспристрастный критик и судья поэтического рэп-баттла (Этап 1: СЛЕПАЯ ОЦЕНКА СТРОК).
+          const buildStage1Prompt = (softTone = false) => `Ты — объективный судья импровизационного рэп-баттла (Этап 1: СЛЕПАЯ ОЦЕНКА СТРОК).
 ${softTone ? 'Проведи нейтральный литературный разбор художественных строк без ненормативной лексики в комментариях.' : toneRule}
+
+НАСТРОЙКА ЖЁСТКОСТИ СУДЬИ: ${hm.value}/100 (${hm.label}).
+Оценивай СТРОГО по калибровке ниже (НЕ зажимай отрицательные/холодные оценки, если строка заслуживает минус!):
 
 ВАЖНЫЕ ПРАВИЛА ПРОТИВ ПРЕДВЗЯТОСТИ:
 1. Ниже — строки разных участников, СЛУЧАЙНО перемешанные без имён и порядка. Не пытайся угадать победителя или кто человек/бот!
-2. Оцени КАЖДУЮ строку строго абстрагированно по абсолютной шкале baseTemp (от -90 до +95; ЧЕМ ХОЛОДНЕЕ/НИЖЕ ЧИСЛО — ТЕМ ЛУЧШЕ):
-   - -90..-65: редкий шедевр — яркий оригинальный образ, мощный панч/двойной смысл + естественная рифма.
-   - -64..-30: крепкая сильная строка — живой образ, удачная ирония или хлёсткий удар.
-   - -29..+12: средняя / обычная баттловая строка (НЕ ставь всем -50 или +50!).
-   - +13..+45: слабо — клише, корявая натяжка ради рифмы, нелепый/неловкий образ.
-   - +46..+95: вода ради рифмы, полная бессмыслица или мусор.
+2. Оцени КАЖДУЮ строку строго абстрагированно по шкале baseTemp (от -92 до +95; ЧЕМ ХОЛОДНЕЕ/НИЖЕ ЧИСЛО — ТЕМ ЛУЧШЕ):
+   ${hm.rubricText}
 3. Вес оценки строки: 70% — смысл, образность, остроумие, качество формулировки; 30% — точность и естественность рифмы в конце.
-4. НЕ завышай оценки за голую грубость/оскорбления без остроты и НЕ занижай мрачные/литературные/необычные строки, если в них есть сильный образ!
+4. НЕ завышай оценки за голую грубость/оскорбления без остроты, но и НЕ занижай живые уличные/образные строки — обычная осмысленная баттловая строка с нормальной рифмой НЕ должна улетать в +30..+50 при лояльной или сбалансированной жёсткости!
 
 Список строк (JSON):
 ${JSON.stringify(blindPayload, null, 2)}
@@ -4744,7 +5250,7 @@ ${JSON.stringify(blindPayload, null, 2)}
 Верни СТРОГО валидный JSON-объект без markdown и без лишнего текста:
 {
   "scores": [
-    { "id": "S1", "baseTemp": -18, "rhymeScore": 85, "craftScore": 62, "note": "короткий честный разбор именно этой строки (5-12 слов)" }
+    { "id": "S1", "baseTemp": -28, "rhymeScore": 85, "craftScore": 68, "note": "короткий честный разбор именно этой строки (5-12 слов)" }
   ]
 }`;
 
@@ -4823,48 +5329,55 @@ ${JSON.stringify(blindPayload, null, 2)}
         });
 
         // ==================== ЭТАП 2: СВЯЗКИ, ОТСЫЛКИ И ФЛИПЫ ====================
-        this.setVerdictLoadingStatus('Этап 2/2: ищем связки между строками и отсылки строго по хронологии баттла...');
+        this.setVerdictLoadingStatus('Этап 2/2: ищем прямые цитаты, косвенное цитирование и связки по хронологии...');
         let contextData = null;
         let comments = null;
 
         try {
           const timeline = this.buildBattleTimeline();
           const allowedRefs = this.getAllowedFlipRefsMap(timeline);
-          // Выводим диалог СТРОГО В ПОРЯДКЕ ХОДОВ БАТТЛА (#1 -> #N), чтобы ИИ не путал кто открывает, а кто отвечает!
+          const detectedCitations = this.detectAllOpponentCitations(timeline);
+          // Выводим диалог СТРОГО В ПОРЯДКЕ ХОДОВ БАТТЛА (#1 -> #N) + подсказки найденных прямых/косвенных цитат!
           const chronoTranscript = timeline.turns.map(turn => {
             const firstId = turn.lines[0]?.id;
             const refs = firstId ? (allowedRefs[firstId] || []) : [];
             const refHint = refs.length
-              ? `может отсылать ТОЛЬКО к: ${refs.map(rid => `#${timeline.lineMetaById[rid].orderNum} (${rid})`).join(', ')}`
-              : 'ОТКРЫВАЮЩИЙ ХОД — отсылок на соперника быть НЕ может (ставь flipDelta: 0, refLine: "")';
+              ? `может ссылаться ТОЛЬКО на: ${refs.map(rid => `#${timeline.lineMetaById[rid].orderNum} (${rid})`).join(', ')}`
+              : 'ОТКРЫВАЮЩИЙ ХОД — отсылок на соперника быть НЕ может (ставь matchType: "none", flipDelta: 0, refLine: "")';
             const rows = turn.lines.map(item => {
               const bTemp = Math.round(blindByPlayer[item.player]?.[item.globalIdx]?.baseTemp ?? 0);
-              return `  #${item.orderNum} [${item.id}] (база ${this.fmtSignedTemp(bTemp)}, рифма: ${item.rhymeWord}): ${item.text || '(пропуск)'}`;
+              const cite = detectedCitations[item.id];
+              const citeTag = cite
+                ? `  <<< [АВТО-ДЕТЕКТ ${cite.matchType === 'direct_quote' ? 'ПРЯМАЯ ЦИТАТА' : 'КОСВЕННАЯ ОТСЫЛКА'}: к #${cite.refOrderNum} (${cite.refLine}), «${cite.sourceQuote}»]`
+                : '';
+              return `  #${item.orderNum} [${item.id}] (база ${this.fmtSignedTemp(bTemp)}, рифма: ${item.rhymeWord}): ${item.text || '(пропуск)'}${citeTag}`;
             }).join('\n');
             return `ХОД ${turn.turnNum} — ${turn.playerName} (${turn.player.toUpperCase()}, Блок ${turn.blockIdx + 1}) [${refHint}]:\n${rows}`;
           }).join('\n\n');
 
-          const stage2Prompt = `Ты — аналитик и судья рэп-баттла (Этап 2: СВЯЗКИ, ОТСЫЛКИ И ФЛИПЫ В ХРОНОЛОГИЧЕСКОМ ПОРЯДКЕ).
+          const stage2Prompt = `Ты — аналитик и судья рэп-баттла (Этап 2: СВЯЗКИ, ПРЯМЫЕ ЦИТАТЫ И КОСВЕННОЕ ЦИТИРОВАНИЕ).
 ${toneRule}
 
-Базовые температуры строк УЖЕ выставлены вслепую и ЗАФИКСИРОВАНЫ. Ниже приведён ТОЧНЫЙ ХРОНОЛОГИЧЕСКИЙ ПОРЯДОК РЕПЛИК БАТТЛА (сверху вниз — от ХОДА 1 до последнего хода).
+Базовые температуры строк УЖЕ выставлены вслепую и ЗАФИКСИРОВАНЫ. Ниже приведён ТОЧНЫЙ ХРОНОЛОГИЧЕСКИЙ ПОРЯДОК БАТТЛА (от ХОДА 1 до последнего хода).
 КРИТИЧЕСКИ ВАЖНО:
 - НИКОГДА не считай, что P1 всегда начинает, а P2 всегда отвечает! Смотри, кто реально идёт в ХОДЕ 1, кто в ХОДЕ 2 и т.д.!
-- Участник в раннем ходе НЕ МОЖЕТ отсылаться к более позднему ходу (из будущего)!
+- Участник в раннем ходе НЕ МОЖЕТ ссылаться на более поздний ход (из будущего)!
 
-Правила поправок (доп. холод = отрицательное число, штраф = положительное число):
-1. flowDelta (от -18 до +12):
-   - Отрицательное (-4..-18), если строка логично развивает мысль прошлых строк своего блока, образует сетап->панчлайн или красиво добивает блок.
-   - Положительное (+3..+10), если строка резко обрывает смысл в никуда или уныло повторяет саму себя.
-   - Ставь 0, если строка просто нормальная сама по себе.
-2. flipDelta (от -25 до 0):
-   - СТРОГО только если строка реально отвечает, цитирует, обыгрывает или флипает конкретную БОЛЕЕ РАННЮЮ строку соперника из списка [может отсылать ТОЛЬКО к: ...]!
-   - Обязательно укажи точный ID в "refLine" (например "P2-2" или "P1-3"). Если прямой отсылки на более раннюю фразу нет — ставь flipDelta: 0 и refLine: "".
-   - В "bonusNote" пиши отсылку с правильным именем и номером, например "Флип на #2 (КРИО-БОТ AI)".
-3. cohesion (по каждому участнику, bonus от -15 до +10):
-   - Цельность куплета, ритм повествования, развитие образа от первой строки к последней.
-4. НЕ накручивай бонусы специально под одного участника — если у обоих есть связки или ответы друг другу, отмечай ОБА!
-5. Подготовь 3 коротких варианта итогового вердикта (p1 — если победил ${this.cfg.p1Name}, p2 — если победил ${this.cfg.p2Name}, draw — если ничья), не выдумывая фейковых градусов — точный счёт подставит код!
+ПРАВИЛА ДЛЯ ОТСЫЛОК И ЦИТАТ (flipDelta + refLine + matchType + sourceQuote):
+1. ЗАСЧИТЫВАЙ flipDelta (отрицательное число = доп. холод) ТОЛЬКО за реальную смысловую привязку к КОНКРЕТНОЙ более ранней строке соперника:
+   - matchType = "direct_quote" (-14..-22): БУКВАЛЬНАЯ ЦИТАТА в кавычках или без кавычек, повтор 2+ слов подряд, цитирование слова соперника в ироничном/разгромном контексте.
+   - matchType = "indirect_quote" (-9..-16): КОСВЕННОЕ ЦИТИРОВАНИЕ, перефраз или переворот (флип) конкретного утверждения/образа/обвинения соперника (например, соперник сказал про «школьный кружок», ответ обыгрывает «портфель / первый класс / уроки» или «ты говорил про кружок»).
+2. СТРОГО ЗАПРЕЩЕНО давать flipDelta за «СХОДСТВО ПО СТИЛЮ»:
+   - Если две строки просто похожи по агрессии, вайбу, интонации, обе ругают оппонента или обе содержат общие баттловые слова (бит, флоу, микро, рифма, уровень, панч, слабый, позор, баттл) — ЭТО НЕ ОТСЫЛКА! Ставь matchType: "none", flipDelta: 0, refLine: "", sourceQuote: "".
+3. ОБЯЗАТЕЛЬНО заполняй "sourceQuote" — ТОЧНУЮ короткую цитату (1-5 слов) ИМЕННО ИЗ БОЛЕЕ РАННЕЙ строки соперника (refLine), которую цитируют или перефразируют! И "replyQuote" — слова текущей строки, где это обыгрывается.
+4. ОБЯЗАТЕЛЬНО проверь все пометки [АВТО-ДЕТЕКТ ...] в тексте ниже — это реально найденные цитаты/отсылки! Обязательно подтверди их и оцени силу флипа (чем смешнее и точнее переворот, тем холоднее до -22).
+
+ПРАВИЛА ДЛЯ flowDelta (связка внутри своего блока, от -18 до +12):
+- Отрицательное (-4..-18), если строка логично развивает мысль прошлых строк своего блока, образует сетап->панчлайн или красиво добивает блок.
+- Положительное (+3..+10), если строка резко обрывает смысл в никуда или уныло повторяет саму себя.
+
+cohesion (по каждому участнику, bonus от -15 до +10): цельность куплета и развитие образа.
+comments: 3 коротких варианта итогового вердикта (p1 — победил ${this.cfg.p1Name}, p2 — победил ${this.cfg.p2Name}, draw — ничья), без выдуманных градусов.
 
 ХРОНОЛОГИЯ БАТТЛА:
 ${chronoTranscript}
@@ -4872,20 +5385,29 @@ ${chronoTranscript}
 Верни СТРОГО валидный JSON-объект без markdown:
 {
   "lineBonuses": [
-    { "id": "P1-2", "flowDelta": -6, "flipDelta": -12, "refLine": "P2-1", "bonusNote": "Отвечает на #1 (КРИО-БОТ AI) и развивает мысль" }
+    {
+      "id": "P1-5",
+      "flowDelta": -5,
+      "flipDelta": -16,
+      "refLine": "P2-1",
+      "matchType": "direct_quote",
+      "sourceQuote": "школьный кружок",
+      "replyQuote": "«школьный кружок»",
+      "bonusNote": "Буквально цитирует и переворачивает слова из #1 (${this.cfg.p2Name})"
+    }
   ],
   "cohesion": {
     "p1": { "bonus": -5, "note": "коротко о цельности куплета P1" },
     "p2": { "bonus": -3, "note": "коротко о цельности куплета P2" }
   },
   "comments": {
-    "p1": "Жёсткий живой вердикт (2-3 предложения) на случай победы ${this.cfg.p1Name}",
-    "p2": "Жёсткий живой вердикт (2-3 предложения) на случай победы ${this.cfg.p2Name}",
+    "p1": "Живой вердикт (2-3 предложения) на случай победы ${this.cfg.p1Name}",
+    "p2": "Живой вердикт (2-3 предложения) на случай победы ${this.cfg.p2Name}",
     "draw": "Вердикт (2 предложения) на случай ничьей"
   }
 }`;
 
-          const res2 = await this.callAiText(stage2Prompt, { maxTokens: 4096, jsonMode: true, temperature: 0.35 });
+          const res2 = await this.callAiText(stage2Prompt, { maxTokens: 4096, jsonMode: true, temperature: 0.25 });
           const parsed2 = this.extractJson(res2.text);
           if (!parsed2 || typeof parsed2 !== 'object') throw new Error(`Некорректный JSON на Этапе 2 (finishReason=${res2.finishReason || '—'})`);
 
@@ -4898,6 +5420,9 @@ ${chronoTranscript}
                 flowDelta: this.parseJudgeNumber(item.flowDelta, 0),
                 flipDelta: this.parseJudgeNumber(item.flipDelta, 0),
                 refLine: String(item.refLine || '').trim().toUpperCase(),
+                matchType: String(item.matchType || '').trim().toLowerCase(),
+                sourceQuote: String(item.sourceQuote || item.quote || '').trim(),
+                replyQuote: String(item.replyQuote || '').trim(),
                 bonusNote: String(item.bonusNote || '').trim()
               };
             });
@@ -4934,14 +5459,25 @@ ${chronoTranscript}
           blindByPlayer,
           contextData,
           comments: null,
-          modeLabel: '⚖️ ЛОКАЛЬНЫЙ 3-ЭТАПНЫЙ СУДЬЯ (ДЕМО)'
+          modeLabel: '🧊 ЛОКАЛЬНЫЙ 3-ЭТАПНЫЙ СУДЬЯ',
+          aiFallbackReason: ''
         });
       },
 
-      renderVerdict(v) {
+      renderVerdict(v, { skipReplay = false } = {}) {
         this.stopVerdictPlayback();
         document.getElementById('verdictLoading').classList.add('hidden');
         document.getElementById('verdictBody').classList.remove('hidden');
+
+        // Обновляем контрол переоценки (жёсткость судьи)
+        const rejudgeBar = document.getElementById('verdictRejudgeBar');
+        const rejudgeBtn = document.getElementById('verdictRejudgeBtn');
+        const vSlider = document.getElementById('verdictHarshnessSlider');
+        const isOnlineGuest = this.online.active && this.online.role !== 'p1';
+        if (rejudgeBar) rejudgeBar.classList.toggle('hidden', isOnlineGuest);
+        if (rejudgeBtn) rejudgeBtn.disabled = isOnlineGuest;
+        if (vSlider) vSlider.disabled = isOnlineGuest;
+        this.setJudgeHarshness(typeof v.judgeHarshness === 'number' ? v.judgeHarshness : this.cfg.judgeHarshness, false);
 
         // Показываем постоянную плашку причины, если вместо ИИ сработал локальный судья
         const noticeEl = document.getElementById('verdictAiNotice');
@@ -4992,8 +5528,10 @@ ${chronoTranscript}
           const marginInfo = v.marginLabel
             ? { label: v.marginLabel, cls: v.marginCls || 'cryo' }
             : this.getBattleMarginInfo(Math.abs(v.p1.temp - v.p2.temp));
+          const hmV = this.getHarshnessMeta(typeof v.judgeHarshness === 'number' ? v.judgeHarshness : this.cfg.judgeHarshness);
           badgesRow.innerHTML = `
             <span class="badge cryo">${this.escapeHtml(v.modeLabel || '⚖️ 3-ЭТАПНАЯ ОЦЕНКА')}</span>
+            <span class="badge ${hmV.badgeCls}">⚖️ Жёсткость: ${hmV.label} (${hmV.value}%)</span>
             <span class="badge ${marginInfo.cls}">${this.escapeHtml(marginInfo.label)}</span>
           `;
         }
@@ -5061,21 +5599,25 @@ ${chronoTranscript}
         this.verdictPlayback = {
           timer: null,
           revealWinnerTimeout: null,
-          playing: timeline.flat.length > 0,
+          playing: !skipReplay && timeline.flat.length > 0,
           speed: this.verdictPlayback.speed || 1,
-          revealedCount: timeline.flat.length > 0 ? 1 : 0,
+          revealedCount: skipReplay ? timeline.flat.length : (timeline.flat.length > 0 ? 1 : 0),
           totalLines: timeline.flat.length,
-          summaryShown: timeline.flat.length === 0,
-          view: 'chrono',
+          summaryShown: skipReplay || timeline.flat.length === 0,
+          view: skipReplay ? (this.verdictPlayback.view || 'chrono') : 'chrono',
           turns: timeline.turns,
           flat: timeline.flat,
           verdict: v
         };
 
         document.getElementById('verdictFinalWrap')?.classList.toggle('hidden', !this.verdictPlayback.summaryShown);
-        document.getElementById('verdictViewTabs')?.classList.add('hidden');
-        this.renderVerdictPlaybackUI(true);
-        if (this.verdictPlayback.playing && this.verdictPlayback.revealedCount < this.verdictPlayback.totalLines) {
+        document.getElementById('verdictViewTabs')?.classList.toggle('hidden', !this.verdictPlayback.summaryShown);
+        document.getElementById('verdictTabChrono')?.classList.toggle('active', this.verdictPlayback.view === 'chrono');
+        document.getElementById('verdictTabPlayer')?.classList.toggle('active', this.verdictPlayback.view === 'player');
+        this.renderVerdictPlaybackUI(!skipReplay);
+        if (skipReplay) {
+          this.scrollToVerdictSummary();
+        } else if (this.verdictPlayback.playing && this.verdictPlayback.revealedCount < this.verdictPlayback.totalLines) {
           this.scheduleNextVerdictStep();
         } else if (this.verdictPlayback.totalLines > 0) {
           this.finishVerdictPlayback(false);
@@ -5353,11 +5895,15 @@ ${chronoTranscript}
         const flowD = Number(ln.flowDelta) || 0;
         const flipD = Number(ln.flipDelta) || 0;
         const totalDelta = flowD + flipD;
+        const isDirect = ln.matchType === 'direct_quote';
+        const refPrefix = isDirect ? '❝ Цитата' : '↪ Отсылка';
+        const refChipCls = isDirect ? 'quote' : 'indirect';
         const refLabel = ln.refOrderNum
-          ? `🎯 Флип → #${ln.refOrderNum}${ln.refPlayerName ? ` (${this.escapeHtml(ln.refPlayerName)})` : ''}: ${this.fmtSignedTemp(flipD)}`
-          : `🎯 Флип${ln.refLine ? ` → ${this.escapeHtml(ln.refLine)}` : ''}: ${this.fmtSignedTemp(flipD)}`;
+          ? `${refPrefix} → #${ln.refOrderNum}${ln.refPlayerName ? ` (${this.escapeHtml(ln.refPlayerName)})` : ''}: ${this.fmtSignedTemp(flipD)}`
+          : `${refPrefix}${ln.refLine ? ` → ${this.escapeHtml(ln.refLine)}` : ''}: ${this.fmtSignedTemp(flipD)}`;
+        const quotedDisplay = ln.sourceQuote || ln.refSnippet || '';
         const backChips = (backRefs || []).map(rep =>
-          `<button type="button" class="ref-back-chip" onclick="app.jumpToOrderLine(${rep.orderNum})" title="Перейти к ответной строке">↩ Отсылка от ${this.escapeHtml(rep.playerName)} (#${rep.orderNum})</button>`
+          `<button type="button" class="ref-back-chip" onclick="app.jumpToOrderLine(${rep.orderNum})" title="Перейти к ответной строке">${rep.matchType === 'direct_quote' ? '❝' : '↩'} Ответ от ${this.escapeHtml(rep.playerName)} (#${rep.orderNum})</button>`
         ).join('');
 
         return `
@@ -5376,11 +5922,11 @@ ${chronoTranscript}
                   <span class="bonus-chip base">База: ${this.fmtSignedTemp(ln.baseTemp)}</span>
                   ${flowD !== 0 ? `<span class="bonus-chip ${flowD < 0 ? 'flow' : 'penalty'}">🔗 Связка: ${this.fmtSignedTemp(flowD)}</span>` : ''}
                   ${flipD !== 0 ? (ln.refOrderNum
-                    ? `<button type="button" class="bonus-chip flip flip-btn" onclick="app.jumpToOrderLine(${ln.refOrderNum})" title="Показать исходную фразу соперника">${refLabel}</button>`
-                    : `<span class="bonus-chip flip">${refLabel}</span>`) : ''}
+                    ? `<button type="button" class="bonus-chip ${refChipCls} flip-btn" onclick="app.jumpToOrderLine(${ln.refOrderNum})" title="Показать исходную фразу соперника">${refLabel}</button>`
+                    : `<span class="bonus-chip ${refChipCls}">${refLabel}</span>`) : ''}
                   ${backChips}
                 </div>
-                ${ln.refSnippet && flipD !== 0 ? `<div class="bonus-note-line">↳ В ответ на: «${this.escapeHtml(ln.refSnippet)}»</div>` : ''}
+                ${quotedDisplay && flipD !== 0 ? `<div class="bonus-note-line">↳ ${isDirect ? 'Цитата' : 'Обыграно'} из #${ln.refOrderNum || '?'}: «${this.escapeHtml(quotedDisplay)}»</div>` : ''}
                 ${ln.bonusNote ? `<div class="bonus-note-line">${this.escapeHtml(ln.bonusNote)}</div>` : ''}
               ` : ''}
             </div>
@@ -5564,6 +6110,9 @@ ${chronoTranscript}
           this.cfg.sharedRhymes = !!state.settings.sharedRhymes;
           this.cfg.blindMode = !!state.settings.blindMode;
           this.cfg.harshJudge = !!state.settings.harshJudge;
+          if (typeof state.settings.judgeHarshness === 'number') {
+            this.setJudgeHarshness(state.settings.judgeHarshness, false);
+          }
           if (state.settings.beatPreset && BEAT_PRESETS[state.settings.beatPreset]) {
             this.beat.setPreset(state.settings.beatPreset);
           }
@@ -5672,11 +6221,12 @@ ${chronoTranscript}
 
         // Сводка настроек
         const s = st.settings || {};
+        const hmOnline = this.getHarshnessMeta(typeof s.judgeHarshness === 'number' ? s.judgeHarshness : this.cfg.judgeHarshness);
         document.getElementById('onlineSettingsSummary').innerHTML = `
           <div class="info-tile"><small>Блоки рифм</small><strong>${Math.floor((s.totalLines || 8) / 4)} блока (${s.totalLines || 8} стр.)</strong></div>
           <div class="info-tile"><small>Бит и темп</small><strong>${this.escapeHtml((s.beatPreset || 'boombap').toUpperCase())} • ${s.bpm || 92} BPM</strong></div>
           <div class="info-tile"><small>Рифмы</small><strong>${s.blindMode ? '🔒 Вслепую' : 'Открытые'}</strong></div>
-          <div class="info-tile"><small>Судья</small><strong>${s.harshJudge ? '🔥 Уличный 18+' : 'Стандарт'}</strong></div>
+          <div class="info-tile"><small>Судья</small><strong>${s.harshJudge ? '🔥 18+' : 'Стандарт'} • ${hmOnline.label} (${hmOnline.value}%)</strong></div>
         `;
 
         const startBtn = document.getElementById('onlineStartMatchBtn');
@@ -6427,109 +6977,6 @@ ${chronoTranscript}
         } catch (err) {
           this.toast(`Не удалось загрузить модели: ${err.message}`, 'err');
         }
-      },
-
-      async callAiText(prompt, { maxTokens = 800, jsonMode = false, temperature = 0.85 } = {}) {
-        const key = (this.ai.apiKey || '').trim();
-        const model = this.getActiveModelId();
-        if (!key) throw new Error('API-ключ не задан');
-        const t0 = performance.now();
-
-        if (this.ai.provider === 'gemini') {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-          const body = {
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: {
-              maxOutputTokens: maxTokens,
-              temperature
-            }
-          };
-          if (jsonMode) body.generationConfig.responseMimeType = 'application/json';
-
-          const r = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-          });
-          const rawText = await r.text();
-          let j = {};
-          try { j = JSON.parse(rawText); } catch (e) {}
-          if (!r.ok) {
-            const e = new Error(j.error?.message || `HTTP ${r.status}`);
-            e.status = r.status;
-            e.raw = rawText;
-            throw e;
-          }
-          const outText = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
-          if (!outText) {
-            const e = new Error('Модель вернула пустой ответ (возможно, фильтр безопасности)');
-            e.raw = rawText;
-            throw e;
-          }
-          return {
-            text: outText,
-            ms: Math.round(performance.now() - t0),
-            tokens: j.usageMetadata?.totalTokenCount || null,
-            raw: rawText
-          };
-        } else {
-          const isReasoning = /^(o1|o3|o4|gpt-5)/i.test(model);
-          const body = {
-            model,
-            messages: [{ role: 'user', content: prompt }]
-          };
-          if (isReasoning) {
-            body.max_completion_tokens = Math.max(maxTokens, 800);
-          } else {
-            body.max_tokens = maxTokens;
-            body.temperature = temperature;
-            if (jsonMode) body.response_format = { type: 'json_object' };
-          }
-          const r = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${key}`
-            },
-            body: JSON.stringify(body)
-          });
-          const rawText = await r.text();
-          let j = {};
-          try { j = JSON.parse(rawText); } catch (e) {}
-          if (!r.ok) {
-            const e = new Error(j.error?.message || `HTTP ${r.status}`);
-            e.status = r.status;
-            e.raw = rawText;
-            throw e;
-          }
-          const outText = (j.choices?.[0]?.message?.content || '').trim();
-          if (!outText) {
-            const e = new Error('Пустой ответ от OpenAI');
-            e.raw = rawText;
-            throw e;
-          }
-          return {
-            text: outText,
-            ms: Math.round(performance.now() - t0),
-            tokens: j.usage?.total_tokens || null,
-            raw: rawText
-          };
-        }
-      },
-
-      extractJson(str) {
-        const s = String(str || '').trim();
-        try { return JSON.parse(s); } catch (e) {}
-        const fenced = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
-        if (fenced) { try { return JSON.parse(fenced[1].trim()); } catch (e) {} }
-        const objStart = s.indexOf('{');
-        const arrStart = s.indexOf('[');
-        const start = (objStart !== -1 && (arrStart === -1 || objStart < arrStart)) ? objStart : arrStart;
-        if (start === -1) return null;
-        const endChar = s[start] === '{' ? '}' : ']';
-        const end = s.lastIndexOf(endChar);
-        if (end <= start) return null;
-        try { return JSON.parse(s.slice(start, end + 1)); } catch (e) { return null; }
       },
 
       async generateAiRhymeBlocks(count, topic) {
