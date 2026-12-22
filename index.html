@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- PeerJS для Онлайн 1v1 (запасной P2P WebRTC транспорт на GitHub Pages / localhost) -->
+  <!-- PeerJS для Онлайн 1v1 (запасной P2P WebRTC транспорт) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 
   <style>
@@ -867,7 +867,7 @@
     .callout.warn { background: rgba(251, 191, 36, 0.08); border-color: rgba(251, 191, 36, 0.34); color: #fde68a; }
     .callout.err { background: rgba(255, 107, 107, 0.09); border-color: rgba(255, 107, 107, 0.4); color: #fecaca; }
 
-    /* Модалка «Микрофон и речь» — 2 колонки на десктопе, вкладки на мобильных */
+    /* Модалка «Микрофон и речь» */
     .mic-tabs { display: flex; gap: 6px; }
     @media (min-width: 820px) { .mic-tabs { display: none; } }
     .mic-modal-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
@@ -885,9 +885,6 @@
     .vu-peak-mark { position: absolute; top: 0; bottom: 0; width: 2.5px; background: #fff; left: 0%; box-shadow: 0 0 6px #fff; }
     .wave-canvas { width: 100%; height: 64px; display: block; border-radius: 8px; background: #04060b; }
 
-    .rec-progress { height: 6px; border-radius: 99px; background: #172038; overflow: hidden; }
-    .rec-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--coral), var(--gold)); transition: width 0.08s linear; }
-
     /* Окно вывода речи */
     .speech-live-box {
       background: #060911; border: 1px solid #212e4b; border-radius: 12px;
@@ -899,7 +896,6 @@
       padding: 6px 8px; border-radius: 9px; background: #0e1424; border: 1px solid #1e293b; font-size: 12.5px;
     }
     .speech-line-time { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-dim); flex-shrink: 0; margin-top: 2px; }
-    .speech-interim { font-style: italic; color: var(--cryo-soft); text-shadow: 0 0 12px rgba(56, 189, 248, 0.5); font-size: 13px; padding: 4px 6px; }
     .rhyme-hit-banner {
       display: none; align-items: center; justify-content: center; gap: 7px;
       padding: 7px 10px; border-radius: 10px;
@@ -918,7 +914,7 @@
     .stat-mini small { display: block; font-size: 8.5px; color: var(--text-dim); }
     .stat-mini strong { font-size: 12px; color: #f8fafc; }
 
-    /* Выбор движка распознавания речи (3 карточки) */
+    /* Выбор движка распознавания речи */
     .stt-engine-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
     @media (min-width: 680px) { .stt-engine-grid { grid-template-columns: repeat(3, 1fr); } }
     .stt-card {
@@ -949,7 +945,7 @@
     @keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 
     /* ====================================================== */
-    /* ОНЛАЙН 1v1: ЛОББИ, ОЖИДАНИЕ ХОДА И ЧАТ */
+    /* ОНЛАЙН 1v1: ЛОББИ, ОЖИДАНИЕ ХОДА, ДИАГНОСТИКА И ЧАТ */
     /* ====================================================== */
     .online-join-box {
       display: flex; flex-direction: column; gap: 8px;
@@ -958,6 +954,15 @@
       border: 1px solid rgba(56, 189, 248, 0.30);
     }
     .online-join-row { display: flex; gap: 7px; }
+    .online-transport-row {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .online-net-diag {
+      font-family: var(--font-mono); font-size: 10px; line-height: 1.48;
+      color: #cbd5e1; background: #050811; border: 1px solid #223052;
+      border-radius: 10px; padding: 8px 10px; white-space: pre-wrap;
+      text-align: left; max-width: 100%; width: 100%;
+    }
     .online-code-card {
       padding: 20px 18px; text-align: center;
       background: linear-gradient(155deg, rgba(56, 189, 248, 0.14), rgba(13, 18, 32, 0.94));
@@ -1164,9 +1169,9 @@
             <button id="modeOnlineBtn" class="mode-card" onclick="app.setMode('online')">
               <div class="mode-card-top">
                 <span>Онлайн 1v1 (с другом)</span>
-                <span style="font-family:var(--font-mono);font-size:10px;color:var(--ok)">ONLINE • LIVE</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--ok)">ONLINE • RELAY</span>
               </div>
-              <span class="mode-card-sub">Баттл по коду комнаты с разных устройств</span>
+              <span class="mode-card-sub">Работает через любые роутеры и мобильный 4G</span>
             </button>
           </div>
 
@@ -1201,6 +1206,17 @@
                 onkeydown="if(event.key==='Enter')app.joinOnlineRoom()" />
               <button id="joinOnlineBtn" class="btn btn-ok" onclick="app.joinOnlineRoom()">🔗 Войти</button>
             </div>
+            <div class="online-transport-row">
+              <select id="onlineTransportSelect" class="select select-mono" style="padding:6px 9px;font-size:10.5px;"
+                onchange="app.setOnlineTransportPref(this.value)" title="Транспорт для онлайн-игры">
+                <option value="auto" selected>Авто: Relay WSS → P2P → Облако</option>
+                <option value="mqtt">Relay WSS (EMQX / HiveMQ / Mosquitto)</option>
+                <option value="peerjs">PeerJS P2P (WebRTC)</option>
+                <option value="cloud">Облако (если доступно)</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-mono" onclick="app.testOnlineNetwork('onlineNetDiagBox')" title="Проверить доступность серверов">🧪 Сеть</button>
+            </div>
+            <pre id="onlineNetDiagBox" class="online-net-diag hidden"></pre>
           </div>
 
           <div id="botDiffBox">
@@ -1305,7 +1321,6 @@
             </label>
             <div id="customBeatName" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);margin-top:4px;word-break:break-word;"></div>
 
-            <!-- Интерактивная волна и настройка начала основного бита (дропа) -->
             <div id="customWaveWrap" class="custom-wave-wrap hidden">
               <div class="custom-wave-head">
                 <span style="color:var(--cryo-soft);font-weight:700;">Начало бита (дроп)</span>
@@ -1377,8 +1392,12 @@
         <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
           <button class="btn btn-cryo btn-sm" onclick="app.copyRoomCode()">📋 Копировать код</button>
           <button class="btn btn-sm" onclick="app.copyRoomLink()">🔗 Копировать ссылку</button>
-          <button class="btn btn-sm btn-danger" onclick="app.leaveOnlineRoom(true)">✕ Выйти из комнаты</button>
+          <button id="onlineReconnectBtn" class="btn btn-sm hidden" onclick="app.reconnectOnlineMqtt(true)">↻ Переподключить</button>
+          <button class="btn btn-sm btn-mono" onclick="app.testOnlineNetwork('onlineWaitDiagBox')">🧪 Проверить сеть</button>
+          <button class="btn btn-sm btn-danger" onclick="app.leaveOnlineRoom(true)">✕ Выйти</button>
         </div>
+        <div id="onlineConnHint" class="callout warn hidden" style="max-width:600px;text-align:left;"></div>
+        <pre id="onlineWaitDiagBox" class="online-net-diag hidden" style="max-width:600px;"></pre>
         <div id="onlineUserIdInfo" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);word-break:break-all;"></div>
       </section>
 
@@ -1578,7 +1597,6 @@
         </div>
       </section>
 
-      <!-- Панель аудио-записи и нейросетевой расшифровки куплета -->
       <section id="reviewAudioBox" class="panel review-audio-box hidden">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
           <div id="reviewSttStatus" style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--cryo-soft);">
@@ -1612,7 +1630,6 @@
       </section>
 
       <div id="verdictBody" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-        <!-- Постоянное уведомление, если вместо ИИ сработал локальный судья (с причиной и кнопкой повтора) -->
         <div id="verdictAiNotice" class="callout warn hidden" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
           <div style="flex:1;min-width:220px;">
             <strong id="verdictAiNoticeTitle">⚠️ Сработал локальный судья вместо ИИ</strong>
@@ -1625,7 +1642,6 @@
           </div>
         </div>
 
-        <!-- Итоговый баннер и карточки игроков: открываются после вывода всех реплик -->
         <div id="verdictFinalWrap" class="verdict-final-wrap hidden">
           <section id="winnerBanner" class="panel winner-banner">
             <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.16em;color:var(--cryo-soft);margin-bottom:6px;">ВЕРДИКТ КРИО-СУДЬИ</div>
@@ -1652,7 +1668,6 @@
           </section>
         </div>
 
-        <!-- Панель управления поочерёдным выводом реплик -->
         <section id="verdictPlaybackBar" class="panel verdict-playback-bar">
           <div class="verdict-pb-top">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
@@ -1710,7 +1725,7 @@
     </main>
 
     <footer class="footer">
-      КРИО-БАТТЛ • Встроенный Web Audio битмейкер • Бот строго без озвучки (только текст)
+      КРИО-БАТТЛ v3.1 (Dual-Stack Online) • Встроенный Web Audio битмейкер • Бот строго без озвучки (только текст)
     </footer>
   </div>
 
@@ -1779,7 +1794,6 @@
         <button class="btn btn-sm" onclick="app.closeModal('modelCheckModal')">✕</button>
       </div>
 
-      <!-- Карточка состояния -->
       <div class="info-grid">
         <div class="info-tile"><small>Провайдер</small><strong id="diagProv">Демо</strong></div>
         <div class="info-tile"><small>ID модели</small><strong id="diagModel">local-demo</strong></div>
@@ -1794,7 +1808,6 @@
         </div>
       </div>
 
-      <!-- Тестовый запрос -->
       <div>
         <label class="field-label" for="diagPromptInput">Тестовый запрос (опционально)</label>
         <input id="diagPromptInput" class="input" type="text" value="Придумай одну короткую хлёсткую строчку для рэп-баттла на русском со словом «лёд» в конце." />
@@ -1807,7 +1820,6 @@
         <span id="diagLastTime" style="margin-left:auto;font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim);"></span>
       </div>
 
-      <!-- 3 последовательных шага диагностики -->
       <div class="diag-steps">
         <div id="diagStep1" class="diag-step">
           <div class="diag-step-head">
@@ -1834,10 +1846,8 @@
         </div>
       </div>
 
-      <!-- Умная подсказка при ошибке -->
       <div id="diagHintBox" class="callout err hidden"></div>
 
-      <!-- Подробный лог и сырой ответ -->
       <details class="log-details">
         <summary>Подробный лог и сырой ответ (без API-ключа)</summary>
         <pre id="diagRawLog" class="log-pre">Лог пока пуст.</pre>
@@ -1853,7 +1863,6 @@
         <button class="btn btn-sm" onclick="app.closeModal('micModal')">✕</button>
       </div>
 
-      <!-- Выбор движка распознавания речи (3 режима) -->
       <div class="stt-engine-grid">
         <button id="sttCardApi" class="stt-card active" onclick="app.setSttEngine('api')">
           <div class="stt-card-title"><span>🧠 Нейросеть по API</span><span class="badge cryo">РЕКОМ.</span></div>
@@ -1869,7 +1878,6 @@
         </button>
       </div>
 
-      <!-- Настройки выбранного движка STT -->
       <div id="sttEngineSettings" class="panel" style="padding:11px 13px;border-radius:13px;background:#0a0f1d;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
         <div id="sttApiOpts" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1;">
           <div style="min-width:190px;flex:1;">
@@ -1911,14 +1919,12 @@
         </div>
       </div>
 
-      <!-- Мобильные вкладки -->
       <div class="mic-tabs">
         <button id="micTabA" class="seg-btn active" style="flex:1" onclick="app.switchMicTab('a')">А. Микрофон и уровень</button>
         <button id="micTabB" class="seg-btn" style="flex:1" onclick="app.switchMicTab('b')">Б. Тест распознавания речи</button>
       </div>
 
       <div class="mic-modal-grid">
-        <!-- БЛОК А: НАСТРОЙКИ И ВЫБОР МИКРОФОНА -->
         <div id="micColA" class="mic-col">
           <div class="mic-col-title">
             <span>А. Настройки и выбор микрофона</span>
@@ -1973,7 +1979,6 @@
           <button id="micLevelBtn" class="btn btn-cryo btn-sm" onclick="app.toggleMicLevelTest()">▶ Включить проверку уровня</button>
         </div>
 
-        <!-- БЛОК Б: ТЕСТОВОЕ ОКНО ДЛЯ РАСПОЗНАВАНИЯ РЕЧИ -->
         <div id="micColB" class="mic-col tab-hidden">
           <div class="mic-col-title">
             <span>Б. Тест распознавания речи</span>
@@ -2062,13 +2067,12 @@
     </div>
   </div>
 
-  <!-- ======================= ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ ДЛЯ ОНЛАЙН 1v1 ======================= -->
+  <!-- ======================= ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ ДЛЯ ОНЛАЙН 1v1 (РЕЗЕРВ) ======================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Изолированный облачный транспорт (активируется, если в среде есть конфиг; иначе приложение автоматически использует P2P WebRTC)
     window.__cryoCloud = {
       available: false,
       app: null,
@@ -2101,7 +2105,7 @@
           this.available = !!this.user;
           return this.user;
         } catch (err) {
-          console.warn('Cloud transport unavailable, switching to P2P:', err);
+          console.warn('Cloud transport unavailable:', err);
           this.available = false;
           return null;
         }
@@ -2182,7 +2186,7 @@
     'use strict';
 
     // =========================================================================
-    // 1. КОНСТАНТЫ: ТЕМЫ БЛОКОВ, РИФМ-СЕМЕЙСТВА, МОДЕЛИ И ПРЕСЕТЫ БИТОВ
+    // 1. КОНСТАНТЫ: ТЕМЫ БЛОКОВ, РИФМ-СЕМЕЙСТВА, МОДЕЛИ, БИТЫ, ОНЛАЙН-БРОКЕРЫ
     // =========================================================================
     const BLOCK_THEMES = [
       { color: '#ff6b6b', spark: '#ff8f8f', grad: 'linear-gradient(135deg, #ff8f8f 0%, #ff6b6b 100%)' },
@@ -2190,6 +2194,20 @@
       { color: '#a78bfa', spark: '#c4b5fd', grad: 'linear-gradient(135deg, #c4b5fd 0%, #a78bfa 100%)' },
       { color: '#fbbf24', spark: '#fde68a', grad: 'linear-gradient(135deg, #fde68a 0%, #fbbf24 100%)' }
     ];
+
+    const MQTT_TOPIC_NS = 'cryobattle/v3/room';
+    const MQTT_BROKERS = [
+      { id: 'hivemq',    label: 'HiveMQ (8884)',    url: 'wss://broker.hivemq.com:8884/mqtt' },
+      { id: 'emqx',      label: 'EMQX (8084)',      url: 'wss://broker.emqx.io:8084/mqtt' },
+      { id: 'mosquitto', label: 'Mosquitto (8081)', url: 'wss://test.mosquitto.org:8081' }
+    ];
+    const PEER_ICE_CONFIG = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' }
+      ]
+    };
 
     const RHYME_FAMILIES = [
       {
@@ -2353,6 +2371,278 @@
     };
 
     // =========================================================================
+    // 1.5. ВСТРОЕННЫЙ MQTT 3.1.1 OVER WSS КЛИЕНТ (ZERO-DEPENDENCY RELAY)
+    // =========================================================================
+    class MiniMqttWsClient {
+      constructor(url, { clientId = '', keepAliveSec = 25, onMessage = null, onClose = null } = {}) {
+        this.url = url;
+        this.clientId = String(clientId || `cb_${Math.random().toString(36).slice(2, 12)}`).replace(/[^A-Za-z0-9_]/g, '').slice(0, 23);
+        this.keepAliveSec = keepAliveSec;
+        this.onMessage = onMessage;
+        this.onClose = onClose;
+        this.ws = null;
+        this.connected = false;
+        this.closedByUser = false;
+        this.rxBuf = new Uint8Array(0);
+        this.packetId = 1;
+        this.pingTimer = null;
+        this.connectWaiter = null;
+        this.subWaiters = new Map();
+        this.enc = new TextEncoder();
+        this.dec = new TextDecoder();
+      }
+
+      static concatBytes(parts) {
+        let total = 0;
+        for (let i = 0; i < parts.length; i++) total += parts[i].length;
+        const out = new Uint8Array(total);
+        let off = 0;
+        for (let i = 0; i < parts.length; i++) {
+          out.set(parts[i], off);
+          off += parts[i].length;
+        }
+        return out;
+      }
+
+      static encodeVarLen(num) {
+        const bytes = [];
+        let x = Math.max(0, Math.floor(num));
+        do {
+          let b = x % 128;
+          x = Math.floor(x / 128);
+          if (x > 0) b |= 0x80;
+          bytes.push(b);
+        } while (x > 0);
+        return new Uint8Array(bytes);
+      }
+
+      encodeUtf8Str(str) {
+        const b = this.enc.encode(String(str));
+        const lenHdr = new Uint8Array([(b.length >> 8) & 0xff, b.length & 0xff]);
+        return MiniMqttWsClient.concatBytes([lenHdr, b]);
+      }
+
+      buildPacket(headerByte, bodyParts) {
+        const body = MiniMqttWsClient.concatBytes(bodyParts);
+        const rem = MiniMqttWsClient.encodeVarLen(body.length);
+        return MiniMqttWsClient.concatBytes([new Uint8Array([headerByte]), rem, body]);
+      }
+
+      connect(timeoutMs = 5000) {
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          const finish = (ok, errOrNull) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            this.connectWaiter = null;
+            if (ok) resolve(this);
+            else reject(errOrNull || new Error('MQTT connect failed'));
+          };
+
+          const timer = setTimeout(() => {
+            this.close();
+            finish(false, new Error('Таймаут WSS соединения'));
+          }, timeoutMs);
+
+          this.connectWaiter = {
+            ok: () => finish(true),
+            fail: (err) => finish(false, err)
+          };
+
+          try {
+            this.ws = new WebSocket(this.url, 'mqtt');
+            this.ws.binaryType = 'arraybuffer';
+          } catch (err) {
+            finish(false, err);
+            return;
+          }
+
+          this.ws.onopen = () => {
+            const proto = new Uint8Array([
+              0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, // "MQTT"
+              0x04,                               // Protocol level 3.1.1
+              0x02,                               // Clean Session = 1
+              (this.keepAliveSec >> 8) & 0xff,
+              this.keepAliveSec & 0xff
+            ]);
+            const pkt = this.buildPacket(0x10, [proto, this.encodeUtf8Str(this.clientId)]);
+            try { this.ws.send(pkt); } catch (err) { finish(false, err); }
+          };
+
+          this.ws.onmessage = (ev) => {
+            if (ev.data instanceof ArrayBuffer) {
+              this.appendAndParse(new Uint8Array(ev.data));
+            } else if (ev.data && typeof ev.data.arrayBuffer === 'function') {
+              ev.data.arrayBuffer().then(ab => this.appendAndParse(new Uint8Array(ab))).catch(() => {});
+            }
+          };
+
+          this.ws.onerror = () => {
+            if (!settled) finish(false, new Error('WebSocket ошибка (порт/CORS/сеть)'));
+          };
+
+          this.ws.onclose = () => {
+            this.stopPing();
+            const wasConnected = this.connected;
+            this.connected = false;
+            this.subWaiters.forEach(w => w.fail(new Error('Соединение закрыто')));
+            this.subWaiters.clear();
+            if (!settled) {
+              finish(false, new Error('Сервер закрыл соединение'));
+            }
+            if (wasConnected && !this.closedByUser && this.onClose) {
+              this.onClose();
+            }
+          };
+        });
+      }
+
+      startPing() {
+        this.stopPing();
+        const intervalMs = Math.max(8000, Math.round(this.keepAliveSec * 650));
+        this.pingTimer = setInterval(() => {
+          if (this.connected && this.ws && this.ws.readyState === WebSocket.OPEN) {
+            try { this.ws.send(new Uint8Array([0xc0, 0x00])); } catch (e) {}
+          }
+        }, intervalMs);
+      }
+
+      stopPing() {
+        if (this.pingTimer) {
+          clearInterval(this.pingTimer);
+          this.pingTimer = null;
+        }
+      }
+
+      appendAndParse(chunk) {
+        this.rxBuf = MiniMqttWsClient.concatBytes([this.rxBuf, chunk]);
+        while (this.rxBuf.length >= 2) {
+          const headerByte = this.rxBuf[0];
+          let mul = 1;
+          let remLen = 0;
+          let pos = 1;
+          let done = false;
+          while (pos < this.rxBuf.length) {
+            const d = this.rxBuf[pos++];
+            remLen += (d & 127) * mul;
+            mul *= 128;
+            if ((d & 128) === 0) { done = true; break; }
+            if (mul > 128 * 128 * 128) return;
+          }
+          if (!done || this.rxBuf.length < pos + remLen) return;
+
+          const body = this.rxBuf.subarray(pos, pos + remLen);
+          this.rxBuf = this.rxBuf.slice(pos + remLen);
+          this.handlePacket(headerByte, body);
+        }
+      }
+
+      handlePacket(headerByte, body) {
+        const type = (headerByte >> 4) & 0x0f;
+        if (type === 2) {
+          // CONNACK
+          const rc = body.length >= 2 ? body[1] : 255;
+          if (rc === 0) {
+            this.connected = true;
+            this.startPing();
+            if (this.connectWaiter) this.connectWaiter.ok();
+          } else {
+            if (this.connectWaiter) this.connectWaiter.fail(new Error(`CONNACK отклонён (код ${rc})`));
+            this.close();
+          }
+        } else if (type === 3) {
+          // PUBLISH
+          if (body.length < 2) return;
+          const qos = (headerByte >> 1) & 0x03;
+          const topicLen = (body[0] << 8) | body[1];
+          let offset = 2 + topicLen;
+          if (offset > body.length) return;
+          const topic = this.dec.decode(body.subarray(2, offset));
+          if (qos > 0) {
+            if (offset + 2 > body.length) return;
+            const idHi = body[offset];
+            const idLo = body[offset + 1];
+            offset += 2;
+            if (qos === 1 && this.ws && this.ws.readyState === WebSocket.OPEN) {
+              try { this.ws.send(new Uint8Array([0x40, 0x02, idHi, idLo])); } catch (e) {}
+            }
+          }
+          const payloadStr = this.dec.decode(body.subarray(offset));
+          if (this.onMessage) this.onMessage(topic, payloadStr);
+        } else if (type === 9) {
+          // SUBACK
+          if (body.length < 3) return;
+          const id = (body[0] << 8) | body[1];
+          const rc = body[2];
+          const w = this.subWaiters.get(id);
+          if (w) {
+            this.subWaiters.delete(id);
+            if (rc === 0x80) w.fail(new Error('Брокер отклонил подписку на топик'));
+            else w.ok();
+          }
+        }
+        // type === 13 (PINGRESP) и 4 (PUBACK) игнорируются штатно
+      }
+
+      subscribe(topic, timeoutMs = 4500) {
+        return new Promise((resolve, reject) => {
+          if (!this.connected || !this.ws || this.ws.readyState !== WebSocket.OPEN) {
+            reject(new Error('MQTT не подключён'));
+            return;
+          }
+          const id = this.packetId;
+          this.packetId = this.packetId >= 65535 ? 1 : this.packetId + 1;
+          const timer = setTimeout(() => {
+            this.subWaiters.delete(id);
+            reject(new Error('Таймаут SUBACK'));
+          }, timeoutMs);
+          this.subWaiters.set(id, {
+            ok: () => { clearTimeout(timer); resolve(); },
+            fail: (err) => { clearTimeout(timer); reject(err); }
+          });
+          const idBytes = new Uint8Array([(id >> 8) & 0xff, id & 0xff]);
+          const qosByte = new Uint8Array([0x00]);
+          const pkt = this.buildPacket(0x82, [idBytes, this.encodeUtf8Str(topic), qosByte]);
+          try {
+            this.ws.send(pkt);
+          } catch (err) {
+            clearTimeout(timer);
+            this.subWaiters.delete(id);
+            reject(err);
+          }
+        });
+      }
+      publish(topic, payloadStr, retain = false) {
+        if (!this.connected || !this.ws || this.ws.readyState !== WebSocket.OPEN) return false;
+        const payloadBytes = this.enc.encode(String(payloadStr));
+        const headerByte = retain ? 0x31 : 0x30;
+        const pkt = this.buildPacket(headerByte, [this.encodeUtf8Str(topic), payloadBytes]);
+        try {
+          this.ws.send(pkt);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      close() {
+        this.closedByUser = true;
+        this.connected = false;
+        this.stopPing();
+        if (this.ws) {
+          try {
+            if (this.ws.readyState === WebSocket.OPEN) {
+              this.ws.send(new Uint8Array([0xe0, 0x00]));
+            }
+          } catch (e) {}
+          try { this.ws.close(); } catch (e) {}
+          this.ws = null;
+        }
+      }
+    }
+
+    // =========================================================================
     // 2. АУДИО-ДВИЖОК С ЦЕЛЬНЫМ ВОСПРОИЗВЕДЕНИЕМ И АНАЛИЗОМ ДРОПА
     // =========================================================================
     class BeatClockEngine {
@@ -2469,7 +2759,6 @@
         this.preset = 'custom';
       }
 
-      // Автоматический поиск начала основного бита (дропа) и оценка BPM по НЧ-энергии (бочка/808)
       async analyzeCustomAudio(file) {
         const ctx = this.ensureCtx();
         if (!ctx) return null;
@@ -2482,7 +2771,6 @@
         const ch1 = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : null;
         const len = ch0.length;
 
-        // 180 бинов огибающей полной и низкочастотной энергии для волны
         const numBins = 180;
         const fullBins = new Float32Array(numBins);
         const lowBins = new Float32Array(numBins);
@@ -2507,7 +2795,6 @@
         this.customFullBins = fullBins;
         this.customLowBins = lowBins;
 
-        // Анализ первых 45с (окна по 50мс) для поиска дропа
         const secPerFrame = 0.05;
         const maxAnalyzeSec = Math.min(audioBuf.duration, 45);
         const nFrames = Math.max(10, Math.floor(maxAnalyzeSec / secPerFrame));
@@ -2550,7 +2837,6 @@
         if (detectedDrop < 0.35) detectedDrop = 0;
         this.customDropSec = Math.round(detectedDrop * 100) / 100;
 
-        // Автокорреляция онсетов для оценки BPM (74..156)
         const onset = new Float32Array(nFrames);
         for (let f = 1; f < nFrames; f++) {
           onset[f] = Math.max(0, frameLow[f] - frameLow[f - 1]) + Math.max(0, frameFull[f] - frameFull[f - 1]) * 0.5;
@@ -2571,7 +2857,6 @@
         return { dropSec: this.customDropSec, bpm: this.customAutoBpm, duration: this.customDurationSec };
       }
 
-      // Точная перемотка для бесшовного продолжения трека между игроками и блоками
       seekContinuous(sec) {
         const target = Math.max(0, Number(sec) || 0);
         this.pausedOffsetSec = target;
@@ -2821,7 +3106,6 @@
         try {
           this.stream = await navigator.mediaDevices.getUserMedia({ audio: audioCfg });
         } catch (err) {
-          // Если сохранённый микрофон отключён — безопасно откатываемся на системный по умолчанию
           if (micPrefs.deviceId && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError')) {
             delete audioCfg.deviceId;
             this.stream = await navigator.mediaDevices.getUserMedia({ audio: audioCfg });
@@ -2999,7 +3283,6 @@
     // =========================================================================
     const app = {
       beat: new BeatClockEngine(),
-      testBeat: new BeatClockEngine(),
       battleRecorder: new AudioWavRecorder(),
       testRecorder: new AudioWavRecorder(),
       lineRecorder: new AudioWavRecorder(),
@@ -3070,7 +3353,6 @@
       },
       usedRhymeLabels: [],
 
-      // Состояние поочерёдного вывода реплик на экране вердикта
       verdictPlayback: {
         timer: null,
         revealWinnerTimeout: null,
@@ -3085,14 +3367,27 @@
         verdict: null
       },
 
-      // Состояние онлайн-баттла 1v1
+      // Состояние онлайн-баттла 1v1 (Multi-Broker MQTT WSS + PeerJS STUN + Облако)
       online: {
         active: false,
-        transport: null, // 'cloud' | 'peerjs'
-        role: null,      // 'p1' (хост) | 'p2' (гость)
+        transport: null,          // 'mqtt' | 'peerjs' | 'cloud'
+        preferredTransport: 'auto',
+        inviteTransport: '',
+        inviteBrokerId: '',
+        role: null,               // 'p1' (хост) | 'p2' (гость)
         roomCode: '',
         userId: '',
         connected: false,
+        connStateText: '',
+        connHint: '',
+        mqtt: null,
+        hostMqttClients: [],
+        probeClients: [],
+        brokerId: '',
+        brokerLabel: '',
+        brokerLatencyMs: 0,
+        readyTransports: [],
+        onlineLocked: false,
         peer: null,
         conn: null,
         unsub: null,
@@ -3100,18 +3395,23 @@
         hostChat: [],
         guestChat: [],
         lastChatTs: 0,
+        lastStateVersion: 0,
+        lastRemoteSeenTs: 0,
+        seenMsgIds: new Set(),
+        pendingStatePush: false,
+        pendingGuestSubmit: null,
         handledTurnKey: '',
         renderedVerdictMatchId: 0,
-        evaluatingMatchId: 0
+        evaluatingMatchId: 0,
+        joinRetryTimer: null,
+        joinTimeoutTimer: null,
+        reconnectTimer: null,
+        peerConnTimer: null,
+        peerFallbackTimer: null
       },
 
-      // Графика
       rafId: null, trail: [], sparks: [], ripples: [], bgParticles: [], bgMode: 'neutral', tapTimes: [], gridRO: null,
-
-      // Боевой микрофон
       rec: null, micOn: false, micGraceUntil: 0, micLastRowIdx: -1,
-
-      // Тестовый микрофон и VU-метр
       testStream: null, testAudioCtx: null, testAnalyser: null, testVuRaf: null, testPeakHold: 0,
       testSR: null, testSrRunning: false, testSrStartPerf: 0,
       testSrLines: [], testSrDurTimer: null,
@@ -3160,13 +3460,25 @@
           }
         });
 
-        // Автоопределение ?room=XXXXXX из ссылки приглашения
+        // ID игрока + разбор пригласительной ссылки ?room=XXXXXX&b=BROKER&t=TRANSPORT
         this.online.userId = (window.crypto && crypto.randomUUID)
           ? crypto.randomUUID()
           : `mc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         try {
+          const savedTr = localStorage.getItem('cryo_online_transport');
+          if (['auto', 'mqtt', 'peerjs', 'cloud'].includes(savedTr)) {
+            this.online.preferredTransport = savedTr;
+            const sel = document.getElementById('onlineTransportSelect');
+            if (sel) sel.value = savedTr;
+          }
           const params = new URLSearchParams(window.location.search);
           const inviteRoom = (params.get('room') || '').trim().toUpperCase();
+          const inviteBroker = (params.get('b') || '').trim().toLowerCase();
+          const inviteTransport = (params.get('t') || '').trim().toLowerCase();
+          if (inviteBroker) this.online.inviteBrokerId = inviteBroker;
+          if (['mqtt', 'peerjs', 'cloud'].includes(inviteTransport)) {
+            this.online.inviteTransport = inviteTransport;
+          }
           if (inviteRoom && inviteRoom.length >= 4) {
             this.setMode('online');
             const inp = document.getElementById('onlineJoinCodeInput');
@@ -3174,6 +3486,22 @@
             this.toast(`Приглашение в комнату ${inviteRoom}! Введите ник и нажмите «Войти».`, 'ok');
           }
         } catch (e) {}
+
+        // Автовосстановление связи при возврате на вкладку (особенно на телефонах)
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && this.online.active && this.online.transport === 'mqtt') {
+            if (!this.online.mqtt || !this.online.mqtt.connected) {
+              this.reconnectOnlineMqtt(false);
+            } else if (this.online.role === 'p2') {
+              this.sendOutPacket({ type: 'sync_req', uid: this.online.userId, name: this.cfg.p2Name });
+            }
+          }
+        });
+        window.addEventListener('online', () => {
+          if (this.online.active && this.online.transport === 'mqtt' && (!this.online.mqtt || !this.online.mqtt.connected)) {
+            this.reconnectOnlineMqtt(false);
+          }
+        });
       },
 
       // -----------------------------------------------------------------------
@@ -3641,17 +3969,14 @@
         }
         const dur = Math.max(0.1, this.beat.customDurationSec || 1);
         const dropX = Math.max(0, Math.min(w, ((this.beat.customDropSec || 0) / dur) * w));
-        // Подсвечиваем зону разогрева до дропа
         ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
         ctx.fillRect(0, 0, dropX, h);
-        // Вертикальный маркер начала основного бита
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(dropX, 0);
         ctx.lineTo(dropX, h);
         ctx.stroke();
-        // Верхний треугольник-флажок
         ctx.fillStyle = '#fbbf24';
         ctx.beginPath();
         ctx.moveTo(dropX - 5, 0);
@@ -3662,7 +3987,6 @@
       },
 
       computeCustomWarmupPlan(isContinuation = false) {
-        // Для всех следующих блоков и игроков — строго 1 пустая строка прогрева (без текста)
         if (isContinuation) {
           return {
             isWarmup: true,
@@ -3774,7 +4098,7 @@
         const result = [];
         pickedFamilies.forEach((fam, idx) => {
           this.usedRhymeLabels.push(fam.label);
-          let wordsPool = [...fam.words];
+          const wordsPool = [...fam.words];
           const chosen = [];
           const useHarsh = this.cfg.harshJudge && Array.isArray(fam.harsh) && fam.harsh.length > 0 && Math.random() < 0.45;
           if (useHarsh) {
@@ -3919,7 +4243,6 @@
           this.renderRhymePreview();
         }
 
-        // Инициализация пустых строчек
         this.battle.capturedLines = { p1: [], p2: [] };
         ['p1', 'p2'].forEach(pk => {
           const blocks = pk === 'p1' ? this.battle.p1Blocks : this.battle.p2Blocks;
@@ -3937,7 +4260,6 @@
           });
         });
 
-        // Чередование блоков: первый → второй → первый → второй...
         const first = (this.cfg.mode === 'bot' && this.cfg.firstTurn === 'p2') ? 'p2' : 'p1';
         const second = first === 'p1' ? 'p2' : 'p1';
         this.battle.turnSchedule = [];
@@ -3957,7 +4279,6 @@
       },
 
       async beginTurn(playerKey, blockIdx, opts = {}) {
-        // Разблокируем AudioContext синхронно в рамках клика пользователя
         this.beat.ensureCtx();
         this.beat.pause();
         this.stopArenaLoop();
@@ -3995,14 +4316,12 @@
         const numBlocks = blocks.length;
         const activeName = playerKey === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
 
-        // 1-й ход: авто-разогрев до дропа (если загружен свой бит); все следующие ходы — строго 1 строка прогрева
         const warmupPlan = this.computeCustomWarmupPlan(isContinuation);
         const leadRows = warmupPlan.leadRows;
         this.battle.phaseOffsetSec = warmupPlan.phaseOffsetSec;
         this.battle.isWarmupTurn = warmupPlan.isWarmup;
         this.battle.warmupRows = leadRows;
 
-        // Формируем строки раунда: пустые строки разогрева (без текста) + 4 строки блока
         const rows = [];
         for (let i = 0; i < leadRows; i++) {
           rows.push({
@@ -4032,7 +4351,6 @@
         }
         this.battle.activeRows = rows;
 
-        // Обновляем DAW-панель
         const dawBpm = document.getElementById('dawBpm');
         const dawBlock = document.getElementById('dawBlockBadge');
         const dawPerf = document.getElementById('dawPerformer');
@@ -4101,7 +4419,6 @@
           }));
           if (!document.getElementById('screenArena').classList.contains('active')) return;
         } else if (this.micPrefs.autoMic !== false) {
-          // Авто-включение микрофона по умолчанию до старта бита
           await this.toggleMic(true);
         }
 
@@ -4148,7 +4465,7 @@
 ${tone}
 ${oppCtx}
 КРИТИЧЕСКИ ВАЖНО:
-- Каждая из 4 строк ОБЯЗАЛЬНО должна заканчиваться ровно своим словом из списка:
+- Каждая из 4 строк ОБЯЗАТЕЛЬНО должна заканчиваться ровно своим словом из списка:
   1) ${blk.words[0]}
   2) ${blk.words[1]}
   3) ${blk.words[2]}
@@ -4293,7 +4610,6 @@ ${oppCtx}
             const cell = document.createElement('div');
             cell.className = 'grid-cell';
             if (rowObj.isLeadIn) {
-              // Строго пустые ячейки «для разогрева» — никакого текста и рифм!
               cell.classList.add('countin-cell');
               if (rowObj.isWarmup) cell.classList.add('warmup-cell');
               cell.innerHTML = `<span class="cell-dot"></span>`;
@@ -4369,7 +4685,6 @@ ${oppCtx}
             return;
           }
 
-          // Общие цельные часы трека
           const elapsed = this.beat.getContinuousElapsedSec();
           const mins = Math.floor(elapsed / 60);
           const secs = Math.floor(elapsed % 60);
@@ -4392,7 +4707,6 @@ ${oppCtx}
           const colIdx = beatIdx % 4;
           const currRow = this.battle.activeRows[currRowIdx];
 
-          // Автопрокрутка сетки к текущей строке
           if (currRow?.rowEl) {
             const targetCenter = (viewport.clientHeight || 340) * 0.42;
             const rowCenter = currRow.rowEl.offsetTop + currRow.rowEl.offsetHeight / 2;
@@ -4401,7 +4715,6 @@ ${oppCtx}
             rowsWrap.style.transform = `translateY(${currentScrollY.toFixed(1)}px)`;
           }
 
-          // Снятие замка со скрытой рифмы за 2 удара до начала строки
           this.battle.activeRows.forEach((rObj, rI) => {
             if (!rObj.isLeadIn && !rObj.revealed && clamped >= rI * 4 - 2) {
               rObj.revealed = true;
@@ -4419,11 +4732,9 @@ ${oppCtx}
             }
           });
 
-          // Событие нового удара (beat)
           if (beatIdx !== this.battle.lastBeatIndex) {
             this.battle.lastBeatIndex = beatIdx;
 
-            // Вспышка на моменте входа в основной бит (после разогрева / 1-строчного прогрева)
             if (currRow && !currRow.isLeadIn && !this.battle.dropFlared) {
               this.battle.dropFlared = true;
               frame.classList.remove('drop-flash');
@@ -4434,7 +4745,6 @@ ${oppCtx}
               if (ptDrop) this.ripples.push({ x: ptDrop.x, y: ptDrop.y, r: 10, a: 0.95, color: '#fbbf24' });
             }
 
-            // Обновляем LED-индикаторы 1-2-3-4
             for (let l = 0; l < 4; l++) {
               const led = document.getElementById(`led${l}`);
               if (!led) continue;
@@ -4442,7 +4752,6 @@ ${oppCtx}
               if (l === colIdx) led.classList.add(colIdx === 3 ? 'lit-rhyme' : 'lit');
             }
 
-            // Подсветка ячейки
             document.querySelectorAll('.grid-cell.cell-hit').forEach(el => el.classList.remove('cell-hit'));
             document.querySelectorAll('.grid-cell.rhyme-flare').forEach(el => el.classList.remove('rhyme-flare'));
             const activeCell = currRow?.cells?.[colIdx];
@@ -4484,7 +4793,6 @@ ${oppCtx}
               }
             }
 
-            // Постепенный вывод слов бота прямо в ячейках (строго текстом, без озвучки!)
             if (isBot && currRow && !currRow.isLeadIn) {
               const bItem = this.battle.botScript[currRow.lineInBlock];
               if (bItem) {
@@ -4504,7 +4812,6 @@ ${oppCtx}
               }
             }
 
-            // Искры и волна на 4-й рифмованной ячейке
             if (colIdx === 3 && currRow && !currRow.isLeadIn) {
               const fr = frame.getBoundingClientRect();
               const pt = this.getCellCenterInFrame(currRowIdx, 3, fr);
@@ -4520,7 +4827,6 @@ ${oppCtx}
             }
           }
 
-          // Отрисовка параболического шарика, кометного следа и частиц
           const w = frame.clientWidth || 600;
           const h = frame.clientHeight || 360;
           ctx.clearRect(0, 0, w, h);
@@ -4649,7 +4955,6 @@ ${oppCtx}
         this.battle.finishedTurn = true;
         this.stopArenaLoop();
 
-        // Фиксируем точную позицию трека, чтобы следующий игрок/блок продолжили с того же места
         const secPerBeat = 60 / Math.max(40, this.beat.bpm || 92);
         const totalBeats = (this.battle.activeRows?.length || 0) * 4;
         const rawEndSec = this.beat.getContinuousElapsedSec();
@@ -5574,7 +5879,7 @@ ${oppCtx}
             let rawType = String(adj.matchType || '').trim().toLowerCase();
             let sourceQuote = String(adj.sourceQuote || '').trim();
             let replyQuote = String(adj.replyQuote || '').trim();
-            let rawBonusNote = String(adj.bonusNote || '').trim();
+            const rawBonusNote = String(adj.bonusNote || '').trim();
 
             const invalidRef = !allowedForLine.length || !refLine || !allowedForLine.includes(refLine);
             const forbiddenType = /^(style|vibe|theme|similar|none|similarity)$/.test(rawType);
@@ -6690,13 +6995,128 @@ ${chronoTranscript}
       },
 
       // -----------------------------------------------------------------------
-      // ОНЛАЙН 1v1: СОЗДАНИЕ/ПОДКЛЮЧЕНИЕ КОМНАТЫ, ОБЛАКО + PEERJS, ЦЕЛЬНЫЙ ТРЕК
+      // ОНЛАЙН 1v1: MULTI-BROKER MQTT WSS RELAY + PEERJS (STUN) + ОБЛАКО
       // -----------------------------------------------------------------------
+      setOnlineTransportPref(val) {
+        const clean = ['auto', 'mqtt', 'peerjs', 'cloud'].includes(val) ? val : 'auto';
+        this.online.preferredTransport = clean;
+        try { localStorage.setItem('cryo_online_transport', clean); } catch (e) {}
+      },
+
       generateRoomCode() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         let out = '';
         for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
         return out;
+      },
+
+      getMqttTopic(suffix, code = this.online.roomCode) {
+        return `${MQTT_TOPIC_NS}/${String(code || '').toUpperCase()}/${suffix}`;
+      },
+
+      clearOnlineTimers() {
+        ['joinRetryTimer', 'joinTimeoutTimer', 'reconnectTimer', 'peerConnTimer', 'peerFallbackTimer'].forEach(k => {
+          if (this.online[k]) {
+            clearTimeout(this.online[k]);
+            clearInterval(this.online[k]);
+            this.online[k] = null;
+          }
+        });
+      },
+
+      closeMqttList(listKey, keepClient = null) {
+        const list = this.online[listKey];
+        if (!Array.isArray(list)) {
+          this.online[listKey] = [];
+          return;
+        }
+        list.forEach(c => {
+          if (c && c !== keepClient) {
+            try { c.close(); } catch (e) {}
+          }
+        });
+        this.online[listKey] = keepClient ? [keepClient] : [];
+      },
+
+      setOnlineHint(msg) {
+        this.online.connHint = String(msg || '');
+        const el = document.getElementById('onlineConnHint');
+        if (!el) return;
+        if (this.online.connHint) {
+          el.textContent = this.online.connHint;
+          el.classList.remove('hidden');
+        } else {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+      },
+
+      markMsgSeen(msg) {
+        const mid = msg && msg._mid;
+        if (!mid) return false;
+        if (this.online.seenMsgIds.has(mid)) return true;
+        this.online.seenMsgIds.add(mid);
+        if (this.online.seenMsgIds.size > 240) {
+          const first = this.online.seenMsgIds.values().next().value;
+          this.online.seenMsgIds.delete(first);
+        }
+        return false;
+      },
+
+      sendMqttPacket(topic, payload, client = this.online.mqtt, retain = false) {
+        if (!client || !client.connected) return false;
+        const packet = {
+          ...payload,
+          _mid: `${this.online.userId.slice(0, 6)}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          _from: this.online.userId,
+          _ts: Date.now()
+        };
+        return client.publish(topic, JSON.stringify(packet), retain);
+      },
+
+      sendOutPacket(payload, retain = false) {
+        if (this.online.transport === 'mqtt') {
+          const suffix = this.online.role === 'p1' ? 'to_guest' : 'to_host';
+          return this.sendMqttPacket(this.getMqttTopic(suffix), payload, this.online.mqtt, retain);
+        }
+        if (this.online.transport === 'peerjs' && this.online.conn && this.online.conn.open) {
+          try {
+            this.online.conn.send(payload);
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+        return false;
+      },
+
+      refreshHostReadyBadge() {
+        if (!this.online.active || this.online.role !== 'p1' || this.online.onlineLocked) return;
+        const list = this.online.readyTransports || [];
+        if (list.length) {
+          this.online.connected = true;
+          this.online.connStateText = `Слушаем: ${list.join(' + ')}`;
+        } else {
+          this.online.connected = false;
+          this.online.connStateText = 'Подключение к серверам...';
+        }
+        if (document.getElementById('screenOnlineWait')?.classList.contains('active')) {
+          this.renderOnlineWaitScreen();
+        }
+      },
+
+      addReadyTransportLabel(label) {
+        if (!Array.isArray(this.online.readyTransports)) this.online.readyTransports = [];
+        if (!this.online.readyTransports.includes(label)) {
+          this.online.readyTransports.push(label);
+          this.refreshHostReadyBadge();
+        }
+      },
+
+      removeReadyTransportLabel(label) {
+        if (!Array.isArray(this.online.readyTransports)) return;
+        this.online.readyTransports = this.online.readyTransports.filter(x => x !== label);
+        this.refreshHostReadyBadge();
       },
 
       buildFreshOnlineBattlePayload(roomCode, p1Name, p2Name = '') {
@@ -6729,9 +7149,11 @@ ${chronoTranscript}
           });
         });
 
+        const nextVer = (Number(this.online.lastStateVersion) || 0) + 1;
         return {
           roomCode,
           matchId: Date.now(),
+          version: nextVer,
           phase: 'waiting',
           p1Name: (p1Name || 'ИГРОК 1').trim().toUpperCase(),
           p2Name: p2Name ? String(p2Name).trim().toUpperCase() : '',
@@ -6741,7 +7163,7 @@ ${chronoTranscript}
           activeStatus: 'waiting',
           trackResumeSec: 0,
           settings: {
-            totalLines: this.cfg.totalLines || 8,
+            totalLines: numBlocks * 4,
             leadInRows: this.cfg.leadInRows || 1,
             sharedRhymes: !!document.getElementById('sharedRhymesToggle')?.checked,
             blindMode: !!document.getElementById('blindModeToggle')?.checked,
@@ -6762,214 +7184,890 @@ ${chronoTranscript}
 
       async pushOnlineState(state) {
         if (!this.online.active || !state) return;
+        const nextVer = Math.max(Number(state.version) || 0, Number(this.online.lastStateVersion) || 0) + 1;
+        state.version = nextVer;
+        this.online.lastStateVersion = nextVer;
         this.online.roomState = state;
+
         if (this.online.transport === 'cloud') {
           await window.__cryoCloud.pushState(this.online.roomCode, state);
-        } else if (this.online.transport === 'peerjs' && this.online.role === 'p1' && this.online.conn?.open) {
-          this.online.conn.send({ type: 'state', state });
+        } else if (this.online.transport === 'mqtt') {
+          const ok = this.sendOutPacket({ type: 'state', state }, true);
+          if (!ok) {
+            this.online.pendingStatePush = true;
+            this.scheduleMqttReconnect();
+          }
+        } else if (this.online.transport === 'peerjs') {
+          this.sendOutPacket({ type: 'state', state }, false);
         }
       },
 
+      connectMqttBroker(broker, { role, roomCode, onMessage, onClose, timeoutMs = 6500 } = {}) {
+        const rand = Math.random().toString(36).slice(2, 10);
+        const clientId = `cb${role === 'p1' ? '1' : '2'}_${this.online.userId.slice(0, 4)}_${rand}`;
+        const t0 = performance.now();
+        const client = new MiniMqttWsClient(broker.url, {
+          clientId,
+          keepAliveSec: 25,
+          onMessage: (topic, payloadStr) => {
+            if (onMessage) onMessage(client, broker, topic, payloadStr);
+          },
+          onClose: () => {
+            if (onClose) onClose(client, broker);
+          }
+        });
+        return client.connect(timeoutMs).then(() => {
+          const subTopic = this.getMqttTopic(role === 'p1' ? 'to_host' : 'to_guest', roomCode);
+          return client.subscribe(subTopic, 5000).then(() => ({
+            client,
+            broker,
+            latencyMs: Math.round(performance.now() - t0)
+          }));
+        }).catch(err => {
+          try { client.close(); } catch (e) {}
+          throw err;
+        });
+      },
+
+      handleMqttRawMessage(client, broker, _topic, payloadStr) {
+        let msg = null;
+        try { msg = JSON.parse(payloadStr); } catch (e) { return; }
+        if (!msg || msg._from === this.online.userId) return;
+        if (this.markMsgSeen(msg)) return;
+        this.online.lastRemoteSeenTs = Date.now();
+
+        if (this.online.role === 'p1') {
+          this.handleIncomingHostMessage(msg, client, broker, 'mqtt', null);
+        } else {
+          this.handleIncomingGuestMessage(msg, client, broker, 'mqtt', null);
+        }
+      },
+
+      scheduleMqttReconnect() {
+        if (!this.online.active || this.online.transport !== 'mqtt') return;
+        if (this.online.reconnectTimer) return;
+        this.online.connected = false;
+        this.online.connStateText = 'Переподключение Relay...';
+        if (document.getElementById('screenOnlineWait')?.classList.contains('active')) {
+          this.renderOnlineWaitScreen();
+        }
+        this.online.reconnectTimer = setTimeout(() => {
+          this.online.reconnectTimer = null;
+          this.reconnectOnlineMqtt(false);
+        }, 2200);
+      },
+
+      async reconnectOnlineMqtt(manual = false) {
+        if (!this.online.active || (this.online.transport && this.online.transport !== 'mqtt')) return;
+        if (this.online.role === 'p1' && !this.online.roomState?.guestJoined) {
+          this.closeMqttList('hostMqttClients', null);
+          if (this.online.mqtt) { try { this.online.mqtt.close(); } catch (e) {} this.online.mqtt = null; }
+          this.online.readyTransports = (this.online.readyTransports || []).filter(l => !MQTT_BROKERS.some(b => l.startsWith(b.label.split(' ')[0])));
+          await this.startHostMqttListeners(this.online.roomCode);
+          if (manual) this.toast('Повторный поиск Relay-серверов завершён', 'ok');
+          return;
+        }
+
+        this.closeMqttList('hostMqttClients', null);
+        this.closeMqttList('probeClients', null);
+        if (this.online.mqtt) { try { this.online.mqtt.close(); } catch (e) {} this.online.mqtt = null; }
+
+        const ordered = [
+          ...MQTT_BROKERS.filter(b => b.id === this.online.brokerId),
+          ...MQTT_BROKERS.filter(b => b.id !== this.online.brokerId)
+        ];
+
+        for (const broker of ordered) {
+          try {
+            const res = await this.connectMqttBroker(broker, {
+              role: this.online.role,
+              roomCode: this.online.roomCode,
+              onMessage: (c, b, t, p) => this.handleMqttRawMessage(c, b, t, p),
+              onClose: (c) => {
+                if (this.online.transport === 'mqtt' && this.online.mqtt === c) this.scheduleMqttReconnect();
+              },
+              timeoutMs: 6000
+            });
+            if (!this.online.active) { try { res.client.close(); } catch (e) {} return; }
+            this.online.mqtt = res.client;
+            this.online.brokerId = res.broker.id;
+            this.online.brokerLabel = res.broker.label;
+            this.online.brokerLatencyMs = res.latencyMs;
+            this.online.connected = true;
+            this.online.connStateText = `Relay WSS • ${res.broker.label} (${res.latencyMs}мс)`;
+            this.setOnlineHint('');
+
+            if (this.online.role === 'p1') {
+              if (this.online.roomState) {
+                this.online.pendingStatePush = false;
+                this.sendOutPacket({ type: 'state', state: this.online.roomState }, true);
+              }
+            } else {
+              this.sendOutPacket({ type: 'sync_req', uid: this.online.userId, name: this.cfg.p2Name });
+              if (this.online.pendingGuestSubmit) {
+                if (this.sendOutPacket(this.online.pendingGuestSubmit)) {
+                  this.online.pendingGuestSubmit = null;
+                  this.toast('Отложенный блок доставлен хосту!', 'ok');
+                }
+              }
+            }
+
+            if (manual) this.toast(`Relay переподключён: ${res.broker.label}`, 'ok');
+            if (document.getElementById('screenOnlineWait')?.classList.contains('active')) {
+              this.renderOnlineWaitScreen();
+            }
+            return;
+          } catch (err) {}
+        }
+
+        this.online.connected = false;
+        this.online.connStateText = 'Нет связи с Relay-серверами';
+        if (manual) this.toast('Не удалось подключиться ни к одному Relay-серверу', 'err');
+        if (document.getElementById('screenOnlineWait')?.classList.contains('active')) {
+          this.renderOnlineWaitScreen();
+        }
+      },
+
+      async startHostMqttListeners(code) {
+        const order = this.online.inviteBrokerId
+          ? [
+              ...MQTT_BROKERS.filter(b => b.id === this.online.inviteBrokerId),
+              ...MQTT_BROKERS.filter(b => b.id !== this.online.inviteBrokerId)
+            ]
+          : MQTT_BROKERS;
+
+        this.online.hostMqttClients = [];
+        const results = await Promise.all(order.map(b =>
+          this.connectMqttBroker(b, {
+            role: 'p1',
+            roomCode: code,
+            onMessage: (c, br, t, p) => this.handleMqttRawMessage(c, br, t, p),
+            onClose: (c, br) => {
+              if (!this.online.active) return;
+              if (this.online.onlineLocked) {
+                if (this.online.transport === 'mqtt' && this.online.mqtt === c) {
+                  this.scheduleMqttReconnect();
+                }
+                return;
+              }
+              this.online.hostMqttClients = this.online.hostMqttClients.filter(x => x !== c);
+              this.removeReadyTransportLabel(br.label.split(' ')[0]);
+            },
+            timeoutMs: 6500
+          }).then(res => {
+            if (!this.online.active || this.online.onlineLocked) {
+              try { res.client.close(); } catch (e) {}
+              return null;
+            }
+            this.online.hostMqttClients.push(res.client);
+            if (!this.online.mqtt) {
+              this.online.mqtt = res.client;
+              this.online.brokerId = res.broker.id;
+              this.online.brokerLabel = res.broker.label;
+              this.online.brokerLatencyMs = res.latencyMs;
+            }
+            // Публикуем retained-маячок комнаты, чтобы друг сразу нашёл её даже если хост свернул вкладку (например, пошёл в Telegram)!
+            if (this.online.roomState) {
+              this.sendMqttPacket(this.getMqttTopic('to_guest', code), { type: 'state', state: this.online.roomState }, res.client, true);
+            }
+            this.addReadyTransportLabel(res.broker.label.split(' ')[0]);
+            return res;
+          }).catch(() => null)
+        ));
+
+        const okList = results.filter(Boolean).sort((a, b) => a.latencyMs - b.latencyMs);
+        if (!okList.length) {
+          throw new Error('Все Relay WSS серверы недоступны');
+        }
+        return okList;
+      },
+
+      startHostPeerListener(code) {
+        return new Promise((resolve, reject) => {
+          if (typeof window.Peer !== 'function') {
+            reject(new Error('PeerJS не загрузился'));
+            return;
+          }
+          let peer;
+          try {
+            peer = new window.Peer(`cryo-room-${code}`, { config: PEER_ICE_CONFIG });
+          } catch (err) {
+            reject(err);
+            return;
+          }
+          this.online.peer = peer;
+          let opened = false;
+          const timer = setTimeout(() => {
+            if (!opened) {
+              try { peer.destroy(); } catch (e) {}
+              if (this.online.peer === peer) this.online.peer = null;
+              reject(new Error('Таймаут PeerJS сервера'));
+            }
+          }, 9000);
+
+          peer.on('open', () => {
+            opened = true;
+            clearTimeout(timer);
+            if (!this.online.active || this.online.onlineLocked) {
+              try { peer.destroy(); } catch (e) {}
+              if (this.online.peer === peer) this.online.peer = null;
+              resolve(null);
+              return;
+            }
+            this.addReadyTransportLabel('PeerJS');
+            resolve(peer);
+          });
+
+          peer.on('connection', (conn) => {
+            if (!this.online.active) { try { conn.close(); } catch (e) {} return; }
+            if (this.online.onlineLocked && this.online.transport !== 'peerjs') {
+              try { conn.close(); } catch (e) {}
+              return;
+            }
+            this.wirePeerConn(conn, 'p1', '', true);
+          });
+
+          peer.on('error', (err) => {
+            clearTimeout(timer);
+            if (!opened) {
+              try { peer.destroy(); } catch (e) {}
+              if (this.online.peer === peer) this.online.peer = null;
+              reject(new Error(`PeerJS: ${err?.type || err?.message || err}`));
+            } else if (this.online.transport === 'peerjs') {
+              this.toast(`PeerJS ошибка: ${err?.type || err?.message}`, 'warn');
+            }
+          });
+        });
+      },
+
+      wirePeerConn(conn, role, p2Name = '', isStandby = false) {
+        if (!isStandby) this.online.conn = conn;
+        conn.on('open', () => {
+          if (this.online.peerConnTimer) { clearTimeout(this.online.peerConnTimer); this.online.peerConnTimer = null; }
+          if (this.online.onlineLocked && this.online.transport !== 'peerjs') {
+            try { conn.close(); } catch (e) {}
+            return;
+          }
+          if (role === 'p2') {
+            conn.send({ type: 'join_req', uid: this.online.userId, name: p2Name });
+          } else if (this.online.roomState && !this.online.onlineLocked) {
+            try { conn.send({ type: 'state', state: this.online.roomState }); } catch (e) {}
+          }
+        });
+        conn.on('data', (data) => {
+          if (!this.online.active) return;
+          if (role === 'p1') this.handleIncomingHostMessage(data, null, null, 'peerjs', conn);
+          else this.handleIncomingGuestMessage(data, null, null, 'peerjs', conn);
+        });
+        conn.on('close', () => {
+          if (this.online.transport !== 'peerjs' || this.online.conn !== conn) return;
+          this.online.connected = false;
+          this.online.connStateText = 'P2P соединение закрыто';
+          if (this.online.active) this.toast('P2P соединение прервано', 'warn');
+        });
+        conn.on('error', (err) => {
+          if (this.online.transport === 'peerjs' && this.online.conn === conn) {
+            this.toast(`Ошибка P2P канала: ${err?.message || err}`, 'err');
+          }
+        });
+      },
+
+      startGuestMqttProbes(code, p2Name) {
+        const order = this.online.inviteBrokerId
+          ? [
+              ...MQTT_BROKERS.filter(b => b.id === this.online.inviteBrokerId),
+              ...MQTT_BROKERS.filter(b => b.id !== this.online.inviteBrokerId)
+            ]
+          : MQTT_BROKERS;
+
+        this.online.probeClients = [];
+        return Promise.all(order.map(b =>
+          this.connectMqttBroker(b, {
+            role: 'p2',
+            roomCode: code,
+            onMessage: (client, broker, _topic, payloadStr) => {
+              if (!this.online.active) return;
+              if (this.online.onlineLocked && (this.online.transport !== 'mqtt' || this.online.mqtt !== client)) return;
+              let msg = null;
+              try { msg = JSON.parse(payloadStr); } catch (e) { return; }
+              if (!msg || msg._from === this.online.userId) return;
+              if (this.markMsgSeen(msg)) return;
+              this.handleIncomingGuestMessage(msg, client, broker, 'mqtt', null);
+            },
+            onClose: (client) => {
+              if (this.online.onlineLocked && this.online.transport === 'mqtt' && this.online.mqtt === client) {
+                this.scheduleMqttReconnect();
+              }
+            },
+            timeoutMs: 6500
+          }).then(res => {
+            if (!this.online.active || this.online.onlineLocked) {
+              try { res.client.close(); } catch (e) {}
+              return null;
+            }
+            this.online.probeClients.push(res.client);
+            this.sendMqttPacket(this.getMqttTopic('to_host', code), {
+              type: 'join_req',
+              uid: this.online.userId,
+              name: p2Name
+            }, res.client);
+            return res;
+          }).catch(() => null)
+        )).then(arr => arr.filter(Boolean));
+      },
+
+      startGuestPeerAttempt(code, p2Name, silentIfDual = false) {
+        return new Promise((resolve, reject) => {
+          if (typeof window.Peer !== 'function') {
+            reject(new Error('PeerJS не загрузился'));
+            return;
+          }
+          if (this.online.onlineLocked) { resolve(null); return; }
+
+          let peer;
+          try {
+            peer = new window.Peer(undefined, { config: PEER_ICE_CONFIG });
+          } catch (err) {
+            reject(err);
+            return;
+          }
+          this.online.peer = peer;
+          let settled = false;
+          const fail = (msg) => {
+            if (settled) return;
+            settled = true;
+            if (this.online.peerConnTimer) { clearTimeout(this.online.peerConnTimer); this.online.peerConnTimer = null; }
+            if (!this.online.onlineLocked && this.online.peer === peer) {
+              try { peer.destroy(); } catch (e) {}
+              this.online.peer = null;
+            }
+            reject(new Error(msg));
+          };
+          this.online.peerConnTimer = setTimeout(() => {
+            fail('Таймаут P2P (12с). NAT/4G блокирует прямое соединение — используйте Relay WSS.');
+          }, 12000);
+
+          peer.on('open', () => {
+            if (!this.online.active || this.online.onlineLocked) {
+              try { peer.destroy(); } catch (e) {}
+              if (this.online.peer === peer) this.online.peer = null;
+              if (!settled) { settled = true; resolve(null); }
+              return;
+            }
+            const conn = peer.connect(`cryo-room-${code}`, { reliable: true });
+            this.wirePeerConn(conn, 'p2', p2Name, silentIfDual);
+            conn.on('open', () => {
+              if (!settled) { settled = true; resolve(conn); }
+            });
+          });
+          peer.on('error', (err) => {
+            const map = {
+              'peer-unavailable': `Комната ${code} не найдена в PeerJS`,
+              'network': 'Нет доступа к PeerJS сигналинг-серверу',
+              'server-error': 'Ошибка сервера PeerJS'
+            };
+            fail(map[err?.type] || `PeerJS ошибка: ${err?.type || err?.message}`);
+          });
+        });
+      },
+
+      subscribeCloudRoom(code) {
+        if (this.online.unsub) { try { this.online.unsub(); } catch (e) {} }
+        this.online.unsub = window.__cryoCloud.subscribeRoom(
+          code,
+          (data) => {
+            if (!this.online.active || (this.online.onlineLocked && this.online.transport !== 'cloud')) return;
+            try {
+              if (data.hostChatJson) this.online.hostChat = JSON.parse(data.hostChatJson);
+              if (data.guestChatJson) this.online.guestChat = JSON.parse(data.guestChatJson);
+            } catch (e) {}
+            this.renderOnlineChats(true);
+            if (data.stateJson) {
+              try {
+                const st = JSON.parse(data.stateJson);
+                if (this.online.role === 'p1' && !this.online.onlineLocked && st.guestJoined) {
+                  this.online.onlineLocked = true;
+                  this.online.transport = 'cloud';
+                  this.closeMqttList('hostMqttClients', null);
+                  if (this.online.peer) { try { this.online.peer.destroy(); } catch (e) {} this.online.peer = null; }
+                }
+                this.applyOnlineRoomState(st);
+              } catch (e) {}
+            }
+          },
+          (err) => {
+            if (this.online.transport === 'cloud') {
+              this.toast(`Ошибка облачной синхронизации: ${err?.message || err}`, 'warn');
+            }
+          }
+        );
+      },
+
+      async createOnlineRoomCloud(code, p1Name) {
+        if (!window.__cryoCloud) throw new Error('Облако недоступно');
+        const st = this.online.roomState || this.buildFreshOnlineBattlePayload(code, p1Name, '');
+        await window.__cryoCloud.createRoom(code, st);
+        this.online.roomState = st;
+        this.subscribeCloudRoom(code);
+        this.addReadyTransportLabel('Облако');
+      },
+
+      async joinOnlineRoomCloud(code, p2Name) {
+        if (!window.__cryoCloud) throw new Error('Облако недоступно');
+        const data = await window.__cryoCloud.getRoom(code);
+        if (!data || !data.stateJson) throw new Error(`Комната ${code} не найдена в облаке`);
+        const st = JSON.parse(data.stateJson);
+        if (st.guestJoined && st.p2Uid && st.p2Uid !== this.online.userId) {
+          throw new Error('Комната уже занята двумя игроками');
+        }
+        st.guestJoined = true;
+        st.p2Uid = this.online.userId;
+        st.p2Name = p2Name;
+        await window.__cryoCloud.joinRoom(code, st);
+        this.online.onlineLocked = true;
+        this.online.transport = 'cloud';
+        this.online.connected = true;
+        this.online.connStateText = 'Облако активно';
+        this.online.roomState = st;
+        this.closeMqttList('probeClients', null);
+        if (this.online.peer) { try { this.online.peer.destroy(); } catch (e) {} this.online.peer = null; }
+        this.subscribeCloudRoom(code);
+        this.applyOnlineRoomState(st);
+      },
+
       async createOnlineRoom() {
+        const btn = document.getElementById('createOnlineBtn');
+        const p1Name = (document.getElementById('p1NameInput')?.value || 'ИГРОК 1').trim().toUpperCase();
+        this.cfg.p1Name = p1Name;
+        this.cfg.sharedRhymes = !!document.getElementById('sharedRhymesToggle')?.checked;
+        this.cfg.blindMode = !!document.getElementById('blindModeToggle')?.checked;
+        this.cfg.harshJudge = !!document.getElementById('harshJudgeToggle')?.checked;
+        this.cfg.totalLines = Number(document.getElementById('linesSelect')?.value || 8);
+
         await this.leaveOnlineRoom(false);
+        await this.refreshRhymeSets(false);
+
         const code = this.generateRoomCode();
-        const myName = (document.getElementById('p1NameInput')?.value || 'ИГРОК 1').trim().toUpperCase();
         this.online.active = true;
         this.online.role = 'p1';
         this.online.roomCode = code;
         this.online.hostChat = [];
         this.online.guestChat = [];
+        this.online.lastStateVersion = 0;
+        this.online.readyTransports = [];
+        this.online.onlineLocked = false;
         this.online.handledTurnKey = '';
         this.online.renderedVerdictMatchId = 0;
         this.online.evaluatingMatchId = 0;
+        this.online.pendingStatePush = false;
+        this.online.seenMsgIds.clear();
+        this.online.roomState = this.buildFreshOnlineBattlePayload(code, p1Name, '');
+        this.online.lastStateVersion = this.online.roomState.version;
+        this.online.connected = false;
+        this.online.connStateText = 'Подключение к серверам...';
+        this.setOnlineHint('');
 
-        const initialState = this.buildFreshOnlineBattlePayload(code, myName, '');
-        this.online.roomState = initialState;
-
-        // 1) Пробуем облачный транспорт, если настроен
-        try {
-          if (window.__cryoCloud) {
-            await window.__cryoCloud.createRoom(code, initialState);
-            this.online.transport = 'cloud';
-            this.online.connected = true;
-            this.online.unsub = window.__cryoCloud.subscribeRoom(code, (docData) => {
-              try {
-                if (docData.hostChatJson) this.online.hostChat = JSON.parse(docData.hostChatJson);
-                if (docData.guestChatJson) this.online.guestChat = JSON.parse(docData.guestChatJson);
-                this.renderOnlineChats(true);
-                if (docData.stateJson) this.applyOnlineRoomState(JSON.parse(docData.stateJson));
-              } catch (e) {}
-            });
-            this.applyOnlineRoomState(initialState);
-            this.toast(`Комната ${code} создана (облако)!`, 'ok');
-            return;
-          }
-        } catch (err) {}
-
-        // 2) Автоматический P2P WebRTC (PeerJS) для GitHub Pages и localhost
-        if (!window.Peer) {
-          this.online.active = false;
-          this.toast('PeerJS ещё загружается или заблокирован. Попробуйте через пару секунд.', 'warn');
-          return;
-        }
-        this.online.transport = 'peerjs';
-        const peer = new window.Peer(`cryobattle-${code.toLowerCase()}`);
-        this.online.peer = peer;
-        peer.on('open', () => {
-          this.online.connected = true;
-          this.applyOnlineRoomState(initialState);
-          this.toast(`Комната ${code} открыта (P2P)! Отправьте код другу.`, 'ok');
-        });
-        peer.on('connection', (conn) => {
-          this.online.conn = conn;
-          conn.on('data', (msg) => this.handleHostPeerMessage(msg));
-          conn.on('close', () => {
-            if (this.online.active) {
-              this.toast('Соперник отключился от комнаты', 'warn');
-              if (this.online.roomState) {
-                this.online.roomState.guestJoined = false;
-                this.applyOnlineRoomState(this.online.roomState);
-              }
-            }
-          });
-        });
-        peer.on('error', (err) => {
-          this.toast(`Ошибка PeerJS: ${err.message}`, 'err');
-        });
         this.renderOnlineWaitScreen();
         this.showScreen('screenOnlineWait');
+
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Создаём комнату...'; }
+        const pref = this.online.preferredTransport || 'auto';
+        const tasks = [];
+
+        if (pref === 'auto' || pref === 'mqtt') {
+          tasks.push(this.startHostMqttListeners(code));
+        }
+        if (pref === 'auto' || pref === 'peerjs') {
+          tasks.push(this.startHostPeerListener(code));
+        }
+        if (pref === 'cloud' || (pref === 'auto' && typeof __firebase_config !== 'undefined' && __firebase_config)) {
+          tasks.push(this.createOnlineRoomCloud(code, p1Name));
+        }
+
+        try {
+          const settled = await Promise.allSettled(tasks);
+          const anyOk = settled.some(r => r.status === 'fulfilled' && r.value !== null && (!Array.isArray(r.value) || r.value.length > 0));
+          if (!anyOk && !this.online.readyTransports.length) {
+            const firstErr = settled.find(r => r.status === 'rejected')?.reason;
+            throw (firstErr || new Error('Ни один онлайн-сервер не ответил'));
+          }
+          if (!this.online.onlineLocked) {
+            if (pref === 'peerjs') this.online.transport = 'peerjs';
+            else if (pref === 'cloud') this.online.transport = 'cloud';
+            else this.online.transport = this.online.hostMqttClients.length ? 'mqtt' : 'peerjs';
+          }
+          this.refreshHostReadyBadge();
+          this.toast(`Комната ${code} открыта (${this.online.readyTransports.join(' + ')})! Отправьте код другу.`, 'ok');
+        } catch (err) {
+          this.online.connected = false;
+          this.online.connStateText = 'Ошибка сети';
+          this.setOnlineHint(`Не удалось открыть комнату: ${err.message}. Нажмите «🧪 Проверить сеть», чтобы увидеть, какой сервер заблокирован провайдером.`);
+          this.renderOnlineWaitScreen();
+          this.testOnlineNetwork('onlineWaitDiagBox');
+          this.toast(`Ошибка создания комнаты: ${err.message}`, 'err');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '⚡ Создать онлайн-комнату (Хост)'; }
+        }
       },
 
       async joinOnlineRoom() {
-        const code = (document.getElementById('onlineJoinCodeInput')?.value || '').trim().toUpperCase();
+        const inp = document.getElementById('onlineJoinCodeInput');
+        const code = String(inp?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
         if (code.length < 4) {
-          this.toast('Введите корректный код комнаты', 'warn');
+          this.toast('Введите корректный код комнаты (например, K9M4X2)', 'warn');
           return;
         }
+        const p2Name = (document.getElementById('p1NameInput')?.value || 'ИГРОК 2').trim().toUpperCase();
+        this.cfg.p2Name = p2Name;
+
+        const btn = document.getElementById('joinOnlineBtn');
         await this.leaveOnlineRoom(false);
-        const myName = (document.getElementById('p1NameInput')?.value || 'ИГРОК 2').trim().toUpperCase();
+
         this.online.active = true;
         this.online.role = 'p2';
         this.online.roomCode = code;
         this.online.hostChat = [];
         this.online.guestChat = [];
+        this.online.lastStateVersion = 0;
+        this.online.readyTransports = [];
+        this.online.onlineLocked = false;
         this.online.handledTurnKey = '';
         this.online.renderedVerdictMatchId = 0;
-
-        // 1) Пробуем облачный транспорт
-        try {
-          if (window.__cryoCloud) {
-            const docData = await window.__cryoCloud.getRoom(code);
-            if (docData && docData.stateJson) {
-              const st = JSON.parse(docData.stateJson);
-              st.p2Name = myName;
-              st.p2Uid = this.online.userId;
-              st.guestJoined = true;
-              await window.__cryoCloud.joinRoom(code, st);
-              this.online.transport = 'cloud';
-              this.online.connected = true;
-              this.online.unsub = window.__cryoCloud.subscribeRoom(code, (d) => {
-                try {
-                  if (d.hostChatJson) this.online.hostChat = JSON.parse(d.hostChatJson);
-                  if (d.guestChatJson) this.online.guestChat = JSON.parse(d.guestChatJson);
-                  this.renderOnlineChats(true);
-                  if (d.stateJson) this.applyOnlineRoomState(JSON.parse(d.stateJson));
-                } catch (e) {}
-              });
-              this.applyOnlineRoomState(st);
-              this.toast(`Вы вошли в комнату ${code}!`, 'ok');
-              return;
-            }
-          }
-        } catch (err) {}
-
-        // 2) Автоматический P2P WebRTC (PeerJS)
-        if (!window.Peer) {
-          this.online.active = false;
-          this.toast('PeerJS недоступен — проверьте соединение.', 'warn');
-          return;
-        }
-        this.online.transport = 'peerjs';
-        const peer = new window.Peer();
-        this.online.peer = peer;
-        this.online.roomState = { roomCode: code, phase: 'waiting', p1Name: 'ХОСТ', p2Name: myName, guestJoined: false, settings: {} };
+        this.online.evaluatingMatchId = 0;
+        this.online.pendingGuestSubmit = null;
+        this.online.seenMsgIds.clear();
+        this.online.connected = false;
+        this.online.connStateText = 'Поиск комнаты...';
+        this.setOnlineHint('');
+        this.online.roomState = {
+          roomCode: code,
+          p1Name: 'ПОИСК ХОСТА...',
+          p2Name,
+          guestJoined: false,
+          phase: 'waiting',
+          settings: { totalLines: this.cfg.totalLines || 8, beatPreset: this.beat.preset || 'boombap', bpm: this.beat.bpm || 92 }
+        };
         this.renderOnlineWaitScreen();
         this.showScreen('screenOnlineWait');
-        peer.on('open', () => {
-          const conn = peer.connect(`cryobattle-${code.toLowerCase()}`, { reliable: true });
-          this.online.conn = conn;
-          conn.on('open', () => {
-            this.online.connected = true;
-            conn.send({ type: 'join', name: myName, uid: this.online.userId });
-            this.toast(`Подключено к комнате ${code}!`, 'ok');
-          });
-          conn.on('data', (msg) => this.handleGuestPeerMessage(msg));
-          conn.on('close', () => {
-            if (this.online.active) this.toast('Связь с хостом потеряна', 'warn');
-          });
-        });
-        peer.on('error', (err) => {
-          this.toast(`Не удалось войти в комнату: ${err.message}`, 'err');
-        });
+
+        if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
+        const pref = this.online.preferredTransport || 'auto';
+
+        try {
+          if (pref === 'cloud') {
+            await this.joinOnlineRoomCloud(code, p2Name);
+            return;
+          }
+          if (pref === 'peerjs') {
+            this.online.transport = 'peerjs';
+            await this.startGuestPeerAttempt(code, p2Name, false);
+            return;
+          }
+
+          // Режим 'mqtt' или 'auto': сразу шлём join_req по ВСЕМ 3 MQTT WSS брокерам!
+          this.online.transport = 'mqtt';
+          const mqttOk = await this.startGuestMqttProbes(code, p2Name);
+
+          if (!mqttOk.length && pref === 'mqtt') {
+            throw new Error('Все Relay WSS серверы недоступны (нажмите «🧪 Проверить сеть»)');
+          }
+
+          if (pref === 'auto') {
+            // Если MQTT не дал ответа за 1.5с (или все MQTT-порты заблокированы), параллельно подключаемся через PeerJS (порт 443)!
+            const startFallback = () => {
+              if (!this.online.active || this.online.onlineLocked) return;
+              this.startGuestPeerAttempt(code, p2Name, true).catch(() => {});
+              if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                this.joinOnlineRoomCloud(code, p2Name).catch(() => {});
+              }
+            };
+            if (!mqttOk.length) startFallback();
+            else this.online.peerFallbackTimer = setTimeout(startFallback, 1500);
+          }
+
+          if (!this.online.onlineLocked) {
+            this.online.joinRetryTimer = setInterval(() => {
+              if (this.online.onlineLocked || !this.online.active) {
+                clearInterval(this.online.joinRetryTimer);
+                this.online.joinRetryTimer = null;
+                return;
+              }
+              this.online.probeClients.forEach(c => {
+                if (c && c.connected) {
+                  this.sendMqttPacket(this.getMqttTopic('to_host', code), {
+                    type: 'join_req',
+                    uid: this.online.userId,
+                    name: p2Name
+                  }, c);
+                }
+              });
+            }, 1700);
+
+            this.online.joinTimeoutTimer = setTimeout(() => {
+              if (!this.online.onlineLocked && this.online.active) {
+                this.online.connStateText = 'Хост не отвечает...';
+                this.setOnlineHint('Проверьте: 1) У обоих внизу страницы версия v3.1 (обновите через Ctrl+Shift+R). 2) Код комнаты введён точно. 3) У хоста открыта вкладка комнаты. 4) Нажмите «🧪 Проверить сеть».');
+                this.renderOnlineWaitScreen();
+              }
+            }, 12000);
+          }
+        } catch (err) {
+          this.online.connected = false;
+          this.online.connStateText = 'Не удалось войти';
+          this.setOnlineHint(`Ошибка входа: ${err.message}. Нажмите «🧪 Проверить сеть» для диагностики.`);
+          this.renderOnlineWaitScreen();
+          this.testOnlineNetwork('onlineWaitDiagBox');
+          this.toast(`Не удалось войти: ${err.message}`, 'err');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '🔗 Войти'; }
+        }
       },
 
-      handleHostPeerMessage(msg) {
+      async handleIncomingHostMessage(msg, sourceClient = null, sourceBroker = null, srcTransport = 'mqtt', srcConn = null) {
+        if (!msg || typeof msg !== 'object' || !this.online.active || this.online.role !== 'p1') return;
         const st = this.online.roomState;
-        if (!st || !msg) return;
-        if (msg.type === 'join') {
-          st.p2Name = String(msg.name || 'ИГРОК 2').trim().toUpperCase().slice(0, 18);
-          st.p2Uid = String(msg.uid || '');
-          st.guestJoined = true;
-          this.pushOnlineState(st);
-          this.applyOnlineRoomState(st);
-        } else if (msg.type === 'chat' && msg.entry) {
-          this.online.guestChat.push(msg.entry);
-          if (this.online.guestChat.length > 30) this.online.guestChat.shift();
+        if (!st) return;
+
+        if (msg.type === 'ping') {
+          if (srcTransport === 'mqtt' && sourceClient) {
+            this.sendMqttPacket(this.getMqttTopic('to_guest'), { type: 'pong', ts: msg.ts }, sourceClient);
+          } else {
+            this.sendOutPacket({ type: 'pong', ts: msg.ts });
+          }
+          return;
+        }
+        if (msg.type === 'leave') {
+          this.toast('Соперник покинул комнату', 'warn');
+          this.leaveOnlineRoom(false);
+          this.showScreen('screenSetup');
+          return;
+        }
+        if (msg.type === 'chat' && msg.entry) {
+          const e = msg.entry;
+          if (!this.online.guestChat.some(x => x.ts === e.ts && x.text === e.text)) {
+            this.online.guestChat.push(e);
+            if (this.online.guestChat.length > 30) this.online.guestChat.shift();
+          }
           this.renderOnlineChats(true);
-        } else if (msg.type === 'status_update') {
-          st.activeStatus = msg.status;
-          this.pushOnlineState(st);
-          if (st.phase === 'battle') {
-            const turn = st.turnSchedule[st.turnIdx];
-            if (turn && turn.player !== this.online.role) {
-              this.renderOnlineTurnWaitScreen(st, false);
+          return;
+        }
+        if (msg.type === 'join_req' || msg.type === 'join') {
+          if (st.guestJoined && st.p2Uid && msg.uid && st.p2Uid !== msg.uid) {
+            if (srcTransport === 'mqtt' && sourceClient) {
+              this.sendMqttPacket(this.getMqttTopic('to_guest'), { type: 'room_full', uid: msg.uid }, sourceClient);
+            } else if (srcTransport === 'peerjs' && srcConn && srcConn.open) {
+              try { srcConn.send({ type: 'room_full', uid: msg.uid }); } catch (e) {}
+            }
+            return;
+          }
+
+          // Фиксируем именно тот канал (конкретный MQTT-брокер или PeerJS), через который гость реально достучался!
+          if (!this.online.onlineLocked || this.online.transport === srcTransport) {
+            this.online.onlineLocked = true;
+            this.online.transport = srcTransport;
+            if (srcTransport === 'mqtt' && sourceClient && sourceBroker) {
+              this.online.mqtt = sourceClient;
+              this.online.brokerId = sourceBroker.id;
+              this.online.brokerLabel = sourceBroker.label;
+              this.online.connected = true;
+              this.online.connStateText = `Relay WSS • ${sourceBroker.label}`;
+              this.closeMqttList('hostMqttClients', sourceClient);
+              if (this.online.peer) { try { this.online.peer.destroy(); } catch (e) {} this.online.peer = null; }
+              if (this.online.unsub) { try { this.online.unsub(); } catch (e) {} this.online.unsub = null; }
+            } else if (srcTransport === 'peerjs' && srcConn) {
+              this.online.conn = srcConn;
+              this.online.connected = true;
+              this.online.connStateText = 'P2P WebRTC Live';
+              this.closeMqttList('hostMqttClients', null);
+              if (this.online.mqtt) { try { this.online.mqtt.close(); } catch (e) {} this.online.mqtt = null; }
+              if (this.online.unsub) { try { this.online.unsub(); } catch (e) {} this.online.unsub = null; }
             }
           }
-        } else if (msg.type === 'submit_block') {
-          const start = (Number(msg.blockIdx) || 0) * 4;
-          (msg.lines || []).forEach((txt, i) => {
-            if (st.capturedLines[msg.player]?.[start + i]) st.capturedLines[msg.player][start + i].text = txt;
+
+          this.setOnlineHint('');
+          st.guestJoined = true;
+          st.p2Uid = msg.uid || st.p2Uid || 'guest';
+          st.p2Name = String(msg.name || st.p2Name || 'ИГРОК 2').trim().toUpperCase().slice(0, 18);
+          await this.pushOnlineState(st);
+          this.online.hostChat.forEach(entry => {
+            this.sendOutPacket({ type: 'chat', role: 'p1', entry });
+          });
+          this.applyOnlineRoomState(st);
+          this.toast(`🔥 ${st.p2Name} подключился (${this.online.transport === 'mqtt' ? (this.online.brokerLabel || 'Relay WSS') : 'PeerJS P2P'})!`, 'ok');
+          return;
+        }
+        if (msg.type === 'sync_req') {
+          if (srcTransport === 'mqtt' && sourceClient && sourceBroker) {
+            this.online.mqtt = sourceClient;
+            this.online.brokerId = sourceBroker.id;
+            this.online.brokerLabel = sourceBroker.label;
+          }
+          this.sendOutPacket({ type: 'state', state: st }, this.online.transport === 'mqtt');
+          this.online.hostChat.forEach(entry => {
+            this.sendOutPacket({ type: 'chat', role: 'p1', entry });
+          });
+          return;
+        }
+        if (msg.type === 'status_update') {
+          st.activeStatus = String(msg.status || 'rapping');
+          await this.pushOnlineState(st);
+          if (document.getElementById('screenOnlineTurnWait')?.classList.contains('active')) {
+            this.renderOnlineTurnWaitScreen(st, false);
+          }
+          return;
+        }
+        if (msg.type === 'submit_block') {
+          if (st.phase !== 'battle') return;
+          const pk = msg.player === 'p2' ? 'p2' : 'p1';
+          const bIdx = Number(msg.blockIdx) || 0;
+          const start = bIdx * 4;
+          (msg.lines || []).slice(0, 4).forEach((txt, i) => {
+            if (st.capturedLines[pk]?.[start + i]) st.capturedLines[pk][start + i].text = String(txt || '');
           });
           if (typeof msg.trackResumeSec === 'number' && Number.isFinite(msg.trackResumeSec)) {
             st.trackResumeSec = Math.max(0, msg.trackResumeSec);
           }
-          if (st.turnIdx + 1 < st.turnSchedule.length) {
-            st.turnIdx++;
-            st.activeStatus = 'reading_opponent';
-          } else {
-            st.phase = 'judging';
-            st.activeStatus = 'judging';
+          const activeTurn = st.turnSchedule[st.turnIdx];
+          if (activeTurn && activeTurn.player === pk && activeTurn.blockIdx === bIdx) {
+            if (st.turnIdx + 1 < st.turnSchedule.length) {
+              st.turnIdx++;
+              st.activeStatus = 'reading_opponent';
+            } else {
+              st.phase = 'judging';
+              st.activeStatus = 'judging';
+            }
           }
-          this.pushOnlineState(st);
+          await this.pushOnlineState(st);
           this.applyOnlineRoomState(st);
-        } else if (msg.type === 'leave') {
-          this.toast('Соперник покинул комнату', 'warn');
-          this.leaveOnlineRoom(true);
         }
       },
 
-      handleGuestPeerMessage(msg) {
-        if (!msg) return;
-        if (msg.type === 'state' && msg.state) {
-          this.applyOnlineRoomState(msg.state);
-        } else if (msg.type === 'chat' && msg.entry) {
-          this.online.hostChat.push(msg.entry);
-          if (this.online.hostChat.length > 30) this.online.hostChat.shift();
-          this.renderOnlineChats(true);
-        } else if (msg.type === 'leave') {
-          this.toast('Хост закрыл комнату', 'warn');
-          this.leaveOnlineRoom(true);
+      handleIncomingGuestMessage(msg, srcClient = null, srcBroker = null, srcTransport = 'mqtt', srcConn = null) {
+        if (!msg || typeof msg !== 'object' || !this.online.active || this.online.role !== 'p2') return;
+
+        if (msg.type === 'room_full') {
+          if (msg.uid && msg.uid !== this.online.userId) return;
+          this.clearOnlineTimers();
+          this.toast('Комната уже занята двумя игроками!', 'err');
+          this.leaveOnlineRoom(false);
+          this.showScreen('screenSetup');
+          return;
         }
+        if (msg.type === 'leave') {
+          this.toast('Хост покинул комнату', 'warn');
+          this.leaveOnlineRoom(false);
+          this.showScreen('screenSetup');
+          return;
+        }
+        if (msg.type === 'chat' && msg.entry) {
+          const e = msg.entry;
+          if (!this.online.hostChat.some(x => x.ts === e.ts && x.text === e.text)) {
+            this.online.hostChat.push(e);
+            if (this.online.hostChat.length > 30) this.online.hostChat.shift();
+          }
+          this.renderOnlineChats(true);
+          return;
+        }
+        if (msg.type === 'state' && msg.state) {
+          // Отсеиваем протухшие retained-снимки прошлых сессий старше 2 часов
+          if (msg._ts && (Date.now() - Number(msg._ts) > 2 * 60 * 60 * 1000)) return;
+          if (msg.state.abortedBy === 'p1' && !this.online.onlineLocked) return;
+
+          const isAcceptedForMe = !!(msg.state.guestJoined && msg.state.p2Uid && msg.state.p2Uid === this.online.userId);
+          if (!this.online.onlineLocked) {
+            if (!isAcceptedForMe) {
+              // Предварительный снимок комнаты: сразу показываем имя хоста и настройки, но продолжаем ждать подтверждения
+              this.online.roomState = { ...msg.state, p2Name: this.cfg.p2Name, guestJoined: false };
+              this.online.connStateText = 'Комната найдена! Входим...';
+              this.renderOnlineWaitScreen();
+              return;
+            }
+            this.online.onlineLocked = true;
+            this.online.transport = srcTransport || this.online.transport;
+            if (srcTransport === 'mqtt' && srcClient) {
+              this.online.mqtt = srcClient;
+              this.online.brokerId = srcBroker?.id || this.online.brokerId;
+              this.online.brokerLabel = srcBroker?.label || this.online.brokerLabel;
+              this.closeMqttList('probeClients', srcClient);
+              if (this.online.peer) { try { this.online.peer.destroy(); } catch (e) {} this.online.peer = null; }
+            } else if (srcTransport === 'peerjs') {
+              this.closeMqttList('probeClients', null);
+              if (this.online.mqtt) { try { this.online.mqtt.close(); } catch (e) {} this.online.mqtt = null; }
+              if (srcConn) this.online.conn = srcConn;
+            }
+            this.clearOnlineTimers();
+            this.toast(`✅ Вы вошли в комнату ${this.online.roomCode} (${this.online.transport === 'mqtt' ? (this.online.brokerLabel || 'Relay WSS') : 'PeerJS P2P'})!`, 'ok');
+          }
+
+          const ver = Number(msg.state.version) || 0;
+          if (ver > 0 && ver < (this.online.lastStateVersion || 0)) return;
+          this.online.lastStateVersion = Math.max(this.online.lastStateVersion || 0, ver);
+          this.online.connected = true;
+          this.online.connStateText = this.online.transport === 'mqtt'
+            ? `Relay WSS • ${this.online.brokerLabel || 'WSS'}`
+            : (this.online.transport === 'peerjs' ? 'P2P WebRTC Live' : 'Облако');
+          this.setOnlineHint('');
+          this.applyOnlineRoomState(msg.state);
+
+          if (this.online.pendingGuestSubmit) {
+            const pending = this.online.pendingGuestSubmit;
+            if (this.sendOutPacket(pending)) {
+              this.online.pendingGuestSubmit = null;
+              this.toast('Отложенный блок доставлен хосту!', 'ok');
+            }
+          }
+        }
+      },
+
+      async testOnlineNetwork(boxId = 'onlineNetDiagBox') {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        box.classList.remove('hidden');
+        box.textContent = '⏳ Проверяем соединение и доставку сообщений (echo-тест)...';
+
+        const checks = MQTT_BROKERS.map(async (b) => {
+          const t0 = performance.now();
+          const probeTopic = `cryobattle/v3/probe/${Math.random().toString(36).slice(2, 10)}`;
+          let echoed = false;
+          let echoResolve = null;
+          const echoPromise = new Promise(r => { echoResolve = r; });
+          const c = new MiniMqttWsClient(b.url, {
+            clientId: `prb_${Math.random().toString(36).slice(2, 9)}`,
+            onMessage: (t, p) => {
+              if (t === probeTopic && p === 'PING') {
+                echoed = true;
+                if (echoResolve) echoResolve(true);
+              }
+            }
+          });
+          try {
+            await c.connect(5000);
+            await c.subscribe(probeTopic, 4000);
+            c.publish(probeTopic, 'PING', false);
+            await Promise.race([echoPromise, new Promise(r => setTimeout(() => r(false), 2500))]);
+            const ms = Math.round(performance.now() - t0);
+            c.close();
+            return echoed
+              ? `✅ ${b.label}: OK (echo ${ms} мс)`
+              : `⚠️ ${b.label}: подключён (${ms} мс), но echo не пришёл`;
+          } catch (err) {
+            try { c.close(); } catch (e) {}
+            return `❌ ${b.label}: ${err.message}`;
+          }
+        });
+        const results = await Promise.all(checks);
+        const lines = [
+          `Версия: v3.1 • Адрес: ${window.location.protocol}//${window.location.host || 'local'}`,
+          '— Relay WSS (MQTT) —',
+          ...results,
+          `PeerJS CDN: ${typeof window.Peer === 'function' ? '✅ загружен' : '❌ недоступен'}`
+        ];
+        const cloudOk = !!(window.__cryoCloud && (window.__cryoCloud.available || typeof __firebase_config !== 'undefined'));
+        lines.push(`Облако: ${cloudOk ? '✅ настроено' : '— не настроено (Relay/P2P)'}`);
+        if (window.location.protocol === 'file:') {
+          lines.push('⚠️ Открыто через file:// — для микрофона и надёжной работы лучше открыть GitHub Pages (https://).');
+        }
+        box.textContent = lines.join('\n');
       },
 
       sendOnlineChat(inputId) {
@@ -6980,18 +8078,78 @@ ${chronoTranscript}
         this.pushOnlineChatEntry(txt);
       },
 
+      async sendOnlineReaction(text) {
+        if (!this.online.active) return;
+        await this.pushOnlineChatEntry(text);
+      },
+
+      async pushOnlineChatEntry(text) {
+        const myName = this.online.role === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
+        const entry = {
+          ts: Date.now(),
+          role: this.online.role,
+          name: myName,
+          text: String(text).slice(0, 120)
+        };
+        const arr = this.online.role === 'p1' ? this.online.hostChat : this.online.guestChat;
+        arr.push(entry);
+        if (arr.length > 30) arr.shift();
+
+        if (this.online.transport === 'cloud') {
+          await window.__cryoCloud.pushChat(this.online.roomCode, this.online.role, arr);
+        } else {
+          this.sendOutPacket({ type: 'chat', role: this.online.role, entry }, false);
+        }
+        this.renderOnlineChats(false);
+      },
+
+      renderOnlineChats(notifyIncoming = false) {
+        const merged = [...this.online.hostChat, ...this.online.guestChat].sort((a, b) => a.ts - b.ts);
+        const latest = merged[merged.length - 1];
+        if (notifyIncoming && latest && latest.ts > this.online.lastChatTs) {
+          this.online.lastChatTs = latest.ts;
+          if (latest.role !== this.online.role) {
+            const onArenaOrReview =
+              document.getElementById('screenArena').classList.contains('active') ||
+              document.getElementById('screenReview').classList.contains('active');
+            if (onArenaOrReview) {
+              this.toast(`💬 ${latest.name}: ${latest.text}`, 'info');
+            }
+          }
+        } else if (latest && latest.ts > this.online.lastChatTs) {
+          this.online.lastChatTs = latest.ts;
+        }
+
+        const html = merged.length
+          ? merged.map(m => `
+              <div class="chat-msg ${m.role === this.online.role ? 'mine' : ''}">
+                <div class="chat-msg-head">
+                  <strong style="color:${m.role === 'p1' ? 'var(--cryo-soft)' : 'var(--coral)'};">${this.escapeHtml(m.name)}</strong>
+                  <span>${new Date(m.ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+                </div>
+                <div>${this.escapeHtml(m.text)}</div>
+              </div>
+            `).join('')
+          : '<div style="font-size:11.5px;color:#64748b;">Чат пуст — киньте реакцию или сообщение сопернику!</div>';
+
+        ['onlineLobbyChatLog', 'onlineBattleChatLog'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.innerHTML = html;
+          el.scrollTop = el.scrollHeight;
+        });
+      },
+
       async updateOnlineActiveStatus(status) {
         if (!this.online.active || !this.online.roomState) return;
         if (this.online.transport === 'cloud') {
           this.online.roomState.activeStatus = status;
           await window.__cryoCloud.pushState(this.online.roomCode, this.online.roomState);
-        } else if (this.online.transport === 'peerjs') {
-          if (this.online.role === 'p1') {
-            this.online.roomState.activeStatus = status;
-            if (this.online.conn?.open) this.online.conn.send({ type: 'state', state: this.online.roomState });
-          } else if (this.online.conn?.open) {
-            this.online.conn.send({ type: 'status_update', status });
-          }
+        } else if (this.online.role === 'p1') {
+          this.online.roomState.activeStatus = status;
+          this.sendOutPacket({ type: 'state', state: this.online.roomState }, this.online.transport === 'mqtt');
+        } else {
+          this.sendOutPacket({ type: 'status_update', status }, false);
         }
       },
 
@@ -7093,10 +8251,19 @@ ${chronoTranscript}
         document.getElementById('onlineRoomCodeDisplay').textContent = this.online.roomCode;
         const trBadge = document.getElementById('onlineTransportBadge');
         if (trBadge) {
-          trBadge.textContent = this.online.transport === 'cloud' ? '☁️ Облачная синхронизация' : '🌐 P2P WebRTC Live';
-          trBadge.className = 'badge ok';
+          if (this.online.connStateText) {
+            trBadge.textContent = this.online.connected ? `🟢 ${this.online.connStateText}` : `🟡 ${this.online.connStateText}`;
+            trBadge.className = `badge ${this.online.connected ? 'ok' : 'warn'}`;
+          } else {
+            trBadge.textContent = this.online.transport === 'cloud'
+              ? '☁️ Облачная синхронизация'
+              : (this.online.transport === 'mqtt' ? '🟢 Relay WSS' : '🌐 P2P WebRTC');
+            trBadge.className = 'badge ok';
+          }
         }
-        document.getElementById('onlineUserIdInfo').textContent = `Ваш полный ID игрока: ${this.online.userId}`;
+        const recBtn = document.getElementById('onlineReconnectBtn');
+        if (recBtn) recBtn.classList.toggle('hidden', this.online.transport !== 'mqtt');
+        document.getElementById('onlineUserIdInfo').textContent = `v3.1 • Ваш ID: ${this.online.userId}`;
 
         document.getElementById('onlineSlotP1Name').textContent = st.p1Name || 'ИГРОК 1';
         document.getElementById('onlineSlotP1Sub').textContent = this.online.role === 'p1' ? 'Это вы (Хост)' : 'Создатель комнаты';
@@ -7191,13 +8358,15 @@ ${chronoTranscript}
         const blockTexts = (this.battle.capturedLines[pk] || []).slice(start, start + 4).map(l => l.text || '');
         const resumeSec = Number(this.battle.trackResumeSec) || 0;
 
-        if (this.online.transport === 'peerjs' && this.online.role === 'p2') {
-          if (!this.online.conn || !this.online.conn.open) {
-            this.toast('Нет связи с хостом комнаты', 'err');
-            return;
+        if ((this.online.transport === 'mqtt' || this.online.transport === 'peerjs') && this.online.role === 'p2') {
+          const payload = { type: 'submit_block', player: pk, blockIdx: bIdx, lines: blockTexts, trackResumeSec: resumeSec };
+          if (this.sendOutPacket(payload, false)) {
+            this.toast('Блок отправлен сопернику!', 'ok');
+          } else {
+            this.online.pendingGuestSubmit = payload;
+            this.toast('Связь моргнула — переподключаемся и отправим блок автоматически...', 'warn');
+            if (this.online.transport === 'mqtt') this.reconnectOnlineMqtt(false);
           }
-          this.online.conn.send({ type: 'submit_block', player: pk, blockIdx: bIdx, lines: blockTexts, trackResumeSec: resumeSec });
-          this.toast('Блок отправлен сопернику!', 'ok');
           return;
         }
 
@@ -7318,6 +8487,81 @@ ${chronoTranscript}
         this.applyOnlineRoomState(state);
       },
 
+      copyRoomCode() {
+        this.copyText(this.online.roomCode, `Код комнаты ${this.online.roomCode} скопирован!`);
+      },
+
+      copyRoomLink() {
+        if (window.location.protocol === 'file:') {
+          this.toast('Вы открыли файл локально (file://) — отправьте другу код комнаты и ссылку на GitHub Pages', 'warn');
+        }
+        const base = window.location.href.split('?')[0].split('#')[0];
+        const params = new URLSearchParams();
+        params.set('room', this.online.roomCode);
+        if (this.online.transport) params.set('t', this.online.transport);
+        if (this.online.transport === 'mqtt' && this.online.brokerId) params.set('b', this.online.brokerId);
+        const link = `${base}?${params.toString()}`;
+        this.copyText(link, 'Ссылка-приглашение скопирована!');
+      },
+
+      async leaveOnlineRoom(returnToSetup = true) {
+        this.clearOnlineTimers();
+        if (this.online.active) {
+          try {
+            if (this.online.transport === 'cloud' && this.online.roomState) {
+              this.online.roomState.abortedBy = this.online.role;
+              await window.__cryoCloud.pushState(this.online.roomCode, this.online.roomState);
+            } else {
+              this.sendOutPacket({ type: 'leave' }, false);
+            }
+            // Очищаем retained-маячок комнаты на MQTT-брокерах, чтобы он не висел после закрытия
+            if (this.online.role === 'p1' && this.online.roomCode) {
+              const guestTopic = this.getMqttTopic('to_guest', this.online.roomCode);
+              const allClients = new Set([...(this.online.hostMqttClients || []), this.online.mqtt].filter(Boolean));
+              allClients.forEach(c => {
+                try { if (c.connected) c.publish(guestTopic, '', true); } catch (e) {}
+              });
+            }
+          } catch (e) {}
+        }
+        this.closeMqttList('hostMqttClients', null);
+        this.closeMqttList('probeClients', null);
+        if (this.online.mqtt) { try { this.online.mqtt.close(); } catch (e) {} this.online.mqtt = null; }
+        if (this.online.unsub) { try { this.online.unsub(); } catch (e) {} this.online.unsub = null; }
+        if (this.online.conn) { try { this.online.conn.close(); } catch (e) {} this.online.conn = null; }
+        if (this.online.peer) { try { this.online.peer.destroy(); } catch (e) {} this.online.peer = null; }
+
+        this.online.active = false;
+        this.online.connected = false;
+        this.online.onlineLocked = false;
+        this.online.readyTransports = [];
+        this.online.connStateText = '';
+        this.setOnlineHint('');
+        this.online.roomState = null;
+        this.online.role = null;
+        this.online.roomCode = '';
+        this.online.brokerId = '';
+        this.online.brokerLabel = '';
+        this.online.pendingStatePush = false;
+        this.online.pendingGuestSubmit = null;
+        this.online.handledTurnKey = '';
+        this.beat.stop();
+        this.stopArenaLoop();
+        this.stopBattleMic();
+
+        if (returnToSetup) {
+          this.showScreen('screenSetup');
+          if (this.battle.needsRhymeRefresh) {
+            this.battle.needsRhymeRefresh = false;
+            this.refreshRhymeSets(false);
+          }
+          this.toast('Вы вышли из онлайн-комнаты (рифмы обновлены)', 'info');
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // ИИ ВЫЗОВЫ И ПАРСИНГ JSON
+      // -----------------------------------------------------------------------
       async callAiText(prompt, {
         maxTokens = 800,
         jsonMode = false,
@@ -7510,113 +8754,6 @@ ${chronoTranscript}
         return tryParse(s.slice(start, end + 1));
       },
 
-      async sendOnlineReaction(text) {
-        if (!this.online.active) return;
-        await this.pushOnlineChatEntry(text);
-      },
-
-      async pushOnlineChatEntry(text) {
-        const myName = this.online.role === 'p1' ? this.cfg.p1Name : this.cfg.p2Name;
-        const entry = {
-          ts: Date.now(),
-          role: this.online.role,
-          name: myName,
-          text: String(text).slice(0, 120)
-        };
-        const arr = this.online.role === 'p1' ? this.online.hostChat : this.online.guestChat;
-        arr.push(entry);
-        if (arr.length > 30) arr.shift();
-
-        if (this.online.transport === 'cloud') {
-          await window.__cryoCloud.pushChat(this.online.roomCode, this.online.role, arr);
-        } else if (this.online.transport === 'peerjs' && this.online.conn?.open) {
-          this.online.conn.send({ type: 'chat', role: this.online.role, entry });
-        }
-        this.renderOnlineChats(false);
-      },
-
-      renderOnlineChats(notifyIncoming = false) {
-        const merged = [...this.online.hostChat, ...this.online.guestChat].sort((a, b) => a.ts - b.ts);
-        const latest = merged[merged.length - 1];
-        if (notifyIncoming && latest && latest.ts > this.online.lastChatTs) {
-          this.online.lastChatTs = latest.ts;
-          if (latest.role !== this.online.role) {
-            const onArenaOrReview =
-              document.getElementById('screenArena').classList.contains('active') ||
-              document.getElementById('screenReview').classList.contains('active');
-            if (onArenaOrReview) {
-              this.toast(`💬 ${latest.name}: ${latest.text}`, 'info');
-            }
-          }
-        } else if (latest && latest.ts > this.online.lastChatTs) {
-          this.online.lastChatTs = latest.ts;
-        }
-
-        const html = merged.length
-          ? merged.map(m => `
-              <div class="chat-msg ${m.role === this.online.role ? 'mine' : ''}">
-                <div class="chat-msg-head">
-                  <strong style="color:${m.role === 'p1' ? 'var(--cryo-soft)' : 'var(--coral)'};">${this.escapeHtml(m.name)}</strong>
-                  <span>${new Date(m.ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
-                </div>
-                <div>${this.escapeHtml(m.text)}</div>
-              </div>
-            `).join('')
-          : '<div style="font-size:11.5px;color:#64748b;">Чат пуст — киньте реакцию или сообщение сопернику!</div>';
-
-        ['onlineLobbyChatLog', 'onlineBattleChatLog'].forEach(id => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          el.innerHTML = html;
-          el.scrollTop = el.scrollHeight;
-        });
-      },
-
-      copyRoomCode() {
-        this.copyText(this.online.roomCode, `Код комнаты ${this.online.roomCode} скопирован!`);
-      },
-
-      copyRoomLink() {
-        const base = window.location.href.split('?')[0];
-        const link = `${base}?room=${encodeURIComponent(this.online.roomCode)}`;
-        this.copyText(link, 'Ссылка-приглашение скопирована!');
-      },
-
-      async leaveOnlineRoom(returnToSetup = true) {
-        if (this.online.active) {
-          try {
-            if (this.online.transport === 'cloud' && this.online.roomState) {
-              this.online.roomState.abortedBy = this.online.role;
-              await window.__cryoCloud.pushState(this.online.roomCode, this.online.roomState);
-            } else if (this.online.transport === 'peerjs' && this.online.conn?.open) {
-              this.online.conn.send({ type: 'leave' });
-            }
-          } catch (e) {}
-        }
-        if (this.online.unsub) { try { this.online.unsub(); } catch (e) {} this.online.unsub = null; }
-        if (this.online.conn) { try { this.online.conn.close(); } catch (e) {} this.online.conn = null; }
-        if (this.online.peer) { try { this.online.peer.destroy(); } catch (e) {} this.online.peer = null; }
-
-        this.online.active = false;
-        this.online.connected = false;
-        this.online.roomState = null;
-        this.online.role = null;
-        this.online.roomCode = '';
-        this.online.handledTurnKey = '';
-        this.beat.stop();
-        this.stopArenaLoop();
-        this.stopBattleMic();
-
-        if (returnToSetup) {
-          this.showScreen('screenSetup');
-          if (this.battle.needsRhymeRefresh) {
-            this.battle.needsRhymeRefresh = false;
-            this.refreshRhymeSets(false);
-          }
-          this.toast('Вы вышли из онлайн-комнаты (рифмы обновлены)', 'info');
-        }
-      },
-
       // -----------------------------------------------------------------------
       // ИСТОРИЯ БАТТЛОВ
       // -----------------------------------------------------------------------
@@ -7661,7 +8798,7 @@ ${chronoTranscript}
       },
 
       // -----------------------------------------------------------------------
-      // ИИ API (GOOGLE GEMINI И OPENAI + АВТОЗАГРУЗКА МОДЕЛЕЙ)
+      // ИИ API (GOOGLE GEMINI И OPENAI + КЭШИРОВАНИЕ МОДЕЛЕЙ)
       // -----------------------------------------------------------------------
       getActiveModelId() {
         const raw = (this.ai.customModel || this.ai.model || '').trim();
@@ -8475,7 +9612,7 @@ ${harshNote}
       },
 
       // -----------------------------------------------------------------------
-      // БОЕВОЙ МИКРОФОН НА АРЕНЕ (АВТО-ВКЛЮЧЕНИЕ ПО ДЕФОЛТУ) И ПЕРЕЗАПИСЬ СТРОКИ
+      // БОЕВОЙ МИКРОФОН НА АРЕНЕ И ПЕРЕЗАПИСЬ СТРОКИ
       // -----------------------------------------------------------------------
       updateArenaSttBadge() {
         const badge = document.getElementById('arenaSttBadge');
